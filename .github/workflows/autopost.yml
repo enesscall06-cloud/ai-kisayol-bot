@@ -1,5 +1,8 @@
 name: AI Kisayol Otomatik Yayin
 
+permissions:
+  contents: write
+
 on:
   workflow_dispatch:
     inputs:
@@ -46,3 +49,11 @@ jobs:
             SLOT="aksam"
           fi
           python bot.py "$SLOT"
+
+      - name: Hafıza Dosyasını (gecmis.txt) Kaydet
+        run: |
+          git config --global user.name "AI Kisayol Bot"
+          git config --global user.email "bot@users.noreply.github.com"
+          git add gecmis.txt
+          git diff --staged --quiet || git commit -m "Hafıza güncellendi"
+          git push
