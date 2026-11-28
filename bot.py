@@ -1,12 +1,15 @@
 import os
 import sys
 import json
+import time
+import textwrap
 import requests
+from PIL import Image, ImageDraw, ImageFont
 from google import genai
 
-def get_secret(name: str) -> str:
+def get_secret(name: str, required: bool = True) -> str:
     val = os.environ.get(name, "").strip()
-    if not val:
+    if required and not val:
         print(f"HATA: '{name}' adlı GitHub Secret boş veya eksik!")
         sys.exit(1)
     return val
@@ -15,12 +18,14 @@ GEMINI_API_KEY = get_secret("GEMINI_API_KEY")
 BOT_TOKEN = get_secret("TELEGRAM_BOT_TOKEN")
 CHANNEL_ID = get_secret("TELEGRAM_CHANNEL_ID")
 
+IG_USER_ID = get_secret("IG_USER_ID", required=False)
+IG_ACCESS_TOKEN = get_secret("IG_ACCESS_TOKEN", required=False)
+
 if not CHANNEL_ID.startswith("@") and not CHANNEL_ID.startswith("-100"):
     CHANNEL_ID = f"@{CHANNEL_ID}"
 
 slot = sys.argv[1] if len(sys.argv) > 1 else "sabah"
 client = genai.Client(api_key=GEMINI_API_KEY)
-
 HISTORY_FILE = "gecmis.txt"
 
 def load_history() -> str:
@@ -38,70 +43,133 @@ past_topics = load_history()
 
 PROMPTS = {
     "sabah": f"""
-    Sen 'AI Kısayol' adlı Türkçe Telegram kanalının yöneticisisin.
+    Sen 'AI Kısayol' adlı Türkçe teknoloji kanalının yöneticisisin.
     Bugün için gerçekten var olan, ücretsiz veya ücretsiz planı güçlü, iş hızlandıran tek bir yapay zeka aracı tanıt.
-    
-    ÖNEMLİ KURAL (TEKRAR YASAĞI):
-    Daha önce şu araçları/konuları paylaştın, bunları KESİNLİKLE tekrar etme: [{past_topics}]
-    
-    Format kuralları:
-    - Sadece Telegram'ın desteklediği basit HTML etiketlerini kullan (<b>kalın</b>, <i>italik</i>, <a href="URL">link</a>). Başka hiçbir HTML etiketi kullanma.
-    - Kısa, net, okunabilir ve heyecan verici olsun.
-    - Telegram'da 'Kaydet' butonu yoktur; bu yüzden en sonda 'Kayıtlı Mesajlar'ına ilet ki lazım olduğunda elinin altında olsun! 👇' veya 'İhtiyacı olan arkadaşına iletmeyi unutma!' gibi Telegram'a uygun doğal bir çağrı kullan.
-    
-    Çıktıyı şu formatta ver (ilk satıra sadece aracın adını yaz, üç tire koy, altına gönderi metnini yaz):
-    ARAC_ADI
-    ---
-    GÖNDERİ_METNİ
-    """,
-    "ogle": f"""
-    Sen 'AI Kısayol' adlı Türkçe Telegram kanalının yöneticisisin.
-    Takipçilerin ChatGPT, Claude veya Gemini'ye kopyala-yapıştır yapabileceği yüksek faydalı, pratik bir prompt (komut) şablonu paylaş.
-    
-    Daha önce paylaştığın konular (tekrar etme): [{past_topics}]
-    
-    Format kuralları:
-    - Sadece <b>kalın</b> ve <code>kopyalanacak prompt</code> etiketlerini kullan.
-    - Kısa ve uygulanabilir olsun.
-    - En sonda 'Kopyalayıp kendi işine göre uyarla ve arkadaşınla paylaş!' çağrısı olsun.
-    
-    Çıktıyı şu formatta ver:
-    PROMPT_KONUSU
-    ---
-    GÖNDERİ_METNİ
-    """,
-    "aksam": f"""
-    Sen 'AI Kısayol' adlı Türkçe Telegram kanalının yöneticisisin.
-    Akşam saatinde kanala yeni gelen aboneleri karşılayan 'Günün Viral AI Kısayolu ve Pratik Kullanım İpucu' gönderisi hazırla.
-    
     Daha önce paylaştığın araçlar (tekrar etme): [{past_topics}]
     
-    Format kuralları:
-    - Sadece <b>kalın</b> ve <a href="URL">link</a> etiketlerini kullan.
-    - Hem günlük hayattan pratik bir kullanım senaryosu hem de aracın adını/doğrudan linkini ver.
-    - Telegram'a uygun olarak 'Kayıtlı Mesajlar'a iletmeyi veya arkadaşınla paylaşmayı unutma!' şeklinde bitir.
+    Çıktıyı tam olarak şu 4 parçaya ayır (aralarına üç tire --- koy):
+    1. ARAC_ADI
+    2. IG_BASLIK (Instagram görseli için maksimum 5 kelimelik vurucu başlık)
+    3. IG_OZET (Instagram görseli için maksimum 25 kelimelik, aracın ne işe yaradığını anlatan net özet)
+    4. TELEGRAM_METNI (Telegram için HTML formatında <b>kalın</b> ve <a href="URL">link</a> içeren detaylı paylaşım. Sonda 'Kayıtlı Mesajlar'ına ilet!' çağrısı olsun.)
+    """,
+    "ogle": f"""
+    Sen 'AI Kısayol' adlı Türkçe teknoloji kanalının yöneticisisin.
+    ChatGPT, Claude veya Gemini'ye kopyala-yapıştır yapılabilecek yüksek faydalı pratik bir prompt şablonu paylaş.
+    Daha önce paylaştığın konular (tekrar etme): [{past_topics}]
     
-    Çıktıyı şu formatta ver:
-    ARAC_ADI
-    ---
-    GÖNDERİ_METNİ
+    Çıktıyı tam olarak şu 4 parçaya ayır (aralarına üç tire --- koy):
+    1. PROMPT_KONUSU
+    2. IG_BASLIK (Instagram görseli için maksimum 5 kelimelik vurucu başlık)
+    3. IG_OZET (Instagram görseli için maksimum 25 kelimelik özet)
+    4. TELEGRAM_METNI (Telegram için HTML formatında <b>kalın</b> ve <code>prompt</code> içeren paylaşım.)
+    """,
+    "aksam": f"""
+    Sen 'AI Kısayol' adlı Türkçe teknoloji kanalının yöneticisisin.
+    Günün en viral yapay zeka kısayolunu ve pratik kullanım senaryosunu paylaş.
+    Daha önce paylaştığın araçlar (tekrar etme): [{past_topics}]
+    
+    Çıktıyı tam olarak şu 4 parçaya ayır (aralarına üç tire --- koy):
+    1. ARAC_ADI
+    2. IG_BASLIK (Instagram görseli için maksimum 5 kelimelik vurucu başlık)
+    3. IG_OZET (Instagram görseli için maksimum 25 kelimelik özet)
+    4. TELEGRAM_METNI (Telegram için HTML formatında <b>kalın</b> ve <a href="URL">link</a> içeren paylaşım.)
     """
 }
 
-def generate_post(slot_name: str):
+def generate_content(slot_name: str):
+    response = client.models.generate_content(
+        model="gemini-3.8-flash",
+        contents=PROMPTS.get(slot_name, PROMPTS["sabah"]),
+    )
+    parts = [p.strip() for p in response.text.strip().split("---")]
+    if len(parts) >= 4:
+        return parts[0], parts[1], parts[2], parts[3]
+    return f"{slot_name}_yayini", "Günün AI Kısayolu", "İşini hızlandıran ücretsiz yapay zeka aracı yayında!", response.text.strip()
+
+def create_instagram_card(title: str, summary: str, output_path: str = "ig_post.jpg"):
+    width, height = 1080, 1350
+    img = Image.new("RGB", (width, height), color=(15, 15, 18))
+    draw = ImageDraw.Draw(img)
+
+    draw.rectangle([0, 0, width, 24], fill=(255, 107, 0))
+    draw.rectangle([80, 140, 380, 200], fill=(255, 107, 0))
+
     try:
-        response = client.models.generate_content(
-            model="gemini-3.8-flash",
-            contents=PROMPTS.get(slot_name, PROMPTS["sabah"]),
-        )
-        raw = response.text.strip()
-        if "---" in raw:
-            title, body = raw.split("---", 1)
-            return title.strip(), body.strip()
-        return f"{slot_name}_yayini", raw
+        font_badge = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 30)
+        font_title = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 68)
+        font_body = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 44)
+        font_footer = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 32)
+    except Exception:
+        font_badge = font_title = font_body = font_footer = ImageFont.load_default()
+
+    draw.text((105, 153), "AI KISAYOL", fill=(15, 15, 18), font=font_badge)
+
+    wrapped_title = textwrap.fill(title.upper(), width=20)
+    draw.multiline_text((80, 270), wrapped_title, fill=(255, 255, 255), font=font_title, spacing=18)
+
+    wrapped_summary = textwrap.fill(summary, width=34)
+    draw.multiline_text((80, 650), wrapped_summary, fill=(210, 210, 215), font=font_body, spacing=16)
+
+    draw.rectangle([80, 1110, width - 80, 1230], outline=(255, 107, 0), width=4)
+    draw.text((115, 1152), "Aracın linki Telegram kanalımızda -> @aikisayol", fill=(255, 107, 0), font=font_footer)
+
+    img.save(output_path, "JPEG", quality=95)
+    return output_path
+
+def upload_temp_image(image_path: str) -> str:
+    try:
+        with open(image_path, "rb") as f:
+            res = requests.post(
+                "https://catbox.moe/user/api.php",
+                data={"reqtype": "fileupload"},
+                files={"fileToUpload": f},
+                timeout=30
+            )
+        if res.status_code == 200 and res.text.startswith("https://"):
+            return res.text.strip()
     except Exception as e:
-        print(f"GEMINI API HATASI: {e}")
-        sys.exit(1)
+        print(f"Catbox yükleme denemesi başarısız: {e}")
+
+    with open(image_path, "rb") as f:
+        res = requests.post("https://tmpfiles.org/api/v1/upload", files={"file": f}, timeout=30)
+    res.raise_for_status()
+    raw_url = res.json()["data"]["url"]
+    return raw_url.replace("tmpfiles.org/", "tmpfiles.org/dl/")
+
+def post_to_instagram(image_path: str, caption: str):
+    if not IG_USER_ID or not IG_ACCESS_TOKEN:
+        print("HATA: IG_USER_ID veya IG_ACCESS_TOKEN eksik!")
+        return
+    try:
+        image_url = upload_temp_image(image_path)
+        print(f"Görsel URL oluşturuldu: {image_url}")
+
+        create_url = f"https://graph.facebook.com/v21.0/{IG_USER_ID}/media"
+        r1 = requests.post(create_url, data={
+            "image_url": image_url,
+            "caption": caption,
+            "access_token": IG_ACCESS_TOKEN
+        }, timeout=30)
+        if not r1.ok:
+            print(f"INSTAGRAM KONTEYNER HATASI ({r1.status_code}): {r1.text}")
+            return
+        creation_id = r1.json()["id"]
+
+        time.sleep(10)
+
+        publish_url = f"https://graph.facebook.com/v21.0/{IG_USER_ID}/media_publish"
+        r2 = requests.post(publish_url, data={
+            "creation_id": creation_id,
+            "access_token": IG_ACCESS_TOKEN
+        }, timeout=30)
+        if not r2.ok:
+            print(f"INSTAGRAM YAYINLAMA HATASI ({r2.status_code}): {r2.text}")
+            return
+
+        print("Instagram paylaşımı başarıyla yayınlandı!")
+    except Exception as e:
+        print(f"INSTAGRAM API GENEL HATA: {e}")
 
 def send_telegram_message(text: str):
     url = f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage"
@@ -112,33 +180,21 @@ def send_telegram_message(text: str):
         "disable_web_page_preview": False
     }
     res = requests.post(url, json=payload, timeout=30)
-    if not res.ok:
-        print(f"TELEGRAM HATASI ({res.status_code}): {res.text}")
-        res.raise_for_status()
-
-def send_daily_poll():
-    url = f"https://api.telegram.org/bot{BOT_TOKEN}/sendPoll"
-    payload = {
-        "chat_id": CHANNEL_ID,
-        "question": "Yarın hangi alanda ücretsiz yapay zeka aracı paylaşalım?",
-        "options": json.dumps([
-            "Görsel & Video Tasarımı",
-            "Sunum & PDF Özetleme",
-            "Sosyal Medya & İçerik Üretimi",
-            "Kodlama & Otomasyon"
-        ]),
-        "is_anonymous": True
-    }
-    res = requests.post(url, json=payload, timeout=30)
-    if not res.ok:
-        print(f"ANKET HATASI ({res.status_code}): {res.text}")
-        res.raise_for_status()
+    res.raise_for_status()
 
 if __name__ == "__main__":
-    print(f"'{slot}' yayını hazırlanıyor... Hedef kanal: {CHANNEL_ID}")
-    topic_title, post_text = generate_post(slot)
-    send_telegram_message(post_text)
+    topic_title, ig_title, ig_summary, tg_text = generate_content(slot)
+    send_telegram_message(tg_text)
     save_to_history(topic_title)
-    if slot == "ogle":
-        send_daily_poll()
-    print(f"{slot} yayını başarıyla paylaşıldı! Hafızaya kaydedildi: {topic_title}")
+
+    if slot in ["ogle", "aksam"]:
+        card_file = create_instagram_card(ig_title, ig_summary)
+        ig_caption = (
+            f"{ig_title} ⚡\n\n"
+            f"{ig_summary}\n\n"
+            f"🔗 Bu aracın doğrudan linki ve günlük ücretsiz AI kısayolları profildeki Telegram kanalımızda! 👆\n\n"
+            f"#yapayzeka #ai #teknoloji #verimlilik #otomasyon"
+        )
+        post_to_instagram(card_file, ig_caption)
+
+    print(f"{slot} yayını tamamlandı! Hafıza: {topic_title}")
