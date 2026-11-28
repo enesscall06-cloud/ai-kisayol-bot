@@ -30,13 +30,11 @@ jobs:
       - name: Kütüphaneleri Yükle
         run: pip install -r requirements.txt
 
-      - name: İçeriği Üret ve Paylaş
+      - name: 1. İçeriği Üret, Telegram'a At ve Görseli Hazırla
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID }}
-          IG_USER_ID: ${{ secrets.IG_USER_ID }}
-          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
         run: |
           if [ "${{ github.event_name }}" == "workflow_dispatch" ]; then
             SLOT="${{ github.event.inputs.slot }}"
@@ -47,12 +45,27 @@ jobs:
           else
             SLOT="aksam"
           fi
-          python bot.py "$SLOT"
+          echo "CURRENT_SLOT=$SLOT" >> $GITHUB_ENV
+          python bot.py "$SLOT" prepare
 
-      - name: Hafıza Dosyasını (gecmis.txt) Kaydet
+      - name: 2. Hafızayı ve Görseli GitHub'a Kaydet
         run: |
           git config --global user.name "AI Kisayol Bot"
           git config --global user.email "bot@users.noreply.github.com"
           git add gecmis.txt
-          git diff --staged --quiet || git commit -m "Hafıza güncellendi"
+          if [ -f ig_post.jpg ]; then git add ig_post.jpg; fi
+          if [ -f ig_caption.txt ]; then git add ig_caption.txt; fi
+          git diff --staged --quiet || git commit -m "Yayın ve görsel güncellendi"
           git push
+
+      - name: 3. Instagram'da Yayınla
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          GITHUB_REPO: ${{ github.repository }}
+        run: |
+          sleep 5
+          python bot.py "$CURRENT_SLOT" publish_ig
