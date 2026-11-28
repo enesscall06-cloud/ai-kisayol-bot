@@ -2,3 +2,4 @@
 PROMPT_KONUSU: Şeytanın Avukatı: Fikir ve Projeleri Acımasızca Test Etme
 Müzakere Simülatörü: Maaş veya Fiyat Pazarlığı Hazırlığı
 Napkin AI
+Google NotebookLM
