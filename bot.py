@@ -1,6 +1,5 @@
 import os
 import sys
-import json
 import time
 import textwrap
 import requests
@@ -24,7 +23,7 @@ IG_ACCESS_TOKEN = get_secret("IG_ACCESS_TOKEN", required=False)
 if not CHANNEL_ID.startswith("@") and not CHANNEL_ID.startswith("-100"):
     CHANNEL_ID = f"@{CHANNEL_ID}"
 
-slot = sys.argv[1] if len(sys.argv) > 1 else "sabah"
+slot = sys.argv[1] if len(sys.argv) > 1 else "ogle"
 client = genai.Client(api_key=GEMINI_API_KEY)
 HISTORY_FILE = "gecmis.txt"
 
@@ -109,4 +108,63 @@ def create_instagram_card(title: str, summary: str, output_path: str = "ig_post.
     draw = ImageDraw.Draw(img)
 
     draw.rectangle([0, 0, width, 24], fill=(255, 107, 0))
-    draw.rectangle([80, 140, 380, 200
+    draw.rectangle([80, 140, 380, 200], fill=(255, 107, 0))
+
+    try:
+        font_badge = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 30)
+        font_title = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 68)
+        font_body = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 44)
+        font_footer = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 32)
+    except Exception:
+        font_badge = font_title = font_body = font_footer = ImageFont.load_default()
+
+    draw.text((105, 153), "AI KISAYOL", fill=(15, 15, 18), font=font_badge)
+
+    wrapped_title = textwrap.fill(title.upper(), width=20)
+    draw.multiline_text((80, 270), wrapped_title, fill=(255, 255, 255), font=font_title, spacing=18)
+
+    wrapped_summary = textwrap.fill(summary, width=34)
+    draw.multiline_text((80, 650), wrapped_summary, fill=(210, 210, 215), font=font_body, spacing=16)
+
+    draw.rectangle([80, 1110, width - 80, 1230], outline=(255, 107, 0), width=4)
+    draw.text((115, 1152), "Aracın linki Telegram kanalımızda -> @aikisayol", fill=(255, 107, 0), font=font_footer)
+
+    img.save(output_path, "JPEG", quality=95)
+    return output_path
+
+def upload_temp_image(image_path: str) -> str:
+    try:
+        with open(image_path, "rb") as f:
+            res = requests.post(
+                "https://catbox.moe/user/api.php",
+                data={"reqtype": "fileupload"},
+                files={"fileToUpload": f},
+                timeout=30
+            )
+        if res.status_code == 200 and res.text.startswith("https://"):
+            return res.text.strip()
+    except Exception as e:
+        print(f"Catbox yükleme denemesi başarısız: {e}")
+
+    with open(image_path, "rb") as f:
+        res = requests.post("https://tmpfiles.org/api/v1/upload", files={"file": f}, timeout=30)
+    res.raise_for_status()
+    raw_url = res.json()["data"]["url"]
+    return raw_url.replace("tmpfiles.org/", "tmpfiles.org/dl/")
+
+def post_to_instagram(image_path: str, caption: str):
+    if not IG_USER_ID or not IG_ACCESS_TOKEN:
+        print("HATA: IG_USER_ID veya IG_ACCESS_TOKEN eksik!")
+        return
+    try:
+        image_url = upload_temp_image(image_path)
+        print(f"Görsel URL oluşturuldu: {image_url}")
+
+        create_url = f"https://graph.facebook.com/v21.0/{IG_USER_ID}/media"
+        r1 = requests.post(create_url, data={
+            "image_url": image_url,
+            "caption": caption,
+            "access_token": IG_ACCESS_TOKEN
+        }, timeout=30)
+        if not r1.ok:
+            print(f"INSTAGRAM KONTEYNER HATASI ({r1.status_code}): {r1
