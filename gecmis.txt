@@ -1,1 +1,2 @@
 80/20 Kuralı ile Yeni Bir Konuyu Hızlıca Öğrenme
+PROMPT_KONUSU: Şeytanın Avukatı: Fikir ve Projeleri Acımasızca Test Etme
