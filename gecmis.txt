@@ -1,3 +1,4 @@
 80/20 Kuralı ile Yeni Bir Konuyu Hızlıca Öğrenme
 PROMPT_KONUSU: Şeytanın Avukatı: Fikir ve Projeleri Acımasızca Test Etme
 Müzakere Simülatörü: Maaş veya Fiyat Pazarlığı Hazırlığı
+Napkin AI
