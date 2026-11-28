@@ -1,0 +1,48 @@
+name: AI Kisayol Otomatik Yayin
+
+on:
+  workflow_dispatch:
+    inputs:
+      slot:
+        description: 'Yayın Türü (sabah, ogle, aksam)'
+        required: true
+        default: 'sabah'
+  schedule:
+    # 08:30 TSİ (05:30 UTC)
+    - cron: '30 5 * * *'
+    # 12:45 TSİ (09:45 UTC)
+    - cron: '45 9 * * *'
+    # 20:30 TSİ (17:30 UTC)
+    - cron: '30 17 * * *'
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Depoyu İndir
+        uses: actions/checkout@v4
+
+      - name: Python Kur
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Kütüphaneleri Yükle
+        run: pip install -r requirements.txt
+
+      - name: İçeriği Üret ve Telegram'da Paylaş
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID }}
+        run: |
+          if [ "${{ github.event_name }}" == "workflow_dispatch" ]; then
+            SLOT="${{ github.event.inputs.slot }}"
+          elif [ "${{ github.event.schedule }}" == "30 5 * * *" ]; then
+            SLOT="sabah"
+          elif [ "${{ github.event.schedule }}" == "45 9 * * *" ]; then
+            SLOT="ogle"
+          else
+            SLOT="aksam"
+          fi
+          python bot.py "$SLOT"
