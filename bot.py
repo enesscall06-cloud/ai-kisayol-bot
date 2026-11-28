@@ -134,7 +134,6 @@ def render_reels_frame(badge: str, main_text: str, step_num: int, total_steps: i
     img = Image.new("RGB", (width, height), color=(12, 12, 16))
     draw = ImageDraw.Draw(img)
 
-    # Üst marka şeridi
     draw.rectangle([0, 0, width, 28], fill=(255, 107, 0))
     draw.rectangle([90, 240, 420, 310], fill=(255, 107, 0))
 
@@ -147,7 +146,6 @@ def render_reels_frame(badge: str, main_text: str, step_num: int, total_steps: i
     wrapped = textwrap.fill(main_text, width=19)
     draw.multiline_text((90, 560), wrapped, fill=(255, 255, 255), font=font_main, spacing=24)
 
-    # İlerleme çubuğu (Keşfet tutma süresi için görsel dinamizm)
     bar_width = int((width - 180) * (step_num / total_steps))
     draw.rectangle([90, 1520, width - 90, 1540], fill=(45, 45, 55))
     draw.rectangle([90, 1520, 90 + bar_width, 1540], fill=(255, 107, 0))
@@ -182,6 +180,25 @@ def send_telegram_message(text: str):
     }
     res = requests.post(url, json=payload, timeout=30)
     res.raise_for_status()
+
+def wait_for_media_ready(creation_id: str, max_attempts: int = 18):
+    status_url = f"https://graph.facebook.com/v21.0/{creation_id}"
+    for i in range(max_attempts):
+        r = requests.get(status_url, params={
+            "fields": "status_code,status",
+            "access_token": IG_ACCESS_TOKEN
+        }, timeout=30)
+        if r.ok:
+            data = r.json()
+            status = data.get("status_code")
+            print(f"Medya işleme durumu ({i + 1}/{max_attempts}): {status}")
+            if status == "FINISHED":
+                return True
+            if status == "ERROR":
+                print(f"Instagram medya işleme hatası: {data}")
+                return False
+        time.sleep(10)
+    return False
 
 def publish_media_to_instagram(media_type: str):
     if not IG_USER_ID or not IG_ACCESS_TOKEN:
@@ -219,9 +236,10 @@ def publish_media_to_instagram(media_type: str):
         return
     creation_id = r1.json()["id"]
 
-    # Video işlenmesi için Instagram sunucusuna zaman tanı
-    wait_seconds = 35 if media_type == "REELS" else 10
-    time.sleep(wait_seconds)
+    # Instagram sunucusu videoyu tamamen işleyip FINISHED diyene kadar akıllı bekleme
+    if not wait_for_media_ready(creation_id):
+        print("Medya zaman aşımına uğradı veya işlenemedi.")
+        return
 
     publish_url = f"https://graph.facebook.com/v21.0/{IG_USER_ID}/media_publish"
     r2 = requests.post(publish_url, data={
