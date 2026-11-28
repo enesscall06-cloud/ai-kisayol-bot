@@ -78,14 +78,30 @@ PROMPTS = {
 }
 
 def generate_content(slot_name: str):
-    response = client.models.generate_content(
-        model="gemini-3.8-flash",
-        contents=PROMPTS.get(slot_name, PROMPTS["sabah"]),
-    )
-    parts = [p.strip() for p in response.text.strip().split("---")]
-    if len(parts) >= 4:
-        return parts[0], parts[1], parts[2], parts[3]
-    return f"{slot_name}_yayini", "Günün AI Kısayolu", "İşini hızlandıran ücretsiz yapay zeka aracı yayında!", response.text.strip()
+    models_to_try = ["gemini-3.8-flash", "gemini-2.5-flash"]
+    prompt_text = PROMPTS.get(slot_name, PROMPTS["sabah"])
+
+    for model_name in models_to_try:
+        for attempt in range(3):
+            try:
+                response = client.models.generate_content(
+                    model=model_name,
+                    contents=prompt_text,
+                )
+                parts = [p.strip() for p in response.text.strip().split("---")]
+                if len(parts) >= 4:
+                    return parts[0], parts[1], parts[2], parts[3]
+                return (
+                    f"{slot_name}_yayini",
+                    "Günün AI Kısayolu",
+                    "İşini hızlandıran ücretsiz yapay zeka aracı yayında!",
+                    response.text.strip(),
+                )
+            except Exception as e:
+                print(f"{model_name} (Deneme {attempt + 1}/3) geçici hata: {e}")
+                time.sleep(5)
+
+    raise RuntimeError("Tüm Gemini modelleri şu an yoğun, yayın yapılamadı.")
 
 def create_instagram_card(title: str, summary: str, output_path: str = "ig_post.jpg"):
     width, height = 1080, 1350
@@ -93,108 +109,4 @@ def create_instagram_card(title: str, summary: str, output_path: str = "ig_post.
     draw = ImageDraw.Draw(img)
 
     draw.rectangle([0, 0, width, 24], fill=(255, 107, 0))
-    draw.rectangle([80, 140, 380, 200], fill=(255, 107, 0))
-
-    try:
-        font_badge = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 30)
-        font_title = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 68)
-        font_body = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 44)
-        font_footer = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 32)
-    except Exception:
-        font_badge = font_title = font_body = font_footer = ImageFont.load_default()
-
-    draw.text((105, 153), "AI KISAYOL", fill=(15, 15, 18), font=font_badge)
-
-    wrapped_title = textwrap.fill(title.upper(), width=20)
-    draw.multiline_text((80, 270), wrapped_title, fill=(255, 255, 255), font=font_title, spacing=18)
-
-    wrapped_summary = textwrap.fill(summary, width=34)
-    draw.multiline_text((80, 650), wrapped_summary, fill=(210, 210, 215), font=font_body, spacing=16)
-
-    draw.rectangle([80, 1110, width - 80, 1230], outline=(255, 107, 0), width=4)
-    draw.text((115, 1152), "Aracın linki Telegram kanalımızda -> @aikisayol", fill=(255, 107, 0), font=font_footer)
-
-    img.save(output_path, "JPEG", quality=95)
-    return output_path
-
-def upload_temp_image(image_path: str) -> str:
-    try:
-        with open(image_path, "rb") as f:
-            res = requests.post(
-                "https://catbox.moe/user/api.php",
-                data={"reqtype": "fileupload"},
-                files={"fileToUpload": f},
-                timeout=30
-            )
-        if res.status_code == 200 and res.text.startswith("https://"):
-            return res.text.strip()
-    except Exception as e:
-        print(f"Catbox yükleme denemesi başarısız: {e}")
-
-    with open(image_path, "rb") as f:
-        res = requests.post("https://tmpfiles.org/api/v1/upload", files={"file": f}, timeout=30)
-    res.raise_for_status()
-    raw_url = res.json()["data"]["url"]
-    return raw_url.replace("tmpfiles.org/", "tmpfiles.org/dl/")
-
-def post_to_instagram(image_path: str, caption: str):
-    if not IG_USER_ID or not IG_ACCESS_TOKEN:
-        print("HATA: IG_USER_ID veya IG_ACCESS_TOKEN eksik!")
-        return
-    try:
-        image_url = upload_temp_image(image_path)
-        print(f"Görsel URL oluşturuldu: {image_url}")
-
-        create_url = f"https://graph.facebook.com/v21.0/{IG_USER_ID}/media"
-        r1 = requests.post(create_url, data={
-            "image_url": image_url,
-            "caption": caption,
-            "access_token": IG_ACCESS_TOKEN
-        }, timeout=30)
-        if not r1.ok:
-            print(f"INSTAGRAM KONTEYNER HATASI ({r1.status_code}): {r1.text}")
-            return
-        creation_id = r1.json()["id"]
-
-        time.sleep(10)
-
-        publish_url = f"https://graph.facebook.com/v21.0/{IG_USER_ID}/media_publish"
-        r2 = requests.post(publish_url, data={
-            "creation_id": creation_id,
-            "access_token": IG_ACCESS_TOKEN
-        }, timeout=30)
-        if not r2.ok:
-            print(f"INSTAGRAM YAYINLAMA HATASI ({r2.status_code}): {r2.text}")
-            return
-
-        print("Instagram paylaşımı başarıyla yayınlandı!")
-    except Exception as e:
-        print(f"INSTAGRAM API GENEL HATA: {e}")
-
-def send_telegram_message(text: str):
-    url = f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage"
-    payload = {
-        "chat_id": CHANNEL_ID,
-        "text": text,
-        "parse_mode": "HTML",
-        "disable_web_page_preview": False
-    }
-    res = requests.post(url, json=payload, timeout=30)
-    res.raise_for_status()
-
-if __name__ == "__main__":
-    topic_title, ig_title, ig_summary, tg_text = generate_content(slot)
-    send_telegram_message(tg_text)
-    save_to_history(topic_title)
-
-    if slot in ["ogle", "aksam"]:
-        card_file = create_instagram_card(ig_title, ig_summary)
-        ig_caption = (
-            f"{ig_title} ⚡\n\n"
-            f"{ig_summary}\n\n"
-            f"🔗 Bu aracın doğrudan linki ve günlük ücretsiz AI kısayolları profildeki Telegram kanalımızda! 👆\n\n"
-            f"#yapayzeka #ai #teknoloji #verimlilik #otomasyon"
-        )
-        post_to_instagram(card_file, ig_caption)
-
-    print(f"{slot} yayını tamamlandı! Hafıza: {topic_title}")
+    draw.rectangle([80, 140, 380, 200
