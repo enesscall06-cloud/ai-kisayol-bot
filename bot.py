@@ -21,41 +21,84 @@ if not CHANNEL_ID.startswith("@") and not CHANNEL_ID.startswith("-100"):
 slot = sys.argv[1] if len(sys.argv) > 1 else "sabah"
 client = genai.Client(api_key=GEMINI_API_KEY)
 
+HISTORY_FILE = "gecmis.txt"
+
+def load_history() -> str:
+    if os.path.exists(HISTORY_FILE):
+        with open(HISTORY_FILE, "r", encoding="utf-8") as f:
+            lines = [line.strip() for line in f if line.strip()]
+            return ", ".join(lines[-60:]) if lines else "Henüz yok"
+    return "Henüz yok"
+
+def save_to_history(topic_summary: str):
+    with open(HISTORY_FILE, "a", encoding="utf-8") as f:
+        f.write(topic_summary.strip() + "\n")
+
+past_topics = load_history()
+
 PROMPTS = {
-    "sabah": """
+    "sabah": f"""
     Sen 'AI Kısayol' adlı Türkçe Telegram kanalının yöneticisisin.
     Bugün için gerçekten var olan, ücretsiz veya ücretsiz planı güçlü, iş hızlandıran tek bir yapay zeka aracı tanıt.
+    
+    ÖNEMLİ KURAL (TEKRAR YASAĞI):
+    Daha önce şu araçları/konuları paylaştın, bunları KESİNLİKLE tekrar etme: [{past_topics}]
+    
     Format kuralları:
     - Sadece Telegram'ın desteklediği basit HTML etiketlerini kullan (<b>kalın</b>, <i>italik</i>, <a href="URL">link</a>). Başka hiçbir HTML etiketi kullanma.
     - Kısa, net, okunabilir ve heyecan verici olsun.
-    - En sonda 'Kaydetmeyi ve arkadaşına göndermeyi unutma!' çağrısı olsun.
-    Sadece gönderi metnini döndür, ekstra açıklama yazma.
+    - Telegram'da 'Kaydet' butonu yoktur; bu yüzden en sonda 'Kayıtlı Mesajlar'ına ilet ki lazım olduğunda elinin altında olsun! 👇' veya 'İhtiyacı olan arkadaşına iletmeyi unutma!' gibi Telegram'a uygun doğal bir çağrı kullan.
+    
+    Çıktıyı şu formatta ver (ilk satıra sadece aracın adını yaz, üç tire koy, altına gönderi metnini yaz):
+    ARAC_ADI
+    ---
+    GÖNDERİ_METNİ
     """,
-    "ogle": """
+    "ogle": f"""
     Sen 'AI Kısayol' adlı Türkçe Telegram kanalının yöneticisisin.
-    Takipçilerin ChatGPT veya Gemini'ye kopyala-yapıştır yapabileceği yüksek faydalı, pratik bir prompt (komut) şablonu paylaş.
+    Takipçilerin ChatGPT, Claude veya Gemini'ye kopyala-yapıştır yapabileceği yüksek faydalı, pratik bir prompt (komut) şablonu paylaş.
+    
+    Daha önce paylaştığın konular (tekrar etme): [{past_topics}]
+    
     Format kuralları:
     - Sadece <b>kalın</b> ve <code>kopyalanacak prompt</code> etiketlerini kullan.
     - Kısa ve uygulanabilir olsun.
-    Sadece gönderi metnini döndür, ekstra açıklama yazma.
+    - En sonda 'Kopyalayıp kendi işine göre uyarla ve arkadaşınla paylaş!' çağrısı olsun.
+    
+    Çıktıyı şu formatta ver:
+    PROMPT_KONUSU
+    ---
+    GÖNDERİ_METNİ
     """,
-    "aksam": """
+    "aksam": f"""
     Sen 'AI Kısayol' adlı Türkçe Telegram kanalının yöneticisisin.
-    Akşam saatinde Reels/TikTok'tan kanala yeni gelen aboneleri karşılayan 'Günün Viral AI Kısayolu ve Bonus İpucu' gönderisi hazırla.
+    Akşam saatinde kanala yeni gelen aboneleri karşılayan 'Günün Viral AI Kısayolu ve Pratik Kullanım İpucu' gönderisi hazırla.
+    
+    Daha önce paylaştığın araçlar (tekrar etme): [{past_topics}]
+    
     Format kuralları:
     - Sadece <b>kalın</b> ve <a href="URL">link</a> etiketlerini kullan.
-    - Hem günlük hayattan pratik bir kullanım senaryosu hem de aracın adını/linkini ver.
-    Sadece gönderi metnini döndür, ekstra açıklama yazma.
+    - Hem günlük hayattan pratik bir kullanım senaryosu hem de aracın adını/doğrudan linkini ver.
+    - Telegram'a uygun olarak 'Kayıtlı Mesajlar'a iletmeyi veya arkadaşınla paylaşmayı unutma!' şeklinde bitir.
+    
+    Çıktıyı şu formatta ver:
+    ARAC_ADI
+    ---
+    GÖNDERİ_METNİ
     """
 }
 
-def generate_post(slot_name: str) -> str:
+def generate_post(slot_name: str):
     try:
         response = client.models.generate_content(
             model="gemini-3.8-flash",
             contents=PROMPTS.get(slot_name, PROMPTS["sabah"]),
         )
-        return response.text.strip()
+        raw = response.text.strip()
+        if "---" in raw:
+            title, body = raw.split("---", 1)
+            return title.strip(), body.strip()
+        return f"{slot_name}_yayini", raw
     except Exception as e:
         print(f"GEMINI API HATASI: {e}")
         sys.exit(1)
@@ -93,8 +136,9 @@ def send_daily_poll():
 
 if __name__ == "__main__":
     print(f"'{slot}' yayını hazırlanıyor... Hedef kanal: {CHANNEL_ID}")
-    post_text = generate_post(slot)
+    topic_title, post_text = generate_post(slot)
     send_telegram_message(post_text)
+    save_to_history(topic_title)
     if slot == "ogle":
         send_daily_poll()
-    print(f"{slot} yayını başarıyla paylaşıldı!")
+    print(f"{slot} yayını başarıyla paylaşıldı! Hafızaya kaydedildi: {topic_title}")
