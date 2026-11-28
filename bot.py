@@ -19,11 +19,14 @@ CHANNEL_ID = get_secret("TELEGRAM_CHANNEL_ID")
 
 IG_USER_ID = get_secret("IG_USER_ID", required=False)
 IG_ACCESS_TOKEN = get_secret("IG_ACCESS_TOKEN", required=False)
+GITHUB_REPO = os.environ.get("GITHUB_REPO", "enesscall06-cloud/ai-kisayol-bot").strip()
 
 if not CHANNEL_ID.startswith("@") and not CHANNEL_ID.startswith("-100"):
     CHANNEL_ID = f"@{CHANNEL_ID}"
 
 slot = sys.argv[1] if len(sys.argv) > 1 else "ogle"
+mode = sys.argv[2] if len(sys.argv) > 2 else "prepare"
+
 client = genai.Client(api_key=GEMINI_API_KEY)
 HISTORY_FILE = "gecmis.txt"
 
@@ -132,34 +135,33 @@ def create_instagram_card(title: str, summary: str, output_path: str = "ig_post.
     img.save(output_path, "JPEG", quality=95)
     return output_path
 
-def upload_temp_image(image_path: str) -> str:
-    try:
-        with open(image_path, "rb") as f:
-            res = requests.post(
-                "https://catbox.moe/user/api.php",
-                data={"reqtype": "fileupload"},
-                files={"fileToUpload": f},
-                timeout=30
-            )
-        if res.status_code == 200 and res.text.startswith("https://"):
-            return res.text.strip()
-    except Exception as e:
-        print(f"Catbox yükleme denemesi başarısız: {e}")
-
-    with open(image_path, "rb") as f:
-        res = requests.post("https://tmpfiles.org/api/v1/upload", files={"file": f}, timeout=30)
+def send_telegram_message(text: str):
+    url = f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage"
+    payload = {
+        "chat_id": CHANNEL_ID,
+        "text": text,
+        "parse_mode": "HTML",
+        "disable_web_page_preview": False
+    }
+    res = requests.post(url, json=payload, timeout=30)
     res.raise_for_status()
-    raw_url = res.json()["data"]["url"]
-    return raw_url.replace("tmpfiles.org/", "tmpfiles.org/dl/")
 
-def post_to_instagram(image_path: str, caption: str):
+def post_to_instagram():
     if not IG_USER_ID or not IG_ACCESS_TOKEN:
         print("HATA: IG_USER_ID veya IG_ACCESS_TOKEN eksik!")
         return
-    try:
-        image_url = upload_temp_image(image_path)
-        print(f"Görsel URL oluşturuldu: {image_url}")
+    if not os.path.exists("ig_post.jpg") or not os.path.exists("ig_caption.txt"):
+        print("Bu yayın slotu için Instagram görseli oluşturulmadı, atlanıyor.")
+        return
 
+    with open("ig_caption.txt", "r", encoding="utf-8") as f:
+        caption = f.read().strip()
+
+    # Doğrudan kendi GitHub depomuzdaki saf JPEG URL'si (önbellek kırıcı parametreli)
+    image_url = f"https://raw.githubusercontent.com/{GITHUB_REPO}/main/ig_post.jpg?v={int(time.time())}"
+    print(f"GitHub Görsel URL'si: {image_url}")
+
+    try:
         create_url = f"https://graph.facebook.com/v21.0/{IG_USER_ID}/media"
         r1 = requests.post(create_url, data={
             "image_url": image_url,
@@ -186,30 +188,25 @@ def post_to_instagram(image_path: str, caption: str):
     except Exception as e:
         print(f"INSTAGRAM API GENEL HATA: {e}")
 
-def send_telegram_message(text: str):
-    url = f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage"
-    payload = {
-        "chat_id": CHANNEL_ID,
-        "text": text,
-        "parse_mode": "HTML",
-        "disable_web_page_preview": False
-    }
-    res = requests.post(url, json=payload, timeout=30)
-    res.raise_for_status()
-
 if __name__ == "__main__":
-    topic_title, ig_title, ig_summary, tg_text = generate_content(slot)
-    send_telegram_message(tg_text)
-    save_to_history(topic_title)
+    if mode == "prepare":
+        topic_title, ig_title, ig_summary, tg_text = generate_content(slot)
+        send_telegram_message(tg_text)
+        save_to_history(topic_title)
 
-    if slot in ["ogle", "aksam"]:
-        card_file = create_instagram_card(ig_title, ig_summary)
-        ig_caption = (
-            f"{ig_title} ⚡\n\n"
-            f"{ig_summary}\n\n"
-            f"🔗 Bu aracın doğrudan linki ve günlük ücretsiz AI kısayolları profildeki Telegram kanalımızda! 👆\n\n"
-            f"#yapayzeka #ai #teknoloji #verimlilik #otomasyon"
-        )
-        post_to_instagram(card_file, ig_caption)
+        if slot in ["ogle", "aksam"]:
+            create_instagram_card(ig_title, ig_summary, "ig_post.jpg")
+            ig_caption = (
+                f"{ig_title} ⚡\n\n"
+                f"{ig_summary}\n\n"
+                f"🔗 Bu aracın doğrudan linki ve günlük ücretsiz AI kısayolları profildeki Telegram kanalımızda! 👆\n\n"
+                f"#yapayzeka #ai #teknoloji #verimlilik #otomasyon"
+            )
+            with open("ig_caption.txt", "w", encoding="utf-8") as f:
+                f.write(ig_caption)
 
-    print(f"{slot} yayını tamamlandı! Hafıza: {topic_title}")
+        print(f"{slot} içeriği hazırlandı ve Telegram'a atıldı! Hafıza: {topic_title}")
+
+    elif mode == "publish_ig":
+        if slot in ["ogle", "aksam"]:
+            post_to_instagram()
