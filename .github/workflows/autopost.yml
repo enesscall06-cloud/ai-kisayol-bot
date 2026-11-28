@@ -9,13 +9,10 @@ on:
       slot:
         description: 'Yayın Türü (sabah, ogle, aksam)'
         required: true
-        default: 'sabah'
+        default: 'ogle'
   schedule:
-    # 08:30 TSİ (05:30 UTC)
     - cron: '30 5 * * *'
-    # 12:45 TSİ (09:45 UTC)
     - cron: '45 9 * * *'
-    # 20:30 TSİ (17:30 UTC)
     - cron: '30 17 * * *'
 
 jobs:
@@ -33,11 +30,13 @@ jobs:
       - name: Kütüphaneleri Yükle
         run: pip install -r requirements.txt
 
-      - name: İçeriği Üret ve Telegram'da Paylaş
+      - name: İçeriği Üret ve Paylaş
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
         run: |
           if [ "${{ github.event_name }}" == "workflow_dispatch" ]; then
             SLOT="${{ github.event.inputs.slot }}"
