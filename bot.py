@@ -166,7 +166,7 @@ def post_to_instagram(image_path: str, caption: str):
             "caption": caption,
             "access_token": IG_ACCESS_TOKEN
         }, timeout=30)
-if not r1.ok:
+        if not r1.ok:
             print(f"INSTAGRAM KONTEYNER HATASI ({r1.status_code}): {r1.text}")
             return
         creation_id = r1.json()["id"]
