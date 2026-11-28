@@ -166,5 +166,50 @@ def post_to_instagram(image_path: str, caption: str):
             "caption": caption,
             "access_token": IG_ACCESS_TOKEN
         }, timeout=30)
-        if not r1.ok:
-            print(f"INSTAGRAM KONTEYNER HATASI ({r1.status_code}): {r1
+if not r1.ok:
+            print(f"INSTAGRAM KONTEYNER HATASI ({r1.status_code}): {r1.text}")
+            return
+        creation_id = r1.json()["id"]
+
+        time.sleep(10)
+
+        publish_url = f"https://graph.facebook.com/v21.0/{IG_USER_ID}/media_publish"
+        r2 = requests.post(publish_url, data={
+            "creation_id": creation_id,
+            "access_token": IG_ACCESS_TOKEN
+        }, timeout=30)
+        if not r2.ok:
+            print(f"INSTAGRAM YAYINLAMA HATASI ({r2.status_code}): {r2.text}")
+            return
+
+        print("Instagram paylaşımı başarıyla yayınlandı!")
+    except Exception as e:
+        print(f"INSTAGRAM API GENEL HATA: {e}")
+
+def send_telegram_message(text: str):
+    url = f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage"
+    payload = {
+        "chat_id": CHANNEL_ID,
+        "text": text,
+        "parse_mode": "HTML",
+        "disable_web_page_preview": False
+    }
+    res = requests.post(url, json=payload, timeout=30)
+    res.raise_for_status()
+
+if __name__ == "__main__":
+    topic_title, ig_title, ig_summary, tg_text = generate_content(slot)
+    send_telegram_message(tg_text)
+    save_to_history(topic_title)
+
+    if slot in ["ogle", "aksam"]:
+        card_file = create_instagram_card(ig_title, ig_summary)
+        ig_caption = (
+            f"{ig_title} ⚡\n\n"
+            f"{ig_summary}\n\n"
+            f"🔗 Bu aracın doğrudan linki ve günlük ücretsiz AI kısayolları profildeki Telegram kanalımızda! 👆\n\n"
+            f"#yapayzeka #ai #teknoloji #verimlilik #otomasyon"
+        )
+        post_to_instagram(card_file, ig_caption)
+
+    print(f"{slot} yayını tamamlandı! Hafıza: {topic_title}")
