@@ -1,3 +1,4 @@
+Python
 import os
 import sys
 import time
@@ -13,12 +14,12 @@ if not IG_USER_ID or not IG_ACCESS_TOKEN:
 REPLIED_FILE = "replied_comments.txt"
 KEYWORDS = ["ai", "aı", "link", "lınk", "site", "nedir", "gönder", "gonder", "istiyorum"]
 
-DM_MESSAGE = (
+DM_TEXT = (
     "Selam! 👋 Yorumun için teşekkürler.\n\n"
     "Paylaşımdaki ücretsiz yapay zeka aracının doğrudan erişim linkini ve "
     "her gün paylaştığımız tüm AI kısayollarını Telegram kanalımıza sabitledim.\n\n"
-    "Buradan hemen ulaşabilirsin 👇\n"
-    "[https://t.me/aikisayol](https://t.me/aikisayol) 🚀"
+    "Aşağıdaki butona dokunarak veya linkten doğrudan katılabilirsin:\n"
+    "https://t.me/aikisayol"
 )
 
 def load_replied() -> set:
@@ -34,22 +35,55 @@ def save_replied(comment_id: str):
 def send_private_reply_dm(comment_id: str) -> bool:
     graph_base = "https://" + "graph.facebook.com"
     url = f"{graph_base}/v21.0/{IG_USER_ID}/messages"
-    payload = {
+
+    # 1. Önce tıklanabilir resmi Buton Şablonu ile gönder
+    button_payload = {
         "recipient": {"comment_id": comment_id},
-        "message": {"text": DM_MESSAGE}
+        "message": {
+            "attachment": {
+                "type": "template",
+                "payload": {
+                    "template_type": "button",
+                    "text": (
+                        "Selam! 👋 Paylaşımdaki ücretsiz yapay zeka aracının linkini "
+                        "ve tüm AI kısayollarını Telegram kanalımıza sabitledim. 👇"
+                    ),
+                    "buttons": [
+                        {
+                            "type": "web_url",
+                            "url": "https://t.me/aikisayol",
+                            "title": "Telegram Kanalına Git 🚀"
+                        }
+                    ]
+                }
+            }
+        }
     }
-    r = requests.post(url, params={"access_token": IG_ACCESS_TOKEN}, json=payload, timeout=30)
+
+    r = requests.post(url, params={"access_token": IG_ACCESS_TOKEN}, json=button_payload, timeout=30)
     if r.ok:
-        print(f"DM başarıyla gönderildi -> Yorum ID: {comment_id}")
+        print(f"Tıklanabilir butonlu DM gönderildi -> Yorum ID: {comment_id}")
         return True
-    print(f"DM gönderim hatası ({r.status_code}): {r.text}")
+
+    # 2. Buton şablonu kısıtlanırsa temiz satırlı düz link mesajına düş
+    print(f"Buton şablonu uyarısı, temiz link mesajı deneniyor: {r.text}")
+    text_payload = {
+        "recipient": {"comment_id": comment_id},
+        "message": {"text": DM_TEXT}
+    }
+    r2 = requests.post(url, params={"access_token": IG_ACCESS_TOKEN}, json=text_payload, timeout=30)
+    if r2.ok:
+        print(f"Temiz linkli DM gönderildi -> Yorum ID: {comment_id}")
+        return True
+
+    print(f"DM gönderim hatası ({r2.status_code}): {r2.text}")
     return False
 
 def reply_to_comment_publicly(comment_id: str):
     graph_base = "https://" + "graph.facebook.com"
     url = f"{graph_base}/v21.0/{comment_id}/replies"
     requests.post(url, data={
-        "message": "DM kutuna linki gönderdim, kontrol edebilirsin! 🚀",
+        "message": "DM kutuna tıklanabilir linki gönderdim, kontrol edebilirsin! 🚀",
         "access_token": IG_ACCESS_TOKEN
     }, timeout=30)
 
@@ -57,7 +91,6 @@ def scan_and_reply():
     replied_ids = load_replied()
     graph_base = "https://" + "graph.facebook.com"
 
-    # Son 10 gönderiyi çek
     media_url = f"{graph_base}/v21.0/{IG_USER_ID}/media"
     r_media = requests.get(media_url, params={
         "fields": "id",
@@ -89,7 +122,6 @@ def scan_and_reply():
             c_text = (comment.get("text") or "").lower().strip()
             c_from_id = (comment.get("from") or {}).get("id", "")
 
-            # Kendi yorumlarımızı ve daha önce yanıtlananları atla
             if not c_id or c_id in replied_ids or c_from_id == IG_USER_ID:
                 continue
 
