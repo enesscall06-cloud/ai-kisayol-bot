@@ -9,6 +9,11 @@ import textwrap
 import requests
 import edge_tts
 from PIL import Image, ImageDraw, ImageFont
+
+# Pillow 10+ ve MoviePy uyumluluk yaması
+if not hasattr(Image, "ANTIALIAS"):
+    Image.ANTIALIAS = Image.Resampling.LANCZOS
+
 from moviepy.editor import ImageClip, AudioFileClip, CompositeAudioClip, concatenate_videoclips
 from google import genai
 
