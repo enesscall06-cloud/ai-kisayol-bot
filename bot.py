@@ -1,12 +1,15 @@
 import os
 import sys
+import math
 import time
+import wave
+import struct
 import asyncio
 import textwrap
 import requests
 import edge_tts
 from PIL import Image, ImageDraw, ImageFont
-from moviepy.editor import ImageClip, AudioFileClip, concatenate_videoclips
+from moviepy.editor import ImageClip, AudioFileClip, CompositeAudioClip, concatenate_videoclips
 from google import genai
 
 def get_secret(name: str, required: bool = True) -> str:
@@ -60,14 +63,16 @@ PROMPTS = {
     """,
     "ogle": f"""
     Sen 'AI Kısayol' adlı Türkçe teknoloji kanalının yöneticisisin.
-    ChatGPT, Claude veya Gemini'ye kopyala-yapıştır yapılabilecek yüksek faydalı pratik bir prompt şablonu paylaş.
+    ChatGPT, Claude veya Gemini'ye kopyala-yapıştır yapılabilecek yüksek faydalı pratik bir prompt şablonu paylaş ve bunu 4 sayfalık Instagram Karusel (kaydırmalı post) olarak kurgula.
     Daha önce paylaştığın konular (tekrar etme): [{past_topics}]
     
-    Çıktıyı tam olarak şu 4 parçaya ayır (aralarına sadece üç tire --- koy, başka yerde --- kullanma):
+    Çıktıyı tam olarak şu 6 parçaya ayır (aralarına sadece üç tire --- koy, başka yerde --- kullanma):
     1. PROMPT_KONUSU
-    2. IG_BASLIK (Instagram görseli için maksimum 5 kelimelik vurucu başlık)
-    3. IG_OZET (Instagram görseli için maksimum 25 kelimelik özet)
-    4. TELEGRAM_METNI (Telegram için HTML formatında <b>kalın</b> ve <code>prompt</code> içeren paylaşım. Markdown ** veya ``` kullanma.)
+    2. SLAYT_1_KAPAK (Kaydırmaya teşvik eden maksimum 6 kelimelik vurucu kapak başlığı)
+    3. SLAYT_2_SORUN (Bu promptun hangi sorunu çözdüğünü anlatan maksimum 22 kelimelik açıklama)
+    4. SLAYT_3_PROMPT (Kopyalanabilir kısa ve öz prompt özeti, maksimum 28 kelime)
+    5. IG_ACIKLAMA (Instagram karusel gönderisi için 2 cümlelik açıklama)
+    6. TELEGRAM_METNI (Telegram için HTML formatında <b>kalın</b> ve tam <code>prompt</code> içeren paylaşım. Markdown ** veya ``` kullanma.)
     """,
     "aksam": f"""
     Sen 'AI Kısayol' adlı Türkçe teknoloji kanalının yöneticisisin.
@@ -106,27 +111,87 @@ def generate_content(slot_name: str):
 
     raise RuntimeError("Tüm Gemini modelleri şu an yoğun, yayın yapılamadı.")
 
-def create_instagram_card(title: str, summary: str, output_path: str = "ig_post.jpg"):
+def draw_grid_background(draw: ImageDraw.Draw, width: int, height: int):
+    # Modern teknoloji ızgara çizgileri
+    for x in range(0, width, 90):
+        draw.line([(x, 0), (x, height)], fill=(24, 24, 30), width=2)
+    for y in range(0, height, 90):
+        draw.line([(0, y), (width, y)], fill=(24, 24, 30), width=2)
+
+def create_instagram_card(title: str, summary: str, output_path: str = "ig_post.jpg", badge_text: str = "AI KISAYOL", page_indicator: str = ""):
     width, height = 1080, 1350
-    img = Image.new("RGB", (width, height), color=(15, 15, 18))
+    img = Image.new("RGB", (width, height), color=(14, 14, 18))
     draw = ImageDraw.Draw(img)
+    draw_grid_background(draw, width, height)
 
     draw.rectangle([0, 0, width, 24], fill=(255, 107, 0))
-    draw.rectangle([80, 140, 380, 200], fill=(255, 107, 0))
+    draw.rectangle([80, 140, 440, 204], fill=(255, 107, 0))
 
     font_badge = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 30)
-    font_title = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 68)
+    font_title = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 66)
     font_body = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 44)
     font_footer = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 32)
 
-    draw.text((105, 153), "AI KISAYOL", fill=(15, 15, 18), font=font_badge)
-    draw.multiline_text((80, 270), textwrap.fill(title.upper(), width=20), fill=(255, 255, 255), font=font_title, spacing=18)
-    draw.multiline_text((80, 650), textwrap.fill(summary, width=34), fill=(210, 210, 215), font=font_body, spacing=16)
+    draw.text((105, 155), badge_text, fill=(14, 14, 18), font=font_badge)
+    if page_indicator:
+        draw.text((width - 180, 155), page_indicator, fill=(255, 107, 0), font=font_badge)
+
+    draw.multiline_text((80, 280), textwrap.fill(title.upper(), width=20), fill=(255, 255, 255), font=font_title, spacing=18)
+    draw.multiline_text((80, 660), textwrap.fill(summary, width=34), fill=(215, 215, 222), font=font_body, spacing=16)
 
     draw.rectangle([80, 1110, width - 80, 1230], outline=(255, 107, 0), width=4)
-    draw.text((115, 1152), "Aracın linki Telegram kanalımızda -> @aikisayol", fill=(255, 107, 0), font=font_footer)
+    footer_msg = "Sola kaydır ->" if page_indicator and not page_indicator.startswith("4") else "Tamamı ve linkler Telegram'da -> @aikisayol"
+    draw.text((115, 1152), footer_msg, fill=(255, 107, 0), font=font_footer)
 
     img.save(output_path, "JPEG", quality=95)
+
+def create_carousel_slides(s1_title: str, s2_problem: str, s3_prompt: str):
+    create_instagram_card(
+        title=s1_title,
+        summary="İşini 10 kat hızlandıracak kopyala-yapıştır yapay zeka komutu bu seride. Kaydetmeyi unutma!",
+        output_path="carousel_1.jpg",
+        badge_text="PROMPT REHBERİ",
+        page_indicator="1/4"
+    )
+    create_instagram_card(
+        title="NE İŞE YARAR?",
+        summary=s2_problem,
+        output_path="carousel_2.jpg",
+        badge_text="ADIM 1 • ÇÖZÜM",
+        page_indicator="2/4"
+    )
+    create_instagram_card(
+        title="KOPYALA & YAPIŞTIR",
+        summary=f'"{s3_prompt}"',
+        output_path="carousel_3.jpg",
+        badge_text="ADIM 2 • KOMUT",
+        page_indicator="3/4"
+    )
+    create_instagram_card(
+        title="DAHA FAZLA AI KISAYOLU",
+        summary="Bu komutun tam şablonu ve her gün paylaştığımız ücretsiz yapay zeka araçlarının doğrudan linkleri Telegram kanalımızda!",
+        output_path="carousel_4.jpg",
+        badge_text="AI KISAYOL",
+        page_indicator="4/4"
+    )
+
+def generate_ambient_beat(duration_sec: float, wav_path: str = "bg_music.wav"):
+    # Telifsiz, yumuşak derin baslı ambient teknoloji ritmi üretir
+    sample_rate = 22050
+    total_samples = int(duration_sec * sample_rate)
+    with wave.open(wav_path, "w") as wf:
+        wf.setnchannels(1)
+        wf.setsampwidth(2)
+        wf.setframerate(sample_rate)
+        frames = bytearray()
+        for i in range(total_samples):
+            t = i / sample_rate
+            beat_env = math.exp(-4.0 * (t % 0.5))
+            bass = math.sin(2 * math.pi * 65.41 * t) * 0.45 * beat_env
+            pad = math.sin(2 * math.pi * 130.81 * t) * 0.25 + math.sin(2 * math.pi * 196.00 * t) * 0.15
+            val = int(max(-32767, min(32767, (bass + pad) * 32767 * 0.14)))
+            frames.extend(struct.pack("<h", val))
+        wf.writeframes(frames)
 
 async def generate_tts_audio(text: str, output_mp3: str):
     communicate = edge_tts.Communicate(text, "tr-TR-AhmetNeural", rate="+12%")
@@ -136,9 +201,10 @@ def render_reels_frame(badge: str, main_text: str, step_num: int, total_steps: i
     width, height = 1080, 1920
     img = Image.new("RGB", (width, height), color=(12, 12, 16))
     draw = ImageDraw.Draw(img)
+    draw_grid_background(draw, width, height)
 
     draw.rectangle([0, 0, width, 28], fill=(255, 107, 0))
-    draw.rectangle([90, 240, 560, 310], fill=(255, 107, 0))
+    draw.rectangle([90, 240, 580, 312], fill=(255, 107, 0))
 
     font_badge = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 32)
     font_main = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 72)
@@ -150,10 +216,10 @@ def render_reels_frame(badge: str, main_text: str, step_num: int, total_steps: i
     draw.multiline_text((90, 560), wrapped, fill=(255, 255, 255), font=font_main, spacing=24)
 
     bar_width = int((width - 180) * (step_num / total_steps))
-    draw.rectangle([90, 1520, width - 90, 1540], fill=(45, 45, 55))
-    draw.rectangle([90, 1520, 90 + bar_width, 1540], fill=(255, 107, 0))
+    draw.rectangle([90, 1520, width - 90, 1542], fill=(45, 45, 55))
+    draw.rectangle([90, 1520, 90 + bar_width, 1542], fill=(255, 107, 0))
 
-    draw.text((90, 1580), "@aikisayol.ai  |  Telegram: t.me/aikisayol", fill=(255, 107, 0), font=font_sub)
+    draw.text((90, 1585), "@aikisayol.ai  |  Telegram: t.me/aikisayol", fill=(255, 107, 0), font=font_sub)
     img.save(img_path, "JPEG", quality=95)
 
 def create_reels_video(scenes: list, output_video: str = "reels_post.mp4"):
@@ -167,10 +233,23 @@ def create_reels_video(scenes: list, output_video: str = "reels_post.mp4"):
         render_reels_frame(badges[idx], text, idx + 1, len(scenes), frame_file)
 
         audio_clip = AudioFileClip(audio_file)
-        img_clip = ImageClip(frame_file).set_duration(audio_clip.duration + 0.35).set_audio(audio_clip)
+        dur = audio_clip.duration + 0.35
+        # Sinematik yavaş yakınlaşma (Ken Burns zoom) efekti
+        img_clip = (
+            ImageClip(frame_file)
+            .set_duration(dur)
+            .resize(lambda t: 1.0 + 0.04 * (t / dur))
+            .set_position("center")
+            .set_audio(audio_clip)
+        )
         clips.append(img_clip)
 
-    final_video = concatenate_videoclips(clips, method="compose")
+    video_concat = concatenate_videoclips(clips, method="compose")
+    generate_ambient_beat(video_concat.duration, "bg_music.wav")
+    bg_audio = AudioFileClip("bg_music.wav").set_duration(video_concat.duration)
+    final_audio = CompositeAudioClip([video_concat.audio, bg_audio])
+    final_video = video_concat.set_audio(final_audio)
+
     final_video.write_videofile(output_video, fps=24, codec="libx264", audio_codec="aac", verbose=False, logger=None)
 
 def send_telegram_message(text: str):
@@ -208,6 +287,59 @@ def wait_for_media_ready(creation_id: str, max_attempts: int = 18):
                 return False
         time.sleep(10)
     return False
+
+def publish_carousel_to_instagram():
+    if not IG_USER_ID or not IG_ACCESS_TOKEN:
+        print("HATA: IG_USER_ID veya IG_ACCESS_TOKEN eksik!")
+        return
+
+    with open("ig_caption.txt", "r", encoding="utf-8") as f:
+        caption = f.read().strip()
+
+    graph_base = "https://" + "graph.facebook.com"
+    raw_base = "https://" + "raw.githubusercontent.com"
+    create_url = f"{graph_base}/v21.0/{IG_USER_ID}/media"
+    ts = int(time.time())
+    children_ids = []
+
+    for idx in range(1, 5):
+        img_url = f"{raw_base}/{GITHUB_REPO}/main/carousel_{idx}.jpg?v={ts}"
+        r_item = requests.post(create_url, data={
+            "image_url": img_url,
+            "is_carousel_item": "true",
+            "access_token": IG_ACCESS_TOKEN
+        }, timeout=30)
+        if not r_item.ok:
+            print(f"KARUSEL ÖĞE {idx} HATASI: {r_item.text}")
+            return
+        children_ids.append(r_item.json()["id"])
+        time.sleep(2)
+
+    r_parent = requests.post(create_url, data={
+        "media_type": "CAROUSEL",
+        "children": ",".join(children_ids),
+        "caption": caption,
+        "access_token": IG_ACCESS_TOKEN
+    }, timeout=30)
+    if not r_parent.ok:
+        print(f"KARUSEL KONTEYNER HATASI: {r_parent.text}")
+        return
+    parent_id = r_parent.json()["id"]
+
+    if not wait_for_media_ready(parent_id, max_attempts=10):
+        print("Karusel hazır olmadı.")
+        return
+
+    publish_url = f"{graph_base}/v21.0/{IG_USER_ID}/media_publish"
+    r_pub = requests.post(publish_url, data={
+        "creation_id": parent_id,
+        "access_token": IG_ACCESS_TOKEN
+    }, timeout=30)
+    if not r_pub.ok:
+        print(f"KARUSEL YAYINLAMA HATASI: {r_pub.text}")
+        return
+
+    print("Instagram 4'lü Karusel gönderisi başarıyla yayınlandı!")
 
 def publish_media_to_instagram(media_type: str):
     if not IG_USER_ID or not IG_ACCESS_TOKEN:
@@ -280,7 +412,22 @@ if __name__ == "__main__":
             )
             with open("ig_caption.txt", "w", encoding="utf-8") as f:
                 f.write(full_caption)
-            print(f"Akşam Reels videosu ve Telegram yayını hazır! Hafıza: {topic_title}")
+            print(f"Akşam fon müzikli Reels videosu ve Telegram yayını hazır! Hafıza: {topic_title}")
+
+        elif slot == "ogle" and len(parts) >= 6:
+            topic_title, s1, s2, s3, ig_cap, tg_text = parts[0], parts[1], parts[2], parts[3], parts[4], parts[5]
+            send_telegram_message(tg_text)
+            save_to_history(topic_title)
+            create_carousel_slides(s1, s2, s3)
+
+            full_caption = (
+                f"{ig_cap}\n\n"
+                f"🔗 Tam kopyala-yapıştır komutu ve ücretsiz araç linkleri profildeki Telegram kanalımızda! 👆\n\n"
+                f"#yapayzeka #ai #chatgpt #prompt #verimlilik"
+            )
+            with open("ig_caption.txt", "w", encoding="utf-8") as f:
+                f.write(full_caption)
+            print(f"Öğle 4'lü Karusel ve Telegram yayını hazır! Hafıza: {topic_title}")
 
         else:
             if len(parts) >= 4:
@@ -308,7 +455,9 @@ if __name__ == "__main__":
     elif mode == "publish_ig":
         if slot == "aksam" and os.path.exists("reels_post.mp4"):
             publish_media_to_instagram("REELS")
+        elif slot == "ogle" and os.path.exists("carousel_1.jpg"):
+            publish_carousel_to_instagram()
         elif os.path.exists("ig_post.jpg"):
             publish_media_to_instagram("IMAGE")
         else:
-            print("Yayınlanacak görsel/video dosyası bulunamadı.")
+            print("Yayınlanacak medya dosyası bulunamadı.")
