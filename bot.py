@@ -112,7 +112,6 @@ def generate_content(slot_name: str):
     raise RuntimeError("Tüm Gemini modelleri şu an yoğun, yayın yapılamadı.")
 
 def draw_grid_background(draw: ImageDraw.Draw, width: int, height: int):
-    # Modern teknoloji ızgara çizgileri
     for x in range(0, width, 90):
         draw.line([(x, 0), (x, height)], fill=(24, 24, 30), width=2)
     for y in range(0, height, 90):
@@ -176,7 +175,6 @@ def create_carousel_slides(s1_title: str, s2_problem: str, s3_prompt: str):
     )
 
 def generate_ambient_beat(duration_sec: float, wav_path: str = "bg_music.wav"):
-    # Telifsiz, yumuşak derin baslı ambient teknoloji ritmi üretir
     sample_rate = 22050
     total_samples = int(duration_sec * sample_rate)
     with wave.open(wav_path, "w") as wf:
@@ -234,7 +232,6 @@ def create_reels_video(scenes: list, output_video: str = "reels_post.mp4"):
 
         audio_clip = AudioFileClip(audio_file)
         dur = audio_clip.duration + 0.35
-        # Sinematik yavaş yakınlaşma (Ken Burns zoom) efekti
         img_clip = (
             ImageClip(frame_file)
             .set_duration(dur)
@@ -267,6 +264,19 @@ def send_telegram_message(text: str):
         payload.pop("parse_mode")
         res = requests.post(url, json=payload, timeout=30)
     res.raise_for_status()
+
+def post_first_comment(media_id: str, comment_text: str):
+    time.sleep(3)
+    graph_base = "https://" + "graph.facebook.com"
+    comment_url = f"{graph_base}/v21.0/{media_id}/comments"
+    r = requests.post(comment_url, data={
+        "message": comment_text,
+        "access_token": IG_ACCESS_TOKEN
+    }, timeout=30)
+    if r.ok:
+        print("İlk yönlendirme yorumu başarıyla eklendi!")
+    else:
+        print(f"İlk yorum eklenemedi: {r.text}")
 
 def wait_for_media_ready(creation_id: str, max_attempts: int = 18):
     graph_base = "https://" + "graph.facebook.com"
@@ -339,7 +349,10 @@ def publish_carousel_to_instagram():
         print(f"KARUSEL YAYINLAMA HATASI: {r_pub.text}")
         return
 
+    published_media_id = r_pub.json().get("id")
     print("Instagram 4'lü Karusel gönderisi başarıyla yayınlandı!")
+    if published_media_id:
+        post_first_comment(published_media_id, "🔗 Bu komutun tam kopyala-yapıştır şablonunu profildeki Telegram kanalına (t.me/aikisayol) bıraktım! 👆")
 
 def publish_media_to_instagram(media_type: str):
     if not IG_USER_ID or not IG_ACCESS_TOKEN:
@@ -392,7 +405,10 @@ def publish_media_to_instagram(media_type: str):
         print(f"INSTAGRAM YAYINLAMA HATASI ({r2.status_code}): {r2.text}")
         return
 
+    published_media_id = r2.json().get("id")
     print(f"Instagram {media_type} paylaşımı başarıyla yayınlandı!")
+    if published_media_id:
+        post_first_comment(published_media_id, "🔗 Paylaşımdaki ücretsiz yapay zeka aracının doğrudan linki profildeki Telegram kanalımızda (t.me/aikisayol)! 👆")
 
 if __name__ == "__main__":
     print(f"Bot başlatıldı -> Slot: {slot}, Mod: {mode}")
@@ -461,14 +477,3 @@ if __name__ == "__main__":
             publish_media_to_instagram("IMAGE")
         else:
             print("Yayınlanacak medya dosyası bulunamadı.")
-def post_first_comment(media_id: str, comment_text: str):
-    graph_base = "https://" + "graph.facebook.com"
-    comment_url = f"{graph_base}/v21.0/{media_id}/comments"
-    r = requests.post(comment_url, data={
-        "message": comment_text,
-        "access_token": IG_ACCESS_TOKEN
-    }, timeout=30)
-    if r.ok:
-        print("İlk yönlendirme yorumu başarıyla eklendi!")
-    else:
-        print(f"İlk yorum eklenemedi: {r.text}")
