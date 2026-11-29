@@ -83,8 +83,8 @@ PROMPTS = {
     1. ARAC_ADI
     2. SAHNE_1_KANCA (İzleyiciyi ilk 3 saniyede durduracak maksimum 10 kelimelik merak uyandırıcı soru/cümle)
     3. SAHNE_2_COZUM (Aracın ne işe yaradığını anlatan maksimum 14 kelimelik vurucu açıklama)
-    4. SAHNE_3_YONLENDIRME (Maksimum 10 kelimelik çağrı, örn: Ücretsiz sitenin doğrudan linkini profildeki Telegram kanalına bıraktım!)
-    5. REELS_ACIKLAMA (Instagram Reels açıklaması için 2 cümlelik özet ve hashtagler)
+    4. SAHNE_3_YONLENDIRME (Maksimum 11 kelimelik çağrı: Ücretsiz sitenin linkini DM'den göndermem için yoruma AI yaz!)
+    5. REELS_ACIKLAMA (Instagram Reels açıklaması için 2 cümlelik özet)
     6. TELEGRAM_METNI (Telegram için HTML formatında <b>kalın</b> ve <a href="URL">doğrudan link</a> içeren detaylı paylaşım. Markdown ** veya ``` kullanma.)
     """
 }
@@ -139,7 +139,7 @@ def create_instagram_card(title: str, summary: str, output_path: str = "ig_post.
     draw.multiline_text((80, 660), textwrap.fill(summary, width=34), fill=(215, 215, 222), font=font_body, spacing=16)
 
     draw.rectangle([80, 1110, width - 80, 1230], outline=(255, 107, 0), width=4)
-    footer_msg = "Sola kaydır ->" if page_indicator and not page_indicator.startswith("4") else "Tamamı ve linkler Telegram'da -> @aikisayol"
+    footer_msg = "Sola kaydır ->" if page_indicator and not page_indicator.startswith("4") else "Link için yoruma AI yaz -> DM'den gelsin!"
     draw.text((115, 1152), footer_msg, fill=(255, 107, 0), font=font_footer)
 
     img.save(output_path, "JPEG", quality=95)
@@ -168,7 +168,7 @@ def create_carousel_slides(s1_title: str, s2_problem: str, s3_prompt: str):
     )
     create_instagram_card(
         title="DAHA FAZLA AI KISAYOLU",
-        summary="Bu komutun tam şablonu ve her gün paylaştığımız ücretsiz yapay zeka araçlarının doğrudan linkleri Telegram kanalımızda!",
+        summary="Bu komutun tam şablonunu DM'den anında göndermem için yoruma AI yaz! Tüm arşiv Telegram kanalımızda.",
         output_path="carousel_4.jpg",
         badge_text="AI KISAYOL",
         page_indicator="4/4"
@@ -217,12 +217,12 @@ def render_reels_frame(badge: str, main_text: str, step_num: int, total_steps: i
     draw.rectangle([90, 1520, width - 90, 1542], fill=(45, 45, 55))
     draw.rectangle([90, 1520, 90 + bar_width, 1542], fill=(255, 107, 0))
 
-    draw.text((90, 1585), "@aikisayol.ai  |  Telegram: t.me/aikisayol", fill=(255, 107, 0), font=font_sub)
+    draw.text((90, 1585), "Yoruma 'AI' yaz -> Link DM'den gelsin!", fill=(255, 107, 0), font=font_sub)
     img.save(img_path, "JPEG", quality=95)
 
 def create_reels_video(scenes: list, output_video: str = "reels_post.mp4"):
     clips = []
-    badges = ["BUNU BİLİYOR MUYDUN?", "İŞTE ÇÖZÜM ⚡", "ÜCRETSİZ LİNK PROFİLDE 👆"]
+    badges = ["BUNU BİLİYOR MUYDUN?", "İŞTE ÇÖZÜM ⚡", "YORUMA 'AI' YAZ 👇"]
 
     for idx, text in enumerate(scenes):
         audio_file = f"scene_{idx}.mp3"
@@ -352,7 +352,7 @@ def publish_carousel_to_instagram():
     published_media_id = r_pub.json().get("id")
     print("Instagram 4'lü Karusel gönderisi başarıyla yayınlandı!")
     if published_media_id:
-        post_first_comment(published_media_id, "🔗 Bu komutun tam kopyala-yapıştır şablonunu profildeki Telegram kanalına (t.me/aikisayol) bıraktım! 👆")
+        post_first_comment(published_media_id, "💬 Komutun tam şablonunu DM'den anında göndermem için yoruma AI yaz! 👇")
 
 def publish_media_to_instagram(media_type: str):
     if not IG_USER_ID or not IG_ACCESS_TOKEN:
@@ -408,7 +408,7 @@ def publish_media_to_instagram(media_type: str):
     published_media_id = r2.json().get("id")
     print(f"Instagram {media_type} paylaşımı başarıyla yayınlandı!")
     if published_media_id:
-        post_first_comment(published_media_id, "🔗 Paylaşımdaki ücretsiz yapay zeka aracının doğrudan linki profildeki Telegram kanalımızda (t.me/aikisayol)! 👆")
+        post_first_comment(published_media_id, "💬 Ücretsiz sitenin doğrudan linkini DM'den anında göndermem için yoruma AI yaz! 👇")
 
 if __name__ == "__main__":
     print(f"Bot başlatıldı -> Slot: {slot}, Mod: {mode}")
@@ -423,7 +423,8 @@ if __name__ == "__main__":
 
             full_caption = (
                 f"{reels_cap}\n\n"
-                f"🔗 Videodaki ücretsiz aracın doğrudan linki profildeki Telegram kanalımızda! 👆\n\n"
+                f"💬 Ücretsiz aracın doğrudan linkini DM'den anında göndermem için yoruma AI yaz! 👇\n"
+                f"🔗 Tüm araç arşivi profildeki Telegram kanalımızda.\n\n"
                 f"#yapayzeka #ai #teknoloji #reels #verimlilik"
             )
             with open("ig_caption.txt", "w", encoding="utf-8") as f:
@@ -438,7 +439,8 @@ if __name__ == "__main__":
 
             full_caption = (
                 f"{ig_cap}\n\n"
-                f"🔗 Tam kopyala-yapıştır komutu ve ücretsiz araç linkleri profildeki Telegram kanalımızda! 👆\n\n"
+                f"💬 Tam kopyala-yapıştır komutu DM'den göndermem için yoruma AI yaz! 👇\n"
+                f"🔗 Tüm araç arşivi profildeki Telegram kanalımızda.\n\n"
                 f"#yapayzeka #ai #chatgpt #prompt #verimlilik"
             )
             with open("ig_caption.txt", "w", encoding="utf-8") as f:
@@ -461,7 +463,8 @@ if __name__ == "__main__":
             full_caption = (
                 f"{ig_title} ⚡\n\n"
                 f"{ig_summary}\n\n"
-                f"🔗 Aracın doğrudan linki ve günlük ücretsiz AI kısayolları profildeki Telegram kanalımızda! 👆\n\n"
+                f"💬 Aracın doğrudan linkini DM'den göndermem için yoruma AI yaz! 👇\n"
+                f"🔗 Günlük ücretsiz AI kısayolları profildeki Telegram kanalımızda.\n\n"
                 f"#yapayzeka #ai #teknoloji #verimlilik #otomasyon"
             )
             with open("ig_caption.txt", "w", encoding="utf-8") as f:
