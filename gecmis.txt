@@ -4,3 +4,4 @@ Müzakere Simülatörü: Maaş veya Fiyat Pazarlığı Hazırlığı
 Napkin AI
 Google NotebookLM
 Gamma
+Recraft
