@@ -9,11 +9,11 @@ on:
       slot:
         description: 'Yayın Türü (sabah, ogle, aksam)'
         required: true
-        default: 'aksam'
+        default: 'sabah'
   schedule:
-    - cron: '30 5 * * *'
-    - cron: '45 9 * * *'
-    - cron: '30 17 * * *'
+    - cron: '12 5 * * *'
+    - cron: '42 9 * * *'
+    - cron: '22 17 * * *'
 
 jobs:
   publish:
@@ -40,9 +40,9 @@ jobs:
         run: |
           if [ "${{ github.event_name }}" == "workflow_dispatch" ]; then
             SLOT="${{ github.event.inputs.slot }}"
-          elif [ "${{ github.event.schedule }}" == "30 5 * * *" ]; then
+          elif [ "${{ github.event.schedule }}" == "12 5 * * *" ]; then
             SLOT="sabah"
-          elif [ "${{ github.event.schedule }}" == "45 9 * * *" ]; then
+          elif [ "${{ github.event.schedule }}" == "42 9 * * *" ]; then
             SLOT="ogle"
           else
             SLOT="aksam"
