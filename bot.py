@@ -461,3 +461,14 @@ if __name__ == "__main__":
             publish_media_to_instagram("IMAGE")
         else:
             print("Yayınlanacak medya dosyası bulunamadı.")
+def post_first_comment(media_id: str, comment_text: str):
+    graph_base = "https://" + "graph.facebook.com"
+    comment_url = f"{graph_base}/v21.0/{media_id}/comments"
+    r = requests.post(comment_url, data={
+        "message": comment_text,
+        "access_token": IG_ACCESS_TOKEN
+    }, timeout=30)
+    if r.ok:
+        print("İlk yönlendirme yorumu başarıyla eklendi!")
+    else:
+        print(f"İlk yorum eklenemedi: {r.text}")
