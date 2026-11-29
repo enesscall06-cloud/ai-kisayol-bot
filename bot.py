@@ -90,11 +90,15 @@ PROMPTS = {
 }
 
 def generate_content(slot_name: str):
-    models_to_try = ["gemini-3.8-flash", "gemini-3.1-pro-preview"]
+    models_to_try = [
+        "gemini-3.8-flash",
+        "gemini-2.5-flash",
+        "gemini-2.5-pro"
+    ]
     prompt_text = PROMPTS.get(slot_name, PROMPTS["sabah"])
 
     for model_name in models_to_try:
-        for attempt in range(5):
+        for attempt in range(4):
             try:
                 response = client.models.generate_content(
                     model=model_name,
@@ -104,10 +108,10 @@ def generate_content(slot_name: str):
                 return parts
             except Exception as e:
                 err_str = str(e)
-                print(f"{model_name} (Deneme {attempt + 1}/5) hata: {err_str}")
+                print(f"{model_name} (Deneme {attempt + 1}/4) hata: {err_str}")
                 if "404" in err_str or "NOT_FOUND" in err_str:
                     break
-                time.sleep(8)
+                time.sleep(15)
 
     raise RuntimeError("Tüm Gemini modelleri şu an yoğun, yayın yapılamadı.")
 
