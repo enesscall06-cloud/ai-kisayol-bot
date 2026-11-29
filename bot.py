@@ -83,7 +83,7 @@ PROMPTS = {
 }
 
 def generate_content(slot_name: str):
-    models_to_try = ["gemini-3.8-flash", "gemini-2.5-flash"]
+    models_to_try = ["gemini-2.5-flash", "gemini-2.5-pro"]
     prompt_text = PROMPTS.get(slot_name, PROMPTS["sabah"])
 
     for model_name in models_to_try:
@@ -169,7 +169,8 @@ def create_reels_video(scenes: list, output_video: str = "reels_post.mp4"):
     final_video.write_videofile(output_video, fps=24, codec="libx264", audio_codec="aac", verbose=False, logger=None)
 
 def send_telegram_message(text: str):
-    url = f"[https://api.telegram.org/bot](https://api.telegram.org/bot){BOT_TOKEN}/sendMessage"
+    base = "https://" + "api.telegram.org"
+    url = f"{base}/bot{BOT_TOKEN}/sendMessage"
     payload = {
         "chat_id": CHANNEL_ID,
         "text": text,
@@ -178,14 +179,14 @@ def send_telegram_message(text: str):
     }
     res = requests.post(url, json=payload, timeout=30)
     if not res.ok:
-        # HTML etiket hatası olursa düz metin olarak yedek gönder
         print(f"HTML format uyarısı, düz metin gönderiliyor: {res.text}")
         payload.pop("parse_mode")
         res = requests.post(url, json=payload, timeout=30)
     res.raise_for_status()
 
 def wait_for_media_ready(creation_id: str, max_attempts: int = 18):
-    status_url = f"[https://graph.facebook.com/v21.0/](https://graph.facebook.com/v21.0/){creation_id}"
+    graph_base = "https://" + "graph.facebook.com"
+    status_url = f"{graph_base}/v21.0/{creation_id}"
     for i in range(max_attempts):
         r = requests.get(status_url, params={
             "fields": "status_code,status",
@@ -211,11 +212,13 @@ def publish_media_to_instagram(media_type: str):
     with open("ig_caption.txt", "r", encoding="utf-8") as f:
         caption = f.read().strip()
 
-    create_url = f"[https://graph.facebook.com/v21.0/](https://graph.facebook.com/v21.0/){IG_USER_ID}/media"
+    graph_base = "https://" + "graph.facebook.com"
+    raw_base = "https://" + "raw.githubusercontent.com"
+    create_url = f"{graph_base}/v21.0/{IG_USER_ID}/media"
     ts = int(time.time())
 
     if media_type == "REELS":
-        video_url = f"[https://raw.githubusercontent.com/](https://raw.githubusercontent.com/){GITHUB_REPO}/main/reels_post.mp4?v={ts}"
+        video_url = f"{raw_base}/{GITHUB_REPO}/main/reels_post.mp4?v={ts}"
         print(f"Reels Video URL: {video_url}")
         payload = {
             "media_type": "REELS",
@@ -225,7 +228,7 @@ def publish_media_to_instagram(media_type: str):
             "access_token": IG_ACCESS_TOKEN
         }
     else:
-        image_url = f"[https://raw.githubusercontent.com/](https://raw.githubusercontent.com/){GITHUB_REPO}/main/ig_post.jpg?v={ts}"
+        image_url = f"{raw_base}/{GITHUB_REPO}/main/ig_post.jpg?v={ts}"
         print(f"Post Görsel URL: {image_url}")
         payload = {
             "image_url": image_url,
@@ -243,7 +246,7 @@ def publish_media_to_instagram(media_type: str):
         print("Medya zaman aşımına uğradı veya işlenemedi.")
         return
 
-    publish_url = f"[https://graph.facebook.com/v21.0/](https://graph.facebook.com/v21.0/){IG_USER_ID}/media_publish"
+    publish_url = f"{graph_base}/v21.0/{IG_USER_ID}/media_publish"
     r2 = requests.post(publish_url, data={
         "creation_id": creation_id,
         "access_token": IG_ACCESS_TOKEN
