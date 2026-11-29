@@ -170,4 +170,145 @@ def create_reels_video(scenes: list, output_video: str = "reels_post.mp4"):
         img_clip = ImageClip(frame_file).set_duration(audio_clip.duration + 0.35).set_audio(audio_clip)
         clips.append(img_clip)
 
-    final_video = concatenate_videoclips
+    final_video = concatenate_videoclips(clips, method="compose")
+    final_video.write_videofile(output_video, fps=24, codec="libx264", audio_codec="aac", verbose=False, logger=None)
+
+def send_telegram_message(text: str):
+    base = "https://" + "api.telegram.org"
+    url = f"{base}/bot{BOT_TOKEN}/sendMessage"
+    payload = {
+        "chat_id": CHANNEL_ID,
+        "text": text,
+        "parse_mode": "HTML",
+        "disable_web_page_preview": False
+    }
+    res = requests.post(url, json=payload, timeout=30)
+    if not res.ok:
+        print(f"HTML format uyarısı, düz metin gönderiliyor: {res.text}")
+        payload.pop("parse_mode")
+        res = requests.post(url, json=payload, timeout=30)
+    res.raise_for_status()
+
+def wait_for_media_ready(creation_id: str, max_attempts: int = 18):
+    graph_base = "https://" + "graph.facebook.com"
+    status_url = f"{graph_base}/v21.0/{creation_id}"
+    for i in range(max_attempts):
+        r = requests.get(status_url, params={
+            "fields": "status_code,status",
+            "access_token": IG_ACCESS_TOKEN
+        }, timeout=30)
+        if r.ok:
+            data = r.json()
+            status = data.get("status_code")
+            print(f"Medya işleme durumu ({i + 1}/{max_attempts}): {status}")
+            if status == "FINISHED":
+                return True
+            if status == "ERROR":
+                print(f"Instagram medya işleme hatası: {data}")
+                return False
+        time.sleep(10)
+    return False
+
+def publish_media_to_instagram(media_type: str):
+    if not IG_USER_ID or not IG_ACCESS_TOKEN:
+        print("HATA: IG_USER_ID veya IG_ACCESS_TOKEN eksik!")
+        return
+
+    with open("ig_caption.txt", "r", encoding="utf-8") as f:
+        caption = f.read().strip()
+
+    graph_base = "https://" + "graph.facebook.com"
+    raw_base = "https://" + "raw.githubusercontent.com"
+    create_url = f"{graph_base}/v21.0/{IG_USER_ID}/media"
+    ts = int(time.time())
+
+    if media_type == "REELS":
+        video_url = f"{raw_base}/{GITHUB_REPO}/main/reels_post.mp4?v={ts}"
+        print(f"Reels Video URL: {video_url}")
+        payload = {
+            "media_type": "REELS",
+            "video_url": video_url,
+            "caption": caption,
+            "share_to_feed": "true",
+            "access_token": IG_ACCESS_TOKEN
+        }
+    else:
+        image_url = f"{raw_base}/{GITHUB_REPO}/main/ig_post.jpg?v={ts}"
+        print(f"Post Görsel URL: {image_url}")
+        payload = {
+            "image_url": image_url,
+            "caption": caption,
+            "access_token": IG_ACCESS_TOKEN
+        }
+
+    r1 = requests.post(create_url, data=payload, timeout=30)
+    if not r1.ok:
+        print(f"INSTAGRAM KONTEYNER HATASI ({r1.status_code}): {r1.text}")
+        return
+    creation_id = r1.json()["id"]
+
+    if not wait_for_media_ready(creation_id):
+        print("Medya zaman aşımına uğradı veya işlenemedi.")
+        return
+
+    publish_url = f"{graph_base}/v21.0/{IG_USER_ID}/media_publish"
+    r2 = requests.post(publish_url, data={
+        "creation_id": creation_id,
+        "access_token": IG_ACCESS_TOKEN
+    }, timeout=30)
+    if not r2.ok:
+        print(f"INSTAGRAM YAYINLAMA HATASI ({r2.status_code}): {r2.text}")
+        return
+
+    print(f"Instagram {media_type} paylaşımı başarıyla yayınlandı!")
+
+if __name__ == "__main__":
+    print(f"Bot başlatıldı -> Slot: {slot}, Mod: {mode}")
+    if mode == "prepare":
+        parts = generate_content(slot)
+
+        if slot == "aksam" and len(parts) >= 6:
+            topic_title, s1, s2, s3, reels_cap, tg_text = parts[0], parts[1], parts[2], parts[3], parts[4], parts[5]
+            send_telegram_message(tg_text)
+            save_to_history(topic_title)
+            create_reels_video([s1, s2, s3], "reels_post.mp4")
+
+            full_caption = (
+                f"{reels_cap}\n\n"
+                f"🔗 Videodaki ücretsiz aracın doğrudan linki profildeki Telegram kanalımızda! 👆\n\n"
+                f"#yapayzeka #ai #teknoloji #reels #verimlilik"
+            )
+            with open("ig_caption.txt", "w", encoding="utf-8") as f:
+                f.write(full_caption)
+            print(f"Akşam Reels videosu ve Telegram yayını hazır! Hafıza: {topic_title}")
+
+        else:
+            if len(parts) >= 4:
+                topic_title, ig_title, ig_summary, tg_text = parts[0], parts[1], parts[2], parts[3]
+            else:
+                topic_title = parts[0] if parts else f"{slot}_yayini"
+                ig_title = "Günün AI Kısayolu"
+                ig_summary = "İşini hızlandıran ücretsiz yapay zeka aracı ve pratik komutlar yayında!"
+                tg_text = parts[-1] if parts else "Günün yapay zeka kısayolu yayında!"
+
+            send_telegram_message(tg_text)
+            save_to_history(topic_title)
+            create_instagram_card(ig_title, ig_summary, "ig_post.jpg")
+
+            full_caption = (
+                f"{ig_title} ⚡\n\n"
+                f"{ig_summary}\n\n"
+                f"🔗 Aracın doğrudan linki ve günlük ücretsiz AI kısayolları profildeki Telegram kanalımızda! 👆\n\n"
+                f"#yapayzeka #ai #teknoloji #verimlilik #otomasyon"
+            )
+            with open("ig_caption.txt", "w", encoding="utf-8") as f:
+                f.write(full_caption)
+            print(f"{slot} Post ve Telegram yayını hazır! Hafıza: {topic_title}")
+
+    elif mode == "publish_ig":
+        if slot == "aksam" and os.path.exists("reels_post.mp4"):
+            publish_media_to_instagram("REELS")
+        elif os.path.exists("ig_post.jpg"):
+            publish_media_to_instagram("IMAGE")
+        else:
+            print("Yayınlanacak görsel/video dosyası bulunamadı.")
