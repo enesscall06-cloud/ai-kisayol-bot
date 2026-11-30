@@ -10,3 +10,4 @@ Karar Felcini Bitiren Ağırlıklı Değerlendirme Matrisi
 Bolt.new
 Perplexity
 Dağınık Beyin Dökümünü (Brain Dump) Net Eylem Planına Dönüştürme
+Kling AI
