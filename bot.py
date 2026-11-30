@@ -95,28 +95,36 @@ PROMPTS = {
 }
 
 def generate_content(slot_name: str):
+    # API'nin güncel aktif modelleri (biri yoğun olursa diğerine geçer)
     models_to_try = [
         "gemini-3.8-flash",
-        "gemini-2.5-flash",
-        "gemini-2.5-pro"
+        "gemini-3.8-flash-lite",
+        "gemini-3.1-pro-preview"
     ]
     prompt_text = PROMPTS.get(slot_name, PROMPTS["sabah"])
 
-    for model_name in models_to_try:
-        for attempt in range(4):
-            try:
-                response = client.models.generate_content(
-                    model=model_name,
-                    contents=prompt_text,
-                )
-                parts = [p.strip() for p in response.text.strip().split("---") if p.strip()]
-                return parts
-            except Exception as e:
-                err_str = str(e)
-                print(f"{model_name} (Deneme {attempt + 1}/4) hata: {err_str}")
-                if "404" in err_str or "NOT_FOUND" in err_str:
-                    break
-                time.sleep(15)
+    for round_num in range(1, 4):
+        for model_name in models_to_try:
+            for attempt in range(1, 4):
+                try:
+                    print(f"[Tur {round_num}/3] {model_name} deneniyor (Deneme {attempt}/3)...")
+                    response = client.models.generate_content(
+                        model=model_name,
+                        contents=prompt_text,
+                    )
+                    if response and response.text:
+                        parts = [p.strip() for p in response.text.strip().split("---") if p.strip()]
+                        if len(parts) >= 4:
+                            print(f"Başarılı! İçerik {model_name} ile üretildi.")
+                            return parts
+                except Exception as e:
+                    err_str = str(e)
+                    print(f"{model_name} hata: {err_str}")
+                    if "404" in err_str or "NOT_FOUND" in err_str:
+                        break
+                    time.sleep(10 * attempt)
+        print("Tüm modeller kısa süreli yoğun, 30 saniye bekleyip tekrar denenecek...")
+        time.sleep(30)
 
     raise RuntimeError("Tüm Gemini modelleri şu an yoğun, yayın yapılamadı.")
 
