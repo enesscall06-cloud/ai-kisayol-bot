@@ -16,6 +16,7 @@ if not hasattr(Image, "ANTIALIAS"):
 
 from moviepy.editor import ImageClip, AudioFileClip, CompositeAudioClip, concatenate_videoclips
 from google import genai
+from google.genai import types
 
 def get_secret(name: str, required: bool = True) -> str:
     val = os.environ.get(name, "").strip()
@@ -38,7 +39,8 @@ if not CHANNEL_ID.startswith("@") and not CHANNEL_ID.startswith("-100"):
 slot = sys.argv[1] if len(sys.argv) > 1 else "sabah"
 mode = sys.argv[2] if len(sys.argv) > 2 else "prepare"
 
-client = genai.Client(api_key=GEMINI_API_KEY)
+# v1beta üzerinden tüm güncel ve preview modellere erişim sağla
+client = genai.Client(api_key=GEMINI_API_KEY, http_options=types.HttpOptions(api_version="v1beta"))
 HISTORY_FILE = "gecmis.txt"
 
 def load_history() -> str:
@@ -94,20 +96,40 @@ PROMPTS = {
     """
 }
 
-def generate_content(slot_name: str):
-    # API'nin güncel aktif modelleri (biri yoğun olursa diğerine geçer)
-    models_to_try = [
+def get_available_models() -> list:
+    preferred = [
         "gemini-3.8-flash",
         "gemini-3.8-flash-lite",
-        "gemini-3.1-pro-preview"
+        "gemini-3.1-pro-preview",
+        "gemini-2.5-flash",
+        "gemini-2.0-flash"
     ]
+    discovered = []
+    try:
+        for m in client.models.list():
+            name = (m.name or "").replace("models/", "")
+            methods = getattr(m, "supported_actions", None) or getattr(m, "supported_generation_methods", None) or []
+            if "gemini" in name and ("generateContent" in methods or not methods):
+                discovered.append(name)
+    except Exception as e:
+        print(f"Model listesi çekilemedi, varsayılan liste kullanılacak: {e}")
+
+    ordered = [m for m in preferred if not discovered or m in discovered]
+    for m in discovered:
+        if m not in ordered and not any(x in m for x in ["embedding", "imagen", "veo", "tts", "audio"]):
+            ordered.append(m)
+    return ordered or preferred
+
+def generate_content(slot_name: str):
+    models_to_try = get_available_models()[:5]
+    print(f"Kullanılacak model sırası: {models_to_try}")
     prompt_text = PROMPTS.get(slot_name, PROMPTS["sabah"])
 
-    for round_num in range(1, 4):
+    for round_num in range(1, 5):
         for model_name in models_to_try:
-            for attempt in range(1, 4):
+            for attempt in range(1, 3):
                 try:
-                    print(f"[Tur {round_num}/3] {model_name} deneniyor (Deneme {attempt}/3)...")
+                    print(f"[Tur {round_num}/4] {model_name} deneniyor (Deneme {attempt}/2)...")
                     response = client.models.generate_content(
                         model=model_name,
                         contents=prompt_text,
@@ -122,9 +144,10 @@ def generate_content(slot_name: str):
                     print(f"{model_name} hata: {err_str}")
                     if "404" in err_str or "NOT_FOUND" in err_str:
                         break
-                    time.sleep(10 * attempt)
-        print("Tüm modeller kısa süreli yoğun, 30 saniye bekleyip tekrar denenecek...")
-        time.sleep(30)
+                    time.sleep(15 * attempt)
+        wait_sec = 45 * round_num
+        print(f"Modeller yoğun, {wait_sec} saniye dinlenip tekrar denenecek...")
+        time.sleep(wait_sec)
 
     raise RuntimeError("Tüm Gemini modelleri şu an yoğun, yayın yapılamadı.")
 
