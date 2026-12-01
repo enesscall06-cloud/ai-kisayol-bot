@@ -1,5 +1,6 @@
 import os
 import sys
+import json
 import math
 import time
 import wave
@@ -10,13 +11,10 @@ import requests
 import edge_tts
 from PIL import Image, ImageDraw, ImageFont
 
-# Pillow 10+ ve MoviePy uyumluluk yaması
 if not hasattr(Image, "ANTIALIAS"):
     Image.ANTIALIAS = Image.Resampling.LANCZOS
 
 from moviepy.editor import ImageClip, AudioFileClip, CompositeAudioClip, concatenate_videoclips
-from google import genai
-from google.genai import types
 
 def get_secret(name: str, required: bool = True) -> str:
     val = os.environ.get(name, "").strip()
@@ -25,9 +23,9 @@ def get_secret(name: str, required: bool = True) -> str:
         sys.exit(1)
     return val
 
-GEMINI_API_KEY = get_secret("GEMINI_API_KEY")
 BOT_TOKEN = get_secret("TELEGRAM_BOT_TOKEN")
 CHANNEL_ID = get_secret("TELEGRAM_CHANNEL_ID")
+ADMIN_CHAT_ID = get_secret("ADMIN_CHAT_ID", required=False)
 
 IG_USER_ID = get_secret("IG_USER_ID", required=False)
 IG_ACCESS_TOKEN = get_secret("IG_ACCESS_TOKEN", required=False)
@@ -39,117 +37,64 @@ if not CHANNEL_ID.startswith("@") and not CHANNEL_ID.startswith("-100"):
 slot = sys.argv[1] if len(sys.argv) > 1 else "sabah"
 mode = sys.argv[2] if len(sys.argv) > 2 else "prepare"
 
-# v1beta üzerinden tüm güncel ve preview modellere erişim sağla
-client = genai.Client(api_key=GEMINI_API_KEY, http_options=types.HttpOptions(api_version="v1beta"))
+QUEUE_FILE = "kuyruk.json"
 HISTORY_FILE = "gecmis.txt"
 
-def load_history() -> str:
-    if os.path.exists(HISTORY_FILE):
-        with open(HISTORY_FILE, "r", encoding="utf-8") as f:
-            lines = [line.strip() for line in f if line.strip()]
-            return ", ".join(lines[-60:]) if lines else "Henüz yok"
-    return "Henüz yok"
+def send_admin_alert(message: str):
+    if not ADMIN_CHAT_ID:
+        print(f"ADMIN_CHAT_ID tanımlı değil, uyarı sadece loga yazıldı: {message}")
+        return
+    base = "https://" + "api.telegram.org"
+    url = f"{base}/bot{BOT_TOKEN}/sendMessage"
+    try:
+        requests.post(url, json={
+            "chat_id": ADMIN_CHAT_ID,
+            "text": message,
+            "parse_mode": "HTML"
+        }, timeout=20)
+        print("Yöneticiye Telegram uyarı mesajı gönderildi.")
+    except Exception as e:
+        print(f"Yönetici uyarısı gönderilemedi: {e}")
+
+def pop_from_queue(slot_name: str) -> dict:
+    if not os.path.exists(QUEUE_FILE):
+        send_admin_alert("⚠️ <b>AI Kısayol Bot Uyarısı:</b> <code>kuyruk.json</code> dosyası bulunamadı!")
+        raise RuntimeError(f"HATA: '{QUEUE_FILE}' dosyası bulunamadı!")
+
+    with open(QUEUE_FILE, "r", encoding="utf-8") as f:
+        data = json.load(f)
+
+    items = data.get(slot_name, [])
+    if not items:
+        send_admin_alert(f"🚨 <b>Kuyruk Boşaldı!</b>\n\n<b>{slot_name.upper()}</b> yayını için içerik kalmadı. Yeni 7 günlük <code>kuyruk.json</code> paketini yüklemelisin.")
+        raise RuntimeError(f"UYARI: '{slot_name}' kuyruğu boşaldı! Yeni içerik paketi eklenmeli.")
+
+    item = items.pop(0)
+    data[slot_name] = items
+
+    with open(QUEUE_FILE, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
+
+    remaining = len(items)
+    print(f"Kuyruktan içerik alındı -> Slot: {slot_name}, Konu: {item.get('topic')}, Kalan adet: {remaining}")
+
+    if remaining == 1:
+        send_admin_alert(
+            f"⏳ <b>Son 1 Gün Kaldı!</b>\n\n"
+            f"<b>{slot_name.upper()}</b> kuyruğunda yalnızca <b>1 adet</b> hazır içerik kaldı.\n"
+            f"Yayınların kesilmemesi için yarın akşama kadar yeni 7 günlük <code>kuyruk.json</code> paketini hazırlayıp yapıştır."
+        )
+    elif remaining == 0:
+        send_admin_alert(
+            f"🏁 <b>Kuyruktaki Son İçerik Yayınlandı!</b>\n\n"
+            f"<b>{slot_name.upper()}</b> kuyruğu şu an sıfırlandı. Bir sonraki {slot_name} saatinden önce yeni <code>kuyruk.json</code> paketini yükle."
+        )
+
+    return item
 
 def save_to_history(topic_summary: str):
     with open(HISTORY_FILE, "a", encoding="utf-8") as f:
         f.write(topic_summary.strip() + "\n")
-
-past_topics = load_history()
-
-PROMPTS = {
-    "sabah": f"""
-    Sen 'AI Kısayol' adlı Türkçe teknoloji kanalının yöneticisisin.
-    Bugün için gerçekten var olan, ücretsiz veya ücretsiz planı güçlü, iş hızlandıran tek bir yapay zeka aracı tanıt.
-    Daha önce paylaştığın araçlar (tekrar etme): [{past_topics}]
-    
-    Çıktıyı tam olarak şu 4 parçaya ayır (aralarına sadece üç tire --- koy, başka yerde --- kullanma):
-    1. ARAC_ADI (Sadece aracın kısa adı, örn: NotebookLM)
-    2. IG_BASLIK (Instagram görseli için maksimum 5 kelimelik vurucu başlık)
-    3. IG_OZET (Instagram görseli için maksimum 25 kelimelik, aracın ne işe yaradığını anlatan net özet)
-    4. TELEGRAM_METNI (Telegram için HTML formatında <b>kalın</b> ve <a href="URL">doğrudan link</a> içeren detaylı paylaşım. Sonda 'Kayıtlı Mesajlar'ına ilet!' çağrısı olsun. Markdown ** veya ``` kullanma.)
-    """,
-    "ogle": f"""
-    Sen 'AI Kısayol' adlı Türkçe teknoloji kanalının yöneticisisin.
-    ChatGPT, Claude veya Gemini'ye kopyala-yapıştır yapılabilecek yüksek faydalı pratik bir prompt şablonu paylaş ve bunu 4 sayfalık Instagram Karusel (kaydırmalı post) olarak kurgula.
-    Daha önce paylaştığın konular (tekrar etme): [{past_topics}]
-    
-    Çıktıyı tam olarak şu 6 parçaya ayır (aralarına sadece üç tire --- koy, başka yerde --- kullanma):
-    1. PROMPT_KONUSU
-    2. SLAYT_1_KAPAK (Kaydırmaya teşvik eden maksimum 6 kelimelik vurucu kapak başlığı)
-    3. SLAYT_2_SORUN (Bu promptun hangi sorunu çözdüğünü anlatan maksimum 22 kelimelik açıklama)
-    4. SLAYT_3_PROMPT (Kopyalanabilir kısa ve öz prompt özeti, maksimum 28 kelime)
-    5. IG_ACIKLAMA (Instagram karusel gönderisi için 2 cümlelik açıklama)
-    6. TELEGRAM_METNI (Telegram için HTML formatında <b>kalın</b> ve tam <code>prompt</code> içeren paylaşım. Markdown ** veya ``` kullanma.)
-    """,
-    "aksam": f"""
-    Sen 'AI Kısayol' adlı Türkçe teknoloji kanalının yöneticisisin.
-    Günün en viral, ücretsiz yapay zeka aracını tanıt ve bunun için 3 sahnelik kısa bir Reels videosu senaryosu yaz.
-    Daha önce paylaştığın araçlar (tekrar etme): [{past_topics}]
-    
-    Çıktıyı tam olarak şu 6 parçaya ayır (aralarına sadece üç tire --- koy, başka yerde --- kullanma):
-    1. ARAC_ADI
-    2. SAHNE_1_KANCA (İzleyiciyi ilk 3 saniyede durduracak maksimum 10 kelimelik merak uyandırıcı soru/cümle)
-    3. SAHNE_2_COZUM (Aracın ne işe yaradığını anlatan maksimum 14 kelimelik vurucu açıklama)
-    4. SAHNE_3_YONLENDIRME (Maksimum 11 kelimelik çağrı: Ücretsiz sitenin linkini DM'den göndermem için yoruma AI yaz!)
-    5. REELS_ACIKLAMA (Instagram Reels açıklaması için 2 cümlelik özet)
-    6. TELEGRAM_METNI (Telegram için HTML formatında <b>kalın</b> ve <a href="URL">doğrudan link</a> içeren detaylı paylaşım. Markdown ** veya ``` kullanma.)
-    """
-}
-
-def get_available_models() -> list:
-    preferred = [
-        "gemini-3.8-flash",
-        "gemini-3.8-flash-lite",
-        "gemini-3.1-pro-preview",
-        "gemini-2.5-flash",
-        "gemini-2.0-flash"
-    ]
-    discovered = []
-    try:
-        for m in client.models.list():
-            name = (m.name or "").replace("models/", "")
-            methods = getattr(m, "supported_actions", None) or getattr(m, "supported_generation_methods", None) or []
-            if "gemini" in name and ("generateContent" in methods or not methods):
-                discovered.append(name)
-    except Exception as e:
-        print(f"Model listesi çekilemedi, varsayılan liste kullanılacak: {e}")
-
-    ordered = [m for m in preferred if not discovered or m in discovered]
-    for m in discovered:
-        if m not in ordered and not any(x in m for x in ["embedding", "imagen", "veo", "tts", "audio"]):
-            ordered.append(m)
-    return ordered or preferred
-
-def generate_content(slot_name: str):
-    models_to_try = get_available_models()[:5]
-    print(f"Kullanılacak model sırası: {models_to_try}")
-    prompt_text = PROMPTS.get(slot_name, PROMPTS["sabah"])
-
-    for round_num in range(1, 5):
-        for model_name in models_to_try:
-            for attempt in range(1, 3):
-                try:
-                    print(f"[Tur {round_num}/4] {model_name} deneniyor (Deneme {attempt}/2)...")
-                    response = client.models.generate_content(
-                        model=model_name,
-                        contents=prompt_text,
-                    )
-                    if response and response.text:
-                        parts = [p.strip() for p in response.text.strip().split("---") if p.strip()]
-                        if len(parts) >= 4:
-                            print(f"Başarılı! İçerik {model_name} ile üretildi.")
-                            return parts
-                except Exception as e:
-                    err_str = str(e)
-                    print(f"{model_name} hata: {err_str}")
-                    if "404" in err_str or "NOT_FOUND" in err_str:
-                        break
-                    time.sleep(15 * attempt)
-        wait_sec = 45 * round_num
-        print(f"Modeller yoğun, {wait_sec} saniye dinlenip tekrar denenecek...")
-        time.sleep(wait_sec)
-
-    raise RuntimeError("Tüm Gemini modelleri şu an yoğun, yayın yapılamadı.")
 
 def draw_grid_background(draw: ImageDraw.Draw, width: int, height: int):
     for x in range(0, width, 90):
@@ -451,65 +396,56 @@ def publish_media_to_instagram(media_type: str):
         post_first_comment(published_media_id, "💬 Ücretsiz sitenin doğrudan linkini DM'den anında göndermem için yoruma AI yaz! 👇")
 
 if __name__ == "__main__":
-    print(f"Bot başlatıldı -> Slot: {slot}, Mod: {mode}")
+    print(f"Bot başlatıldı (Kuyruk Modu) -> Slot: {slot}, Mod: {mode}")
     if mode == "prepare":
-        parts = generate_content(slot)
+        item = pop_from_queue(slot)
+        topic_title = item.get("topic", f"{slot}_yayini")
 
-        if slot == "aksam" and len(parts) >= 6:
-            topic_title, s1, s2, s3, reels_cap, tg_text = parts[0], parts[1], parts[2], parts[3], parts[4], parts[5]
-            send_telegram_message(tg_text)
+        if slot == "aksam":
+            send_telegram_message(item["tg_text"])
             save_to_history(topic_title)
-            create_reels_video([s1, s2, s3], "reels_post.mp4")
+            create_reels_video([item["s1"], item["s2"], item["s3"]], "reels_post.mp4")
 
             full_caption = (
-                f"{reels_cap}\n\n"
+                f"{item['reels_cap']}\n\n"
                 f"💬 Ücretsiz aracın doğrudan linkini DM'den anında göndermem için yoruma AI yaz! 👇\n"
                 f"🔗 Tüm araç arşivi profildeki Telegram kanalımızda.\n\n"
                 f"#yapayzeka #ai #teknoloji #reels #verimlilik"
             )
             with open("ig_caption.txt", "w", encoding="utf-8") as f:
                 f.write(full_caption)
-            print(f"Akşam fon müzikli Reels videosu ve Telegram yayını hazır! Hafıza: {topic_title}")
+            print(f"Akşam Reels ve Telegram yayını kuyruktan hazırlandı: {topic_title}")
 
-        elif slot == "ogle" and len(parts) >= 6:
-            topic_title, s1, s2, s3, ig_cap, tg_text = parts[0], parts[1], parts[2], parts[3], parts[4], parts[5]
-            send_telegram_message(tg_text)
+        elif slot == "ogle":
+            send_telegram_message(item["tg_text"])
             save_to_history(topic_title)
-            create_carousel_slides(s1, s2, s3)
+            create_carousel_slides(item["s1"], item["s2"], item["s3"])
 
             full_caption = (
-                f"{ig_cap}\n\n"
+                f"{item['ig_cap']}\n\n"
                 f"💬 Tam kopyala-yapıştır komutu DM'den göndermem için yoruma AI yaz! 👇\n"
                 f"🔗 Tüm araç arşivi profildeki Telegram kanalımızda.\n\n"
                 f"#yapayzeka #ai #chatgpt #prompt #verimlilik"
             )
             with open("ig_caption.txt", "w", encoding="utf-8") as f:
                 f.write(full_caption)
-            print(f"Öğle 4'lü Karusel ve Telegram yayını hazır! Hafıza: {topic_title}")
+            print(f"Öğle 4'lü Karusel ve Telegram yayını kuyruktan hazırlandı: {topic_title}")
 
         else:
-            if len(parts) >= 4:
-                topic_title, ig_title, ig_summary, tg_text = parts[0], parts[1], parts[2], parts[3]
-            else:
-                topic_title = parts[0] if parts else f"{slot}_yayini"
-                ig_title = "Günün AI Kısayolu"
-                ig_summary = "İşini hızlandıran ücretsiz yapay zeka aracı ve pratik komutlar yayında!"
-                tg_text = parts[-1] if parts else "Günün yapay zeka kısayolu yayında!"
-
-            send_telegram_message(tg_text)
+            send_telegram_message(item["tg_text"])
             save_to_history(topic_title)
-            create_instagram_card(ig_title, ig_summary, "ig_post.jpg")
+            create_instagram_card(item["ig_title"], item["ig_summary"], "ig_post.jpg")
 
             full_caption = (
-                f"{ig_title} ⚡\n\n"
-                f"{ig_summary}\n\n"
+                f"{item['ig_title']} ⚡\n\n"
+                f"{item['ig_summary']}\n\n"
                 f"💬 Aracın doğrudan linkini DM'den göndermem için yoruma AI yaz! 👇\n"
                 f"🔗 Günlük ücretsiz AI kısayolları profildeki Telegram kanalımızda.\n\n"
                 f"#yapayzeka #ai #teknoloji #verimlilik #otomasyon"
             )
             with open("ig_caption.txt", "w", encoding="utf-8") as f:
                 f.write(full_caption)
-            print(f"{slot} Post ve Telegram yayını hazır! Hafıza: {topic_title}")
+            print(f"Sabah Post ve Telegram yayını kuyruktan hazırlandı: {topic_title}")
 
     elif mode == "publish_ig":
         if slot == "aksam" and os.path.exists("reels_post.mp4"):
