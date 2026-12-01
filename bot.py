@@ -9,7 +9,7 @@ import asyncio
 import textwrap
 import requests
 import edge_tts
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
 if not hasattr(Image, "ANTIALIAS"):
     Image.ANTIALIAS = Image.Resampling.LANCZOS
@@ -39,6 +39,25 @@ mode = sys.argv[2] if len(sys.argv) > 2 else "prepare"
 
 QUEUE_FILE = "kuyruk.json"
 HISTORY_FILE = "gecmis.txt"
+
+def load_font(size: int, bold: bool = False) -> ImageFont.FreeTypeFont:
+    candidates = (
+        [
+            "/usr/share/fonts/truetype/montserrat/Montserrat-ExtraBold.ttf",
+            "/usr/share/fonts/truetype/montserrat/Montserrat-Bold.ttf",
+            "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+        ]
+        if bold
+        else [
+            "/usr/share/fonts/truetype/montserrat/Montserrat-Medium.ttf",
+            "/usr/share/fonts/truetype/montserrat/Montserrat-Regular.ttf",
+            "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+        ]
+    )
+    for path in candidates:
+        if os.path.exists(path):
+            return ImageFont.truetype(path, size)
+    return ImageFont.load_default()
 
 def send_admin_alert(message: str):
     if not ADMIN_CHAT_ID:
@@ -96,67 +115,148 @@ def save_to_history(topic_summary: str):
     with open(HISTORY_FILE, "a", encoding="utf-8") as f:
         f.write(topic_summary.strip() + "\n")
 
-def draw_grid_background(draw: ImageDraw.Draw, width: int, height: int):
-    for x in range(0, width, 90):
-        draw.line([(x, 0), (x, height)], fill=(24, 24, 30), width=2)
-    for y in range(0, height, 90):
-        draw.line([(0, y), (width, y)], fill=(24, 24, 30), width=2)
+def create_studio_canvas(width: int, height: int) -> Image.Image:
+    # Derin karbon arka plan + üst sağdan vuran turuncu stüdyo ışığı + nokta matrisi
+    base = Image.new("RGBA", (width, height), (11, 12, 16, 255))
 
-def create_instagram_card(title: str, summary: str, output_path: str = "ig_post.jpg", badge_text: str = "AI KISAYOL", page_indicator: str = ""):
+    glow = Image.new("RGBA", (width, height), (0, 0, 0, 0))
+    gdraw = ImageDraw.Draw(glow)
+    gdraw.ellipse([width - 520, -240, width + 320, 600], fill=(255, 107, 0, 65))
+    gdraw.ellipse([-260, height - 480, 420, height + 200], fill=(255, 107, 0, 32))
+    glow = glow.filter(ImageFilter.GaussianBlur(130))
+    base = Image.alpha_composite(base, glow)
+
+    dots = Image.new("RGBA", (width, height), (0, 0, 0, 0))
+    ddraw = ImageDraw.Draw(dots)
+    for x in range(48, width, 56):
+        for y in range(48, height, 56):
+            ddraw.ellipse([x - 1, y - 1, x + 1, y + 1], fill=(255, 255, 255, 22))
+    base = Image.alpha_composite(base, dots)
+    return base
+
+def draw_highlighted_title(draw: ImageDraw.Draw, x: int, y: int, text: str, font: ImageFont.FreeTypeFont, max_chars: int = 18, line_spacing: int = 18):
+    # İlk ve son vurucu kelimeleri beyaz, orta/kritik kelimeleri turuncu renklendirerek dikkat çeker
+    lines = textwrap.wrap(text.upper(), width=max_chars)
+    cur_y = y
+    for line_idx, line in enumerate(lines):
+        words = line.split(" ")
+        cur_x = x
+        for w_idx, word in enumerate(words):
+            is_accent = (line_idx == 1) or (len(lines) == 1 and w_idx == len(words) - 1) or any(k in word for k in ["AI", "ÜCRETSİZ", "SANİYE", "DAKİKA", "PROMPT", "KOMUT", "10", "30", "100", "80/20"])
+            color = (255, 115, 15) if is_accent else (255, 255, 255)
+            draw.text((cur_x, cur_y), word + " ", fill=color, font=font)
+            bbox = draw.textbbox((0, 0), word + " ", font=font)
+            cur_x += (bbox[2] - bbox[0])
+        bbox_line = draw.textbbox((0, 0), "Ag", font=font)
+        cur_y += (bbox_line[3] - bbox_line[1]) + line_spacing
+    return cur_y
+
+def create_instagram_card(title: str, summary: str, output_path: str = "ig_post.jpg", badge_text: str = "AI KISAYOL", page_indicator: str = "", tool_tag: str = ""):
     width, height = 1080, 1350
-    img = Image.new("RGB", (width, height), color=(14, 14, 18))
-    draw = ImageDraw.Draw(img)
-    draw_grid_background(draw, width, height)
+    canvas = create_studio_canvas(width, height)
 
-    draw.rectangle([0, 0, width, 24], fill=(255, 107, 0))
-    draw.rectangle([80, 140, 440, 204], fill=(255, 107, 0))
+    # Cam efektli (Glassmorphism) ana içerik paneli
+    panel = Image.new("RGBA", (width, height), (0, 0, 0, 0))
+    pdraw = ImageDraw.Draw(panel)
+    pdraw.rounded_rectangle([54, 64, width - 54, height - 64], radius=38, fill=(22, 24, 32, 215), outline=(255, 255, 255, 38), width=2)
+    # Üst vurgu şeridi
+    pdraw.rounded_rectangle([54, 64, width - 54, 76], radius=6, fill=(255, 107, 0, 255))
+    canvas = Image.alpha_composite(canvas, panel)
 
-    font_badge = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 30)
-    font_title = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 66)
-    font_body = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 44)
-    font_footer = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 32)
+    draw = ImageDraw.Draw(canvas)
 
-    draw.text((105, 155), badge_text, fill=(14, 14, 18), font=font_badge)
-    if page_indicator:
-        draw.text((width - 180, 155), page_indicator, fill=(255, 107, 0), font=font_badge)
+    font_brand = load_font(26, bold=True)
+    font_badge = load_font(26, bold=True)
+    font_title = load_font(68, bold=True)
+    font_body = load_font(40, bold=False)
+    font_cta = load_font(30, bold=True)
+    font_small = load_font(24, bold=True)
 
-    draw.multiline_text((80, 280), textwrap.fill(title.upper(), width=20), fill=(255, 255, 255), font=font_title, spacing=18)
-    draw.multiline_text((80, 660), textwrap.fill(summary, width=34), fill=(215, 215, 222), font=font_body, spacing=16)
+    # Üst Bar: Sol tarafta kategori rozeti, sağ tarafta @aikisayol.ai & sayfa numarası
+    badge_w = max(290, len(badge_text) * 20 + 60)
+    draw.rounded_rectangle([96, 118, 96 + badge_w, 174], radius=14, fill=(255, 107, 0))
+    draw.text((122, 131), badge_text, fill=(12, 12, 16), font=font_badge)
 
-    draw.rectangle([80, 1110, width - 80, 1230], outline=(255, 107, 0), width=4)
-    footer_msg = "Sola kaydır ->" if page_indicator and not page_indicator.startswith("4") else "Link için yoruma AI yaz -> DM'den gelsin!"
-    draw.text((115, 1152), footer_msg, fill=(255, 107, 0), font=font_footer)
+    right_label = page_indicator if page_indicator else "@aikisayol.ai"
+    r_bbox = draw.textbbox((0, 0), right_label, font=font_brand)
+    r_w = r_bbox[2] - r_bbox[0]
+    draw.rounded_rectangle([width - 116 - r_w - 36, 118, width - 96, 174], radius=14, fill=(36, 39, 50), outline=(255, 107, 0), width=2)
+    draw.text((width - 116 - r_w - 18, 131), right_label, fill=(255, 255, 255), font=font_brand)
 
-    img.save(output_path, "JPEG", quality=95)
+    # Opsiyonel Araç Etiketi (Örn: ÜCRETSİZ ARAÇ • NOTEBOOKLM)
+    title_start_y = 235
+    if tool_tag:
+        draw.text((98, 212), f"⚡ {tool_tag.upper()}", fill=(255, 145, 65), font=font_small)
+        title_start_y = 262
 
-def create_carousel_slides(s1_title: str, s2_problem: str, s3_prompt: str):
+    # Vurgulu Çift Renkli Büyük Başlık
+    after_title_y = draw_highlighted_title(draw, 96, title_start_y, title, font_title, max_chars=17, line_spacing=18)
+
+    # Ayırıcı ince çizgi
+    div_y = max(after_title_y + 24, 590)
+    draw.line([(96, div_y), (width - 96, div_y)], fill=(255, 255, 255, 35), width=2)
+
+    # Açıklama / Komut Alanı
+    body_y = div_y + 36
+    if summary.startswith('"') and summary.endswith('"'):
+        # Prompt kutusu görünümü
+        wrapped_prompt = textwrap.fill(summary, width=32)
+        p_bbox = draw.multiline_textbbox((0, 0), wrapped_prompt, font=font_body, spacing=16)
+        box_h = (p_bbox[3] - p_bbox[1]) + 56
+        draw.rounded_rectangle([96, body_y, width - 96, body_y + box_h], radius=22, fill=(14, 15, 20), outline=(255, 107, 0), width=2)
+        draw.multiline_text((124, body_y + 26), wrapped_prompt, fill=(240, 242, 248), font=font_body, spacing=16)
+    else:
+        wrapped_sum = textwrap.fill(summary, width=33)
+        draw.multiline_text((96, body_y), wrapped_sum, fill=(218, 222, 232), font=font_body, spacing=18)
+
+    # Alt CTA Aksiyon Kutusu
+    cta_top = height - 218
+    draw.rounded_rectangle([96, cta_top, width - 96, cta_top + 104], radius=22, fill=(255, 107, 0, 28), outline=(255, 107, 0), width=3)
+
+    if page_indicator and not page_indicator.startswith("4"):
+        cta_main = "DEVAMI İÇİN SOLA KAYDIR  ➔"
+        cta_sub = "Kaydet • Arkadaşına Gönder • @aikisayol.ai"
+    else:
+        cta_main = "YORUMA 'AI' YAZ ➔ LİNK DM'DEN GELSİN"
+        cta_sub = "Kaybolmaması için sağ alttan KAYDET 🔖"
+
+    draw.text((128, cta_top + 18), cta_main, fill=(255, 125, 25), font=font_cta)
+    draw.text((128, cta_top + 60), cta_sub, fill=(195, 200, 212), font=font_small)
+
+    canvas.convert("RGB").save(output_path, "JPEG", quality=95)
+
+def create_carousel_slides(s1_title: str, s2_problem: str, s3_prompt: str, topic_name: str = "PROMPT REHBERİ"):
     create_instagram_card(
         title=s1_title,
         summary="İşini 10 kat hızlandıracak kopyala-yapıştır yapay zeka komutu bu seride. Kaydetmeyi unutma!",
         output_path="carousel_1.jpg",
         badge_text="PROMPT REHBERİ",
-        page_indicator="1/4"
+        page_indicator="1/4",
+        tool_tag=topic_name
     )
     create_instagram_card(
-        title="NE İŞE YARAR?",
+        title="BU KOMUT NE İŞE YARAR?",
         summary=s2_problem,
         output_path="carousel_2.jpg",
         badge_text="ADIM 1 • ÇÖZÜM",
-        page_indicator="2/4"
+        page_indicator="2/4",
+        tool_tag="NEDEN KULLANMALISIN?"
     )
     create_instagram_card(
         title="KOPYALA & YAPIŞTIR",
         summary=f'"{s3_prompt}"',
         output_path="carousel_3.jpg",
-        badge_text="ADIM 2 • KOMUT",
-        page_indicator="3/4"
+        badge_text="ADIM 2 • HAZIR KOMUT",
+        page_indicator="3/4",
+        tool_tag="CHATGPT • CLAUDE • GEMINI"
     )
     create_instagram_card(
-        title="DAHA FAZLA AI KISAYOLU",
-        summary="Bu komutun tam şablonunu DM'den anında göndermem için yoruma AI yaz! Tüm arşiv Telegram kanalımızda.",
+        title="TAM ŞABLONU HEMEN AL",
+        summary="Bu komutun tam metnini DM'den anında göndermem için yoruma AI yaz! Tüm ücretsiz araç arşivi profildeki Telegram kanalımızda.",
         output_path="carousel_4.jpg",
         badge_text="AI KISAYOL",
-        page_indicator="4/4"
+        page_indicator="4/4",
+        tool_tag="@AIKISAYOL.AI"
     )
 
 def generate_ambient_beat(duration_sec: float, wav_path: str = "bg_music.wav"):
@@ -169,7 +269,7 @@ def generate_ambient_beat(duration_sec: float, wav_path: str = "bg_music.wav"):
         frames = bytearray()
         for i in range(total_samples):
             t = i / sample_rate
-            beat_env = math.exp(-4.0 * (t % 0.5))
+            beat_env = math.exp(-4.5 * (t % 0.5))
             bass = math.sin(2 * math.pi * 65.41 * t) * 0.45 * beat_env
             pad = math.sin(2 * math.pi * 130.81 * t) * 0.25 + math.sin(2 * math.pi * 196.00 * t) * 0.15
             val = int(max(-32767, min(32767, (bass + pad) * 32767 * 0.14)))
@@ -177,50 +277,68 @@ def generate_ambient_beat(duration_sec: float, wav_path: str = "bg_music.wav"):
         wf.writeframes(frames)
 
 async def generate_tts_audio(text: str, output_mp3: str):
-    communicate = edge_tts.Communicate(text, "tr-TR-AhmetNeural", rate="+12%")
+    communicate = edge_tts.Communicate(text, "tr-TR-AhmetNeural", rate="+14%")
     await communicate.save(output_mp3)
 
-def render_reels_frame(badge: str, main_text: str, step_num: int, total_steps: int, img_path: str):
+def render_reels_frame(badge: str, main_text: str, step_num: int, total_steps: int, img_path: str, tool_name: str = ""):
     width, height = 1080, 1920
-    img = Image.new("RGB", (width, height), color=(12, 12, 16))
-    draw = ImageDraw.Draw(img)
-    draw_grid_background(draw, width, height)
+    canvas = create_studio_canvas(width, height)
 
-    draw.rectangle([0, 0, width, 28], fill=(255, 107, 0))
-    draw.rectangle([90, 240, 580, 312], fill=(255, 107, 0))
+    # Reels Merkez Kartı (Instagram arayüzü butonlarıyla çakışmayan güvenli bölge)
+    panel = Image.new("RGBA", (width, height), (0, 0, 0, 0))
+    pdraw = ImageDraw.Draw(panel)
+    pdraw.rounded_rectangle([64, 240, width - 64, 1520], radius=42, fill=(20, 22, 30, 225), outline=(255, 255, 255, 42), width=2)
+    canvas = Image.alpha_composite(canvas, panel)
 
-    font_badge = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 32)
-    font_main = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 72)
-    font_sub = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 36)
+    draw = ImageDraw.Draw(canvas)
 
-    draw.text((115, 258), badge, fill=(12, 12, 16), font=font_badge)
+    font_badge = load_font(30, bold=True)
+    font_main = load_font(68, bold=True)
+    font_sub = load_font(32, bold=True)
+    font_brand = load_font(28, bold=True)
 
-    wrapped = textwrap.fill(main_text, width=19)
-    draw.multiline_text((90, 560), wrapped, fill=(255, 255, 255), font=font_main, spacing=24)
+    # Üst İlerleme Çubuğu (3 Parçalı Story/Reels Bar)
+    seg_gap = 16
+    seg_w = (width - 160 - (seg_gap * (total_steps - 1))) // total_steps
+    for s in range(total_steps):
+        sx = 80 + s * (seg_w + seg_gap)
+        fill_col = (255, 107, 0) if s < step_num else (55, 58, 72)
+        draw.rounded_rectangle([sx, 175, sx + seg_w, 189], radius=7, fill=fill_col)
 
-    bar_width = int((width - 180) * (step_num / total_steps))
-    draw.rectangle([90, 1520, width - 90, 1542], fill=(45, 45, 55))
-    draw.rectangle([90, 1520, 90 + bar_width, 1542], fill=(255, 107, 0))
+    # Sahne Rozeti
+    badge_w = max(360, len(badge) * 21 + 60)
+    draw.rounded_rectangle([104, 295, 104 + badge_w, 362], radius=16, fill=(255, 107, 0))
+    draw.text((130, 311), badge, fill=(12, 12, 16), font=font_badge)
 
-    draw.text((90, 1585), "Yoruma 'AI' yaz -> Link DM'den gelsin!", fill=(255, 107, 0), font=font_sub)
-    img.save(img_path, "JPEG", quality=95)
+    if tool_name:
+        draw.text((108, 405), f"⚡ {tool_name.upper()}", fill=(255, 150, 70), font=font_brand)
 
-def create_reels_video(scenes: list, output_video: str = "reels_post.mp4"):
+    # Ana Sahne Metni (Vurgulu)
+    draw_highlighted_title(draw, 104, 480, main_text, font_main, max_chars=17, line_spacing=22)
+
+    # Kart İçi Alt Bilgi
+    draw.line([(104, 1340), (width - 104, 1340)], fill=(255, 255, 255, 35), width=2)
+    draw.text((104, 1375), "💬 YORUMA 'AI' YAZ ➔ LİNK DM'DE", fill=(255, 125, 25), font=font_sub)
+    draw.text((104, 1430), "@aikisayol.ai  •  Günlük Ücretsiz AI Araçları", fill=(185, 190, 205), font=font_brand)
+
+    canvas.convert("RGB").save(img_path, "JPEG", quality=95)
+
+def create_reels_video(scenes: list, output_video: str = "reels_post.mp4", tool_name: str = ""):
     clips = []
-    badges = ["BUNU BİLİYOR MUYDUN?", "İŞTE ÇÖZÜM ⚡", "YORUMA 'AI' YAZ 👇"]
+    badges = ["BUNU BİLİYOR MUYDUN? 👀", "İŞTE ÜCRETSİZ ÇÖZÜM ⚡", "LİNK İÇİN YORUMA 'AI' YAZ 👇"]
 
     for idx, text in enumerate(scenes):
         audio_file = f"scene_{idx}.mp3"
         frame_file = f"scene_{idx}.jpg"
         asyncio.run(generate_tts_audio(text, audio_file))
-        render_reels_frame(badges[idx], text, idx + 1, len(scenes), frame_file)
+        render_reels_frame(badges[idx], text, idx + 1, len(scenes), frame_file, tool_name=tool_name)
 
         audio_clip = AudioFileClip(audio_file)
         dur = audio_clip.duration + 0.35
         img_clip = (
             ImageClip(frame_file)
             .set_duration(dur)
-            .resize(lambda t: 1.0 + 0.04 * (t / dur))
+            .resize(lambda t: 1.0 + 0.05 * (t / dur))
             .set_position("center")
             .set_audio(audio_clip)
         )
@@ -396,7 +514,7 @@ def publish_media_to_instagram(media_type: str):
         post_first_comment(published_media_id, "💬 Ücretsiz sitenin doğrudan linkini DM'den anında göndermem için yoruma AI yaz! 👇")
 
 if __name__ == "__main__":
-    print(f"Bot başlatıldı (Kuyruk Modu) -> Slot: {slot}, Mod: {mode}")
+    print(f"Bot başlatıldı (Pro Görsel Motoru) -> Slot: {slot}, Mod: {mode}")
     if mode == "prepare":
         item = pop_from_queue(slot)
         topic_title = item.get("topic", f"{slot}_yayini")
@@ -404,48 +522,57 @@ if __name__ == "__main__":
         if slot == "aksam":
             send_telegram_message(item["tg_text"])
             save_to_history(topic_title)
-            create_reels_video([item["s1"], item["s2"], item["s3"]], "reels_post.mp4")
+            create_reels_video([item["s1"], item["s2"], item["s3"]], "reels_post.mp4", tool_name=topic_title)
 
             full_caption = (
                 f"{item['reels_cap']}\n\n"
                 f"💬 Ücretsiz aracın doğrudan linkini DM'den anında göndermem için yoruma AI yaz! 👇\n"
+                f"🔖 Kaybolmaması için sağ alttan kaydetmeyi unutma.\n"
                 f"🔗 Tüm araç arşivi profildeki Telegram kanalımızda.\n\n"
                 f"#yapayzeka #ai #teknoloji #reels #verimlilik"
             )
             with open("ig_caption.txt", "w", encoding="utf-8") as f:
                 f.write(full_caption)
-            print(f"Akşam Reels ve Telegram yayını kuyruktan hazırlandı: {topic_title}")
+            print(f"Akşam Pro Reels ve Telegram yayını hazırlandı: {topic_title}")
 
         elif slot == "ogle":
             send_telegram_message(item["tg_text"])
             save_to_history(topic_title)
-            create_carousel_slides(item["s1"], item["s2"], item["s3"])
+            create_carousel_slides(item["s1"], item["s2"], item["s3"], topic_name=topic_title)
 
             full_caption = (
                 f"{item['ig_cap']}\n\n"
                 f"💬 Tam kopyala-yapıştır komutu DM'den göndermem için yoruma AI yaz! 👇\n"
+                f"🔖 Lazım olduğunda kullanmak için sağ alttan kaydet.\n"
                 f"🔗 Tüm araç arşivi profildeki Telegram kanalımızda.\n\n"
                 f"#yapayzeka #ai #chatgpt #prompt #verimlilik"
             )
             with open("ig_caption.txt", "w", encoding="utf-8") as f:
                 f.write(full_caption)
-            print(f"Öğle 4'lü Karusel ve Telegram yayını kuyruktan hazırlandı: {topic_title}")
+            print(f"Öğle Pro 4'lü Karusel ve Telegram yayını hazırlandı: {topic_title}")
 
         else:
             send_telegram_message(item["tg_text"])
             save_to_history(topic_title)
-            create_instagram_card(item["ig_title"], item["ig_summary"], "ig_post.jpg")
+            create_instagram_card(
+                item["ig_title"],
+                item["ig_summary"],
+                "ig_post.jpg",
+                badge_text="ÜCRETSİZ AI ARACI",
+                tool_tag=topic_title
+            )
 
             full_caption = (
-                f"{item['ig_title']} ⚡\n\n"
+                f"⚡ {item['topic']} — {item['ig_title']}\n\n"
                 f"{item['ig_summary']}\n\n"
                 f"💬 Aracın doğrudan linkini DM'den göndermem için yoruma AI yaz! 👇\n"
+                f"🔖 Daha sonra denemek için sağ alttan kaydet.\n"
                 f"🔗 Günlük ücretsiz AI kısayolları profildeki Telegram kanalımızda.\n\n"
                 f"#yapayzeka #ai #teknoloji #verimlilik #otomasyon"
             )
             with open("ig_caption.txt", "w", encoding="utf-8") as f:
                 f.write(full_caption)
-            print(f"Sabah Post ve Telegram yayını kuyruktan hazırlandı: {topic_title}")
+            print(f"Sabah Pro Post ve Telegram yayını hazırlandı: {topic_title}")
 
     elif mode == "publish_ig":
         if slot == "aksam" and os.path.exists("reels_post.mp4"):
