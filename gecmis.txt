@@ -13,3 +13,4 @@ Dağınık Beyin Dökümünü (Brain Dump) Net Eylem Planına Dönüştürme
 Kling AI
 Feynman Öğrenme Promptu
 Google NotebookLM
+Napkin AI
