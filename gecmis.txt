@@ -14,3 +14,4 @@ Kling AI
 Feynman Öğrenme Promptu
 Google NotebookLM
 Napkin AI
+Ideogram AI
