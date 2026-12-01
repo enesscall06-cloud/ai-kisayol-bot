@@ -11,3 +11,4 @@ Bolt.new
 Perplexity
 Dağınık Beyin Dökümünü (Brain Dump) Net Eylem Planına Dönüştürme
 Kling AI
+Feynman Öğrenme Promptu

@@ -45,14 +45,6 @@
   ],
   "ogle": [
     {
-      "topic": "Feynman Öğrenme Promptu",
-      "s1": "HER KONUYU 10 DAKİKADA ÖĞRETEN PROMPT",
-      "s2": "Karmaşık konuları basit benzetmelerle özetler ve sana senaryo bazlı sorular sorarak konuyu ezberletmeden öğretir.",
-      "s3": "Bana [KONU] konusunda uzman bir eğitmen gibi rehberlik et. Basit benzetmelerle 3 paragrafta özetle ve 3 soru sor.",
-      "ig_cap": "Yeni bir beceriyi 10 kat daha hızlı öğrenmek için ChatGPT, Claude veya Gemini'ye yapıştırabileceğin Feynman Eğitmen komutu! 🧠",
-      "tg_text": "🧠 <b>Öğle Kısayolu: Herhangi Bir Konuyu 10 Dakikada Öğreten \"Feynman\" Promptu</b>\n\nYeni bir beceri öğrenirken veya karmaşık bir konuyu anlamaya çalışırken aşağıdaki komutu olduğu gibi yapıştır:\n\n<code>Bana [KONU] konusunda uzman bir eğitmen gibi rehberlik et. Konuyu önce hiç bilmeyen birine anlatır gibi basit benzetmelerle 3 kısa paragrafta özetle. Ardından konuyu gerçekten anlayıp anlamadığımı ölçmek için bana 3 adet senaryo bazlı soru sor. Cevaplarımı bekleyip eksiklerimi düzeltmeden bir sonraki seviyeye geçme.</code>\n\n💡 <i>[KONU] yazan yeri kendi hedefinle değiştirmen yeterli!</i>"
-    },
-    {
       "topic": "3 Perspektif Karar Promptu",
       "s1": "KARARSIZ KALDIĞINDA NET KARAR VERDİREN KOMUT",
       "s2": "Fikrini aynı anda Risk Analisti, Pratik Girişimci ve Strateji Danışmanı gözüyle inceleyip gizli hataları bulur.",
