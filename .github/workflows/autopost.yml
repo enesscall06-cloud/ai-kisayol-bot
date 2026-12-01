@@ -9,11 +9,11 @@ on:
       slot:
         description: 'Yayın Türü (sabah, ogle, aksam)'
         required: true
-        default: 'ogle'
+        default: 'aksam'
   schedule:
-    - cron: '12 5 * * *'
-    - cron: '42 9 * * *'
-    - cron: '22 17 * * *'
+    - cron: '30 5 * * *'   # Türkiye Saati 08:30 (Sabah Prime-Time Reels)
+    - cron: '45 9 * * *'   # Türkiye Saati 12:45 (Öğle Molası Reels)
+    - cron: '30 17 * * *'  # Türkiye Saati 20:30 (Akşam Prime-Time Reels)
 
 jobs:
   publish:
@@ -32,7 +32,7 @@ jobs:
           sudo apt-get update && sudo apt-get install -y ffmpeg fonts-montserrat fonts-dejavu
           pip install -r requirements.txt
 
-      - name: 1. Kuyruktan İçeriği ve Medyayı Hazırla
+      - name: 1. Kuyruktan Reels Videosunu ve Telegram İçeriğini Hazırla
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID }}
@@ -40,9 +40,9 @@ jobs:
         run: |
           if [ "${{ github.event_name }}" == "workflow_dispatch" ]; then
             SLOT="${{ github.event.inputs.slot }}"
-          elif [ "${{ github.event.schedule }}" == "12 5 * * *" ]; then
+          elif [ "${{ github.event.schedule }}" == "30 5 * * *" ]; then
             SLOT="sabah"
-          elif [ "${{ github.event.schedule }}" == "42 9 * * *" ]; then
+          elif [ "${{ github.event.schedule }}" == "45 9 * * *" ]; then
             SLOT="ogle"
           else
             SLOT="aksam"
@@ -55,13 +55,13 @@ jobs:
           git config --global user.name "AI Kisayol Bot"
           git config --global user.email "bot@users.noreply.github.com"
           git add gecmis.txt kuyruk.json
-          for f in ig_post.jpg carousel_*.jpg reels_post.mp4 ig_caption.txt; do
+          for f in reels_post.mp4 ig_caption.txt; do
             if [ -f "$f" ]; then git add "$f"; fi
           done
-          git diff --staged --quiet || git commit -m "Kuyruktan içerik yayınlandı ve güncellendi"
+          git diff --staged --quiet || git commit -m "Pro Reels içeriği yayınlandı ve kuyruk güncellendi"
           git push
 
-      - name: 3. Instagram'da Yayınla (Post, Karusel veya Reels)
+      - name: 3. Instagram'da Reels Olarak Yayınla
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID }}
