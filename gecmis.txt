@@ -16,3 +16,4 @@ Google NotebookLM
 Napkin AI
 Ideogram AI
 Granola AI
+3 Perspektif Karar Promptu

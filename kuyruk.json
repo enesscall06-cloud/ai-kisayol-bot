@@ -33,14 +33,6 @@
   ],
   "ogle": [
     {
-      "topic": "3 Perspektif Karar Promptu",
-      "s1": "KARARSIZ KALDIĞINDA NET KARAR VERDİREN KOMUT",
-      "s2": "Fikrini aynı anda Risk Analisti, Pratik Girişimci ve Strateji Danışmanı gözüyle inceleyip gizli hataları bulur.",
-      "s3": "Bu kararı 3 uzmanın gözünden analiz et: 1) Acımasız Risk Analisti, 2) Pratik Girişimci, 3) Strateji Danışmanı.",
-      "ig_cap": "Önemli bir karar almadan önce kör noktaları saniyeler içinde ortaya çıkaran 3 Uzman Analizi komutu! ⚡",
-      "tg_text": "🧠 <b>Öğle Kısayolu: Kararsız Kaldığın Her Konuda Net Karar Verdiren \"3 Perspektif\" Promptu</b>\n\nYeni bir iş fikri değerlendirirken veya önemli bir adım atmadan önce aşağıdaki komutu yapıştır:\n\n<code>Şu an şu karar aşamasındayım: [KARARINI VEYA FİKRİNİ YAZ]. Bana sıradan tavsiyeler verme. Bu durumu sırasıyla şu 3 farklı uzmanın gözünden analiz et: 1) En kötü senaryoyu ve gizli riskleri gören acımasız bir Risk Analisti, 2) En düşük bütçeyle en hızlı sonucu arayan pratik bir Girişimci, 3) 1 yıl sonraki sonuçlara odaklanan Strateji Danışmanı. Sonunda tüm bu analizlere dayanarak tek cümlelik net bir eylem planı ver.</code>"
-    },
-    {
       "topic": "Metin Dönüştürücü Prompt",
       "s1": "DAĞINIK NOTLARI PROFESYONEL MAİLE ÇEVİR",
       "s2": "Kafandaki dağınık cümleleri saniyeler içinde ikna edici müşteri teklifine, rapora veya sunum metnine dönüştürür.",
