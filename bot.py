@@ -4,17 +4,16 @@ import json
 import math
 import time
 import wave
+import random
 import struct
-import asyncio
 import textwrap
 import requests
-import edge_tts
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
 if not hasattr(Image, "ANTIALIAS"):
     Image.ANTIALIAS = Image.Resampling.LANCZOS
 
-from moviepy.editor import ImageClip, AudioFileClip, CompositeAudioClip, concatenate_videoclips
+from moviepy.editor import ImageClip, AudioFileClip, concatenate_videoclips
 
 def get_secret(name: str, required: bool = True) -> str:
     val = os.environ.get(name, "").strip()
@@ -39,6 +38,15 @@ mode = sys.argv[2] if len(sys.argv) > 2 else "prepare"
 
 QUEUE_FILE = "kuyruk.json"
 HISTORY_FILE = "gecmis.txt"
+
+# Botun otomatik indirip kullanacağı telifsiz (CC0 / Public Domain) enerjik elektronik & beat müzik havuzu
+AUTO_MUSIC_URLS = [
+    "https://upload.wikimedia.org/wikipedia/commons/4/4e/Broke_For_Free_-_Night_Owl.mp3",
+    "https://upload.wikimedia.org/wikipedia/commons/c/c8/Kevin_MacLeod_-_Cipher.mp3",
+    "https://upload.wikimedia.org/wikipedia/commons/1/14/Kevin_MacLeod_-_Impact_Moderato.mp3",
+    "https://upload.wikimedia.org/wikipedia/commons/5/53/Kevin_MacLeod_-_Electrodoodle.mp3",
+    "https://upload.wikimedia.org/wikipedia/commons/9/96/Kevin_MacLeod_-_Ouroboros.mp3"
+]
 
 SLOT_THEMES = {
     "sabah": {
@@ -110,7 +118,7 @@ def pop_from_queue(slot_name: str) -> dict:
 
     items = data.get(slot_name, [])
     if not items:
-        send_admin_alert(f"🚨 <b>Kuyruk Boşaldı!</b>\n\n<b>{slot_name.upper()}</b> Reels yayını için içerik kalmadı. Yeni 7 günlük <code>kuyruk.json</code> paketini yükle.")
+        send_admin_alert(f"🚨 <b>Kuyruk Boşaldı!</b>\n\n<b>{slot_name.upper()}</b> yayını için içerik kalmadı. Yeni 7 günlük <code>kuyruk.json</code> paketini yükle.")
         raise RuntimeError(f"UYARI: '{slot_name}' kuyruğu boşaldı!")
 
     item = items.pop(0)
@@ -125,7 +133,7 @@ def pop_from_queue(slot_name: str) -> dict:
     if remaining == 1:
         send_admin_alert(
             f"⏳ <b>Son 1 Gün Kaldı!</b>\n\n"
-            f"<b>{slot_name.upper()}</b> kuyruğunda yalnızca <b>1 adet</b> Reels kaldı. Yarın akşama kadar yeni 7 günlük paketi iste."
+            f"<b>{slot_name.upper()}</b> kuyruğunda yalnızca <b>1 adet</b> içerik kaldı. Yarın akşama kadar yeni 7 günlük paketi iste."
         )
     elif remaining == 0:
         send_admin_alert(
@@ -262,36 +270,56 @@ def split_into_karaoke_chunks(text: str, words_per_chunk: int = 4) -> list:
         chunks.pop()
     return chunks[:4]
 
-def generate_ambient_beat_with_whoosh(duration_sec: float, scene_transitions: list, wav_path: str = "bg_music.wav"):
+def fetch_automatic_background_track(duration_sec: float, scene_transitions: list) -> AudioFileClip:
+    """Harici müdahale olmadan internetten otomatik farklı elektronik/beat müzik indirir; erişim olmazsa dahili ritmi üretir."""
+    candidates = AUTO_MUSIC_URLS[:]
+    random.shuffle(candidates)
+    headers = {"User-Agent": "AIKisayolBot/1.0 (https://t.me/aikisayol)"}
+
+    for url in candidates:
+        try:
+            print(f"Otomatik fon müziği indiriliyor: {url.split('/')[-1]}")
+            r = requests.get(url, headers=headers, timeout=20)
+            if r.ok and len(r.content) > 50000:
+                with open("auto_track.mp3", "wb") as f:
+                    f.write(r.content)
+                clip = AudioFileClip("auto_track.mp3")
+                # Şarkının en enerjik kısmı olan 15. saniyeden itibaren kesit al
+                start_offset = 15.0 if clip.duration > (duration_sec + 16.0) else 0.0
+                if clip.duration >= duration_sec + start_offset:
+                    sub = clip.subclip(start_offset, start_offset + duration_sec)
+                else:
+                    sub = clip.audio_loop(duration=duration_sec)
+                print("Gerçek fon müziği otomatik olarak seçildi ve videoya eklendi!")
+                return sub.volumex(0.65)
+        except Exception as e:
+            print(f"Müzik indirme denemesi atlandı ({e})")
+
+    # Yedek: Dış bağlantı kurulamazsa dahili derin bass + geçiş efekti üret
     sample_rate = 22050
     total_samples = int(duration_sec * sample_rate)
-    with wave.open(wav_path, "w") as wf:
+    with wave.open("bg_music.wav", "w") as wf:
         wf.setnchannels(1)
         wf.setsampwidth(2)
         wf.setframerate(sample_rate)
         frames = bytearray()
         for i in range(total_samples):
             t = i / sample_rate
-            beat_env = math.exp(-5.0 * (t % 0.45))
-            bass = math.sin(2 * math.pi * 65.41 * t) * 0.45 * beat_env
-            pad = math.sin(2 * math.pi * 130.81 * t) * 0.22 + math.sin(2 * math.pi * 196.00 * t) * 0.14
-
+            beat_env = math.exp(-5.5 * (t % 0.45))
+            bass = math.sin(2 * math.pi * 65.41 * t) * 0.55 * beat_env
+            chord = math.sin(2 * math.pi * 130.81 * t) * 0.20 + math.sin(2 * math.pi * 196.00 * t) * 0.14
             whoosh = 0.0
             for tr in scene_transitions:
-                if 0.0 <= (t - tr) <= 0.25:
-                    prog = (t - tr) / 0.25
-                    freq = 240.0 + 720.0 * prog
-                    whoosh += math.sin(2 * math.pi * freq * t) * math.sin(math.pi * prog) * 0.38
-
-            val = int(max(-32767, min(32767, (bass + pad + whoosh) * 32767 * 0.16)))
+                if 0.0 <= (t - tr) <= 0.22:
+                    prog = (t - tr) / 0.22
+                    freq = 260.0 + 740.0 * prog
+                    whoosh += math.sin(2 * math.pi * freq * t) * math.sin(math.pi * prog) * 0.42
+            val = int(max(-32767, min(32767, (bass + chord + whoosh) * 32767 * 0.24)))
             frames.extend(struct.pack("<h", val))
         wf.writeframes(frames)
+    return AudioFileClip("bg_music.wav").set_duration(duration_sec)
 
-async def generate_tts_audio(text: str, output_mp3: str):
-    communicate = edge_tts.Communicate(text, "tr-TR-AhmetNeural", rate="+16%")
-    await communicate.save(output_mp3)
-
-def create_pro_reels_video(scenes: list, output_video: str, tool_name: str, slot_name: str):
+def create_autonomous_music_reels_video(scenes: list, output_video: str, tool_name: str, slot_name: str):
     theme = SLOT_THEMES.get(slot_name, SLOT_THEMES["aksam"])
     badges = theme["badges"]
     clips = []
@@ -302,13 +330,8 @@ def create_pro_reels_video(scenes: list, output_video: str, tool_name: str, slot
         if idx > 0:
             transition_times.append(elapsed)
 
-        audio_file = f"scene_{idx}.mp3"
-        asyncio.run(generate_tts_audio(text, audio_file))
-        audio_clip = AudioFileClip(audio_file)
-        total_dur = audio_clip.duration + 0.25
-
         chunks = split_into_karaoke_chunks(text, words_per_chunk=4)
-        chunk_dur = total_dur / len(chunks)
+        chunk_dur = 1.25
         sub_clips = []
 
         for c_idx in range(len(chunks)):
@@ -326,21 +349,19 @@ def create_pro_reels_video(scenes: list, output_video: str, tool_name: str, slot
             sub_clip = (
                 ImageClip(frame_file)
                 .set_duration(chunk_dur)
-                .resize(lambda t, base_z=1.0 + 0.015 * c_idx: base_z + 0.022 * (t / chunk_dur))
+                .resize(lambda t, base_z=1.0 + 0.015 * c_idx: base_z + 0.025 * (t / chunk_dur))
                 .set_position("center")
             )
             sub_clips.append(sub_clip)
 
-        scene_video = concatenate_videoclips(sub_clips, method="compose").set_audio(audio_clip)
+        scene_video = concatenate_videoclips(sub_clips, method="compose")
         clips.append(scene_video)
-        elapsed += total_dur
+        elapsed += len(chunks) * chunk_dur
 
     video_concat = concatenate_videoclips(clips, method="compose")
-    generate_ambient_beat_with_whoosh(video_concat.duration, transition_times, "bg_music.wav")
-    bg_audio = AudioFileClip("bg_music.wav").set_duration(video_concat.duration)
-    final_audio = CompositeAudioClip([video_concat.audio, bg_audio])
-    final_video = video_concat.set_audio(final_audio)
+    bg_audio = fetch_automatic_background_track(video_concat.duration, transition_times)
 
+    final_video = video_concat.set_audio(bg_audio)
     final_video.write_videofile(output_video, fps=24, codec="libx264", audio_codec="aac", verbose=False, logger=None)
 
 def extract_direct_reels_data(item: dict) -> tuple:
@@ -445,10 +466,10 @@ def publish_reels_to_instagram():
         print(f"INSTAGRAM REELS YAYINLAMA HATASI ({r2.status_code}): {r2.text}")
         return
 
-    print("Instagram Pro Reels paylaşımı başarıyla yayınlandı!")
+    print("Instagram 100% Otonom Müzikli Pro Reels başarıyla yayınlandı!")
 
 if __name__ == "__main__":
-    print(f"Bot başlatıldı (Doğrudan Araç + Telegram Huni Modu) -> Slot: {slot}, Mod: {mode}")
+    print(f"Bot başlatıldı (100% Otonom Müzikli Reels Modu) -> Slot: {slot}, Mod: {mode}")
     if mode == "prepare":
         item = pop_from_queue(slot)
         topic_title = item.get("topic", f"{slot}_yayini")
@@ -457,7 +478,7 @@ if __name__ == "__main__":
         save_to_history(topic_title)
 
         scenes, base_cap, tool_label = extract_direct_reels_data(item)
-        create_pro_reels_video(scenes, "reels_post.mp4", tool_name=tool_label, slot_name=slot)
+        create_autonomous_music_reels_video(scenes, "reels_post.mp4", tool_name=tool_label, slot_name=slot)
 
         full_caption = (
             f"⚡ {tool_label} — {base_cap}\n\n"
@@ -468,7 +489,7 @@ if __name__ == "__main__":
         )
         with open("ig_caption.txt", "w", encoding="utf-8") as f:
             f.write(full_caption)
-        print(f"{slot.upper()} Pro Reels ve Telegram yayını hazırlandı: {topic_title}")
+        print(f"{slot.upper()} Otonom Müzikli Reels hazırlandı: {topic_title}")
 
     elif mode == "publish_ig":
         if os.path.exists("reels_post.mp4"):
