@@ -37,11 +37,7 @@ def get_secret(name: str, required: bool = True) -> str:
 
 BOT_TOKEN = get_secret("TELEGRAM_BOT_TOKEN")
 CHANNEL_ID = get_secret("TELEGRAM_CHANNEL_ID")
-ADMIN_CHAT_ID = get_secret("ADMIN_CHAT_ID", required=False)
-
-IG_USER_ID = get_secret("IG_USER_ID", required=False)
-IG_ACCESS_TOKEN = get_secret("IG_ACCESS_TOKEN", required=False)
-GITHUB_REPO = os.environ.get("GITHUB_REPO", "enesscall06-cloud/ai-kisayol-bot").strip()
+ADMIN_CHAT_ID = get_secret("ADMIN_CHAT_ID", required=True)
 
 if not CHANNEL_ID.startswith("@") and not CHANNEL_ID.startswith("-100"):
     CHANNEL_ID = "@" + CHANNEL_ID
@@ -122,6 +118,51 @@ def send_admin_alert(message: str):
         }, timeout=30)
     except Exception as e:
         print("Yönetici bildirimi gönderilemedi:", e)
+
+def send_reels_package_to_admin(video_path: str, caption_text: str, slot_name: str, tool_name: str):
+    base = "https://api.telegram.org"
+    video_url = base + "/bot" + BOT_TOKEN + "/sendVideo"
+
+    info_caption = (
+        "🎬 <b>YENİ REELS HAZIR (" + slot_name.upper() + " • " + tool_name + ")</b>\n\n"
+        "🎵 <b>10 Saniyelik Trend Ses Adımı:</b>\n"
+        "1️⃣ Videoyu telefonuna kaydet.\n"
+        "2️⃣ Instagram Reels yüklerken <b>Müzik (🎵) ➔ Yükselişte (↗)</b> ilk 10 sesten birini seç.\n"
+        "3️⃣ Hemen alttaki açıklamayı yapıştır ve paylaş 👇"
+    )
+
+    for attempt in range(1, 5):
+        try:
+            with open(video_path, "rb") as vf:
+                res_v = HTTP.post(
+                    video_url,
+                    data={
+                        "chat_id": ADMIN_CHAT_ID,
+                        "caption": info_caption,
+                        "parse_mode": "HTML",
+                        "supports_streaming": True
+                    },
+                    files={"video": vf},
+                    timeout=90
+                )
+            res_v.raise_for_status()
+            break
+        except Exception as e:
+            print("Admin video gönderim denemesi", attempt, "başarısız:", e)
+            if attempt == 4:
+                raise
+            time.sleep(3)
+
+    msg_url = base + "/bot" + BOT_TOKEN + "/sendMessage"
+    HTTP.post(
+        msg_url,
+        json={
+            "chat_id": ADMIN_CHAT_ID,
+            "text": caption_text
+        },
+        timeout=30
+    )
+    print("Sessiz Pro Reels ve açıklama metni özel Telegram mesajına gönderildi!")
 
 def peek_queue(slot_name: str) -> tuple:
     if not os.path.exists(QUEUE_FILE):
@@ -288,7 +329,6 @@ def split_into_karaoke_chunks(text: str, words_per_chunk: int = 4) -> list:
     return chunks[:4]
 
 def create_clean_reels_for_trend_audio(scenes: list, output_video: str, tool_name: str, slot_name: str):
-    """Instagram'da 'Sesi Değiştir' ile İlk 10 Trend Ses eklenmeye tam uyumlu sessiz Pro Reels üretir."""
     theme = SLOT_THEMES.get(slot_name, SLOT_THEMES["aksam"])
     badges = theme["badges"]
     clips = []
@@ -372,81 +412,13 @@ def send_telegram_message(text: str):
                 raise
             time.sleep(3)
 
-def wait_for_media_ready(creation_id: str, max_attempts: int = 18):
-    graph_base = "https://graph.facebook.com"
-    status_url = graph_base + "/v21.0/" + creation_id
-    for i in range(max_attempts):
-        r = HTTP.get(status_url, params={
-            "fields": "status_code,status",
-            "access_token": IG_ACCESS_TOKEN
-        }, timeout=30)
-        if r.ok:
-            data = r.json()
-            status = data.get("status_code")
-            print("Medya işleme durumu:", i + 1, "/", max_attempts, status)
-            if status == "FINISHED":
-                return True
-            if status == "ERROR":
-                print("Instagram medya işleme hatası:", data)
-                return False
-        time.sleep(10)
-    return False
-
-def publish_reels_to_instagram():
-    if not IG_USER_ID or not IG_ACCESS_TOKEN:
-        print("HATA: IG_USER_ID veya IG_ACCESS_TOKEN eksik!")
-        return
-
-    with open("ig_caption.txt", "r", encoding="utf-8") as f:
-        caption = f.read().strip()
-
-    graph_base = "https://graph.facebook.com"
-    raw_base = "https://raw.githubusercontent.com"
-    create_url = graph_base + "/v21.0/" + IG_USER_ID + "/media"
-    ts = int(time.time())
-
-    video_url = raw_base + "/" + GITHUB_REPO + "/main/reels_post.mp4?v=" + str(ts)
-    print("Reels Video URL:", video_url)
-    payload = {
-        "media_type": "REELS",
-        "video_url": video_url,
-        "caption": caption,
-        "share_to_feed": "true",
-        "access_token": IG_ACCESS_TOKEN
-    }
-
-    r1 = HTTP.post(create_url, data=payload, timeout=30)
-    if not r1.ok:
-        print("INSTAGRAM REELS KONTEYNER HATASI:", r1.status_code, r1.text)
-        return
-    creation_id = r1.json()["id"]
-
-    if not wait_for_media_ready(creation_id):
-        print("Reels zaman aşımına uğradı veya işlenemedi.")
-        return
-
-    publish_url = graph_base + "/v21.0/" + IG_USER_ID + "/media_publish"
-    r2 = HTTP.post(publish_url, data={
-        "creation_id": creation_id,
-        "access_token": IG_ACCESS_TOKEN
-    }, timeout=30)
-    if not r2.ok:
-        print("INSTAGRAM REELS YAYINLAMA HATASI:", r2.status_code, r2.text)
-        return
-
-    print("Instagram Reels başarıyla yayınlandı!")
-    send_admin_alert(
-        "🚀 <b>Yeni Reels Instagram'da Yayında!</b>\n\n"
-        "🎵 <b>3 Saniyelik Trend Ses Taktiği:</b>\n"
-        "Instagram'da videoyu aç ➔ Sağ üst <b>... (Üç Nokta)</b> ➔ <b>Sesi Değiştir</b> ➔ <b>Yükselişte (↗)</b> ilk 10 sesten birini seç!"
-    )
-
 if __name__ == "__main__":
-    print("Bot başlatıldı (Otomatik Yayın + Trend Ses Uyumlu Mod) -> Slot:", slot, "Mod:", mode)
+    print("Bot başlatıldı (10 Saniyelik Trend Ses Modu) -> Slot:", slot, "Mod:", mode)
     if mode == "prepare":
         item, _ = peek_queue(slot)
         topic_title = item.get("topic", slot + "_yayini")
 
+        # 1. Tamamen sessiz, trend ses eklemeye hazır Pro Reels üret
         scenes, base_cap, tool_label = extract_direct_reels_data(item)
         create_clean_reels_for_trend_audio(scenes, "reels_post.mp4", tool_name=tool_label, slot_name=slot)
 
@@ -460,13 +432,16 @@ if __name__ == "__main__":
         with open("ig_caption.txt", "w", encoding="utf-8") as f:
             f.write(full_caption)
 
+        # 2. Telegram kanalına gönderiyi otomatik yayınla
         send_telegram_message(item["tg_text"])
+
+        # 3. Videoyu ve hazır açıklamayı senin özel Telegram mesajına gönder
+        send_reels_package_to_admin("reels_post.mp4", full_caption, slot, tool_label)
+
+        # 4. Başarılı olduktan sonra kuyruktan düş
         commit_queue_pop(slot)
         save_to_history(topic_title)
-        print(slot.upper() + " Reels hazırlandı: " + topic_title)
+        print(slot.upper() + " Reels paketi özel mesajına iletildi: " + topic_title)
 
     elif mode == "publish_ig":
-        if os.path.exists("reels_post.mp4"):
-            publish_reels_to_instagram()
-        else:
-            print("Yayınlanacak reels_post.mp4 dosyası bulunamadı.")
+        print("Trend Ses Modu aktif: Video özel Telegram mesajına gönderildi.")
