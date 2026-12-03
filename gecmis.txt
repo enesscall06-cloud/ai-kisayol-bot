@@ -19,3 +19,4 @@ Granola AI
 3 Perspektif Karar Promptu
 Pinokio Browser
 Perplexity AI
+Tersine Mühendislik Promptu
