@@ -21,3 +21,4 @@ Pinokio Browser
 Perplexity AI
 Tersine Mühendislik Promptu
 Önce Soru Sor Kuralı
+3 Uzman Analizi

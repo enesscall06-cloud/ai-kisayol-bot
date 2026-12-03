@@ -66,15 +66,6 @@
   ],
   "ogle": [
     {
-      "topic": "3 Uzman Analizi",
-      "category": "KARAR & STRATEJİ KOMUTU",
-      "hook": "Yeni bir iş fikrinde kör noktaları saniyeler içinde yakalayan 3 Uzman komutu!",
-      "solution": "Fikrini aynı anda acımasız bir Risk Analisti, pratik bir Girişimci ve Strateji Danışmanı gözüyle inceletip gizli hataları buluyor.",
-      "cta": "Komutun tam metnini DM'den atmam için yoruma KOMUT yaz!",
-      "reels_cap": "Önemli bir karar almadan önce gizli riskleri ortaya çıkaran 3 Perspektif şablonu! 🎯",
-      "tg_text": "🧠 <b>Öğle Kısayolu: 3 Perspektif Karar Promptu</b>\n\n<code>Şu karar aşamasındayım: [FİKRİNİ YAZ]. Bu durumu sırasıyla 1) Acımasız Risk Analisti, 2) Pratik Girişimci, 3) Strateji Danışmanı gözünden analiz et ve sonunda tek cümlelik net eylem planı ver.</code>"
-    },
-    {
       "topic": "80/20 Pareto Odak",
       "category": "VERİMLİLİK ŞABLONU",
       "hook": "Bir işe başlarken gereksiz detaylarda boğulmanı bitiren 80/20 odak komutu!",
