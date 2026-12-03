@@ -1,25 +1,32 @@
-name: AI Kisayol Otomatik Yayin
-
-permissions:
-  contents: write
+name: AI Kisayol Otonom Yayin Botu
 
 on:
+  schedule:
+    # Türkiye saatiyle 08:30 (UTC 05:30)
+    - cron: '30 5 * * *'
+    # Türkiye saatiyle 12:45 (UTC 09:45)
+    - cron: '45 9 * * *'
+    # Türkiye saatiyle 20:30 (UTC 17:30)
+    - cron: '30 17 * * *'
   workflow_dispatch:
     inputs:
       slot:
-        description: 'Yayın Türü (sabah, ogle, aksam)'
+        description: 'Yayın Zamanı (sabah / ogle / aksam)'
         required: true
         default: 'aksam'
-  schedule:
-    - cron: '30 5 * * *'   # Türkiye Saati 08:30 (Sabah Prime-Time Reels)
-    - cron: '45 9 * * *'   # Türkiye Saati 12:45 (Öğle Molası Reels)
-    - cron: '30 17 * * *'  # Türkiye Saati 20:30 (Akşam Prime-Time Reels)
+
+concurrency:
+  group: ai-kisayol-bot-queue
+  cancel-in-progress: false
 
 jobs:
-  publish:
+  run-bot:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
     steps:
-      - name: Depoyu İndir
+      - name: Depoyu Cek
         uses: actions/checkout@v4
 
       - name: Python Kur
@@ -27,47 +34,39 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Sistem Araçlarını ve Kütüphaneleri Yükle
+      - name: Sistem ve Python Paketlerini Kur
         run: |
-          sudo apt-get update && sudo apt-get install -y ffmpeg fonts-montserrat fonts-dejavu
-          pip install -r requirements.txt
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-dejavu-core
+          pip install requests pillow moviepy==1.0.3
 
-      - name: 1. Kuyruktan Reels Videosunu ve Telegram İçeriğini Hazırla
+      - name: Botu Calistir
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID }}
           ADMIN_CHAT_ID: ${{ secrets.ADMIN_CHAT_ID }}
-        run: |
-          if [ "${{ github.event_name }}" == "workflow_dispatch" ]; then
-            SLOT="${{ github.event.inputs.slot }}"
-          elif [ "${{ github.event.schedule }}" == "30 5 * * *" ]; then
-            SLOT="sabah"
-          elif [ "${{ github.event.schedule }}" == "45 9 * * *" ]; then
-            SLOT="ogle"
-          else
-            SLOT="aksam"
-          fi
-          echo "CURRENT_SLOT=$SLOT" >> $GITHUB_ENV
-          python bot.py "$SLOT" prepare
-
-      - name: 2. Dosyaları ve Güncel Kuyruğu GitHub'a Kaydet
-        run: |
-          git config --global user.name "AI Kisayol Bot"
-          git config --global user.email "bot@users.noreply.github.com"
-          git add gecmis.txt kuyruk.json
-          for f in reels_post.mp4 ig_caption.txt; do
-            if [ -f "$f" ]; then git add "$f"; fi
-          done
-          git diff --staged --quiet || git commit -m "Pro Reels içeriği yayınlandı ve kuyruk güncellendi"
-          git push
-
-      - name: 3. Instagram'da Reels Olarak Yayınla
-        env:
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID }}
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
-          GITHUB_REPO: ${{ github.repository }}
         run: |
-          sleep 5
-          python bot.py "$CURRENT_SLOT" publish_ig
+          if [ "${{ github.event_name }}" == "workflow_dispatch" ]; then
+            python bot.py "${{ github.event.inputs.slot }}" prepare
+          else
+            HOUR=$(date -u +%H)
+            if [ "$HOUR" -lt 8 ]; then
+              SLOT="sabah"
+            elif [ "$HOUR" -lt 14 ]; then
+              SLOT="ogle"
+            else
+              SLOT="aksam"
+            fi
+            python bot.py "$SLOT" prepare
+          fi
+
+      - name: Kuyruk ve Gecmisi Kaydet
+        run: |
+          git config --local user.email "bot@aikisayol.app"
+          git config --local user.name "AI Kisayol Bot"
+          git add kuyruk.json gecmis.txt reels_post.mp4 ig_caption.txt
+          git diff --staged --quiet || git commit -m "Pro Reels hazirlandi ve kuyruk guncellendi"
+          git pull --rebase origin main
+          git push origin main
