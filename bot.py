@@ -111,11 +111,13 @@ def send_admin_alert(message: str):
     base = "https://api.telegram.org"
     url = base + "/bot" + BOT_TOKEN + "/sendMessage"
     try:
-        HTTP.post(url, json={
+        r = HTTP.post(url, json={
             "chat_id": ADMIN_CHAT_ID,
             "text": message,
             "parse_mode": "HTML"
         }, timeout=30)
+        if not r.ok:
+            print("Admin uyarı detayı:", r.status_code, r.text)
     except Exception as e:
         print("Yönetici bildirimi gönderilemedi:", e)
 
@@ -123,35 +125,38 @@ def send_reels_package_to_admin(video_path: str, caption_text: str, slot_name: s
     base = "https://api.telegram.org"
     video_url = base + "/bot" + BOT_TOKEN + "/sendVideo"
 
-    info_caption = (
-        "🎬 <b>YENİ REELS HAZIR (" + slot_name.upper() + " • " + tool_name + ")</b>\n\n"
-        "🎵 <b>10 Saniyelik Trend Ses Adımı:</b>\n"
-        "1️⃣ Videoyu telefonuna kaydet.\n"
-        "2️⃣ Instagram Reels yüklerken <b>Müzik (🎵) ➔ Yükselişte (↗)</b> ilk 10 sesten birini seç.\n"
-        "3️⃣ Hemen alttaki açıklamayı yapıştır ve paylaş 👇"
+    plain_info = (
+        "YENİ REELS HAZIR (" + slot_name.upper() + " - " + tool_name + ")\n\n"
+        "1. Videoyu telefonuna kaydet.\n"
+        "2. Instagram Reels yüklerken Müzik > Yükselişte ilk 10 sesten birini seç.\n"
+        "3. Alttaki açıklamayı yapıştır ve paylaş."
     )
 
-    for attempt in range(1, 5):
+    sent = False
+    for attempt in range(1, 4):
         try:
             with open(video_path, "rb") as vf:
                 res_v = HTTP.post(
                     video_url,
                     data={
                         "chat_id": ADMIN_CHAT_ID,
-                        "caption": info_caption,
-                        "parse_mode": "HTML",
-                        "supports_streaming": True
+                        "caption": plain_info,
+                        "supports_streaming": "true"
                     },
                     files={"video": vf},
                     timeout=90
                 )
-            res_v.raise_for_status()
-            break
+            if res_v.ok:
+                sent = True
+                break
+            else:
+                print("Telegram sendVideo yanıtı (" + str(attempt) + "):", res_v.status_code, res_v.text)
         except Exception as e:
-            print("Admin video gönderim denemesi", attempt, "başarısız:", e)
-            if attempt == 4:
-                raise
-            time.sleep(3)
+            print("Admin video gönderim denemesi", attempt, "hata:", e)
+        time.sleep(3)
+
+    if not sent:
+        raise RuntimeError("Telegram video gönderilemedi! Bota Telegram'dan /start yazdığından ve ADMIN_CHAT_ID değerinin sayısal ID olduğundan emin ol.")
 
     msg_url = base + "/bot" + BOT_TOKEN + "/sendMessage"
     HTTP.post(
@@ -418,7 +423,6 @@ if __name__ == "__main__":
         item, _ = peek_queue(slot)
         topic_title = item.get("topic", slot + "_yayini")
 
-        # 1. Tamamen sessiz, trend ses eklemeye hazır Pro Reels üret
         scenes, base_cap, tool_label = extract_direct_reels_data(item)
         create_clean_reels_for_trend_audio(scenes, "reels_post.mp4", tool_name=tool_label, slot_name=slot)
 
@@ -432,13 +436,9 @@ if __name__ == "__main__":
         with open("ig_caption.txt", "w", encoding="utf-8") as f:
             f.write(full_caption)
 
-        # 2. Telegram kanalına gönderiyi otomatik yayınla
+        send_reels_package_to_admin("reels_post.mp4", full_caption, slot, tool_label)
         send_telegram_message(item["tg_text"])
 
-        # 3. Videoyu ve hazır açıklamayı senin özel Telegram mesajına gönder
-        send_reels_package_to_admin("reels_post.mp4", full_caption, slot, tool_label)
-
-        # 4. Başarılı olduktan sonra kuyruktan düş
         commit_queue_pop(slot)
         save_to_history(topic_title)
         print(slot.upper() + " Reels paketi özel mesajına iletildi: " + topic_title)
