@@ -46,27 +46,24 @@ SLOT_THEMES = {
         "panel": (18, 22, 32, 235),
         "accent": (255, 107, 0),
         "glow": (255, 107, 0, 75),
-        "badges": ["BUNU HÂLÂ BİLMİYOR MUSUN? 👀", "TEK TIKLA ÇÖZÜM ⚡", "LİNK İÇİN YORUMA 'LİNK' YAZ 👇"],
-        "url_mask": "https://████████████.ai  •  [GİZLİ ARAÇ]",
-        "keyword": "LİNK"
+        "badges": ["GÜNÜN ÜCRETSİZ AI ARACI ☀️", "İŞİNİ 10X HIZLANDIR ⚡", "LİNK PROFİLDEKİ TELEGRAM'DA 🔗"],
+        "window_prefix": "ai-kisayol.app / "
     },
     "ogle": {
         "bg": (9, 13, 24),
         "panel": (16, 24, 42, 235),
         "accent": (245, 176, 65),
         "glow": (245, 176, 65, 70),
-        "badges": ["İŞİNİ 10X HIZLANDIRACAK SIR 🧠", "BU YÖNTEMİ KULLAN ⚡", "ŞABLON İÇİN YORUMA 'KOMUT' YAZ 👇"],
-        "url_mask": "prompt-vault.ai / ████████-sablon",
-        "keyword": "KOMUT"
+        "badges": ["KOPYALA & YAPIŞTIR KOMUT 🧠", "BU ŞABLONU DENEMELİSİN ⚡", "TAM METİN TELEGRAM'DA 🔗"],
+        "window_prefix": "prompt-studio.ai / "
     },
     "aksam": {
         "bg": (12, 10, 16),
         "panel": (22, 19, 30, 235),
         "accent": (255, 59, 48),
         "glow": (255, 59, 48, 75),
-        "badges": ["ÜCRETSİZ GİZLİ SİTE 🔥", "SANİYELER İÇİNDE SONUÇ ⚡", "ADINI ÖĞRENMEK İÇİN 'LİNK' YAZ 👇"],
-        "url_mask": "https://████████.app  •  [ÜCRETSİZ]",
-        "keyword": "LİNK"
+        "badges": ["BUNU BİLİYOR MUYDUN? 🔥", "ÜCRETSİZ YAPAY ZEKA ⚡", "DOĞRUDAN LİNK TELEGRAM'DA 🔗"],
+        "window_prefix": "viral-ai.tools / "
     }
 }
 
@@ -160,8 +157,7 @@ def create_studio_canvas(width: int, height: int, theme: dict) -> Image.Image:
     base = Image.alpha_composite(base, dots)
     return base
 
-def draw_ui_simulation_widget(draw: ImageDraw.Draw, step_num: int, accent: tuple, width: int, y_top: int):
-    # Her sahnede gerçek uygulama hissiyatı veren animasyonlu işlem çubuğu / arayüz bileşeni
+def draw_ui_simulation_widget(draw: ImageDraw.Draw, step_num: int, accent: tuple, width: int, y_top: int, tool_name: str):
     box_x1, box_x2 = 100, width - 100
     box_y2 = y_top + 115
     draw.rounded_rectangle([box_x1, y_top, box_x2, box_y2], radius=20, fill=(12, 14, 20), outline=(255, 255, 255, 40), width=2)
@@ -170,16 +166,16 @@ def draw_ui_simulation_widget(draw: ImageDraw.Draw, step_num: int, accent: tuple
     font_sub_ui = load_font(20, bold=False)
 
     if step_num == 1:
-        draw.text((box_x1 + 26, y_top + 20), "📂  Girdi Yüklendi:  belge_veya_fikir_v1.raw", fill=(235, 238, 245), font=font_ui)
-        draw.text((box_x1 + 26, y_top + 62), "Durum: Manuel işlem bekleniyor (Yavaş Yöntem)", fill=(150, 156, 170), font=font_sub_ui)
+        draw.text((box_x1 + 26, y_top + 20), f"⚡  Araç:  {tool_name} (Ücretsiz Plan)", fill=(235, 238, 245), font=font_ui)
+        draw.text((box_x1 + 26, y_top + 62), "Durum: Kurulum gerektirmez • Tarayıcıdan anında açılır", fill=(150, 156, 170), font=font_sub_ui)
     elif step_num == 2:
-        draw.text((box_x1 + 26, y_top + 18), "⚡  AI Motoru Çalışıyor...  %100 Tamamlandı", fill=accent, font=font_ui)
+        draw.text((box_x1 + 26, y_top + 18), f"🚀  {tool_name} Çalışıyor...  %100 Tamamlandı", fill=accent, font=font_ui)
         bar_bg_x1, bar_bg_x2 = box_x1 + 26, box_x2 - 26
         draw.rounded_rectangle([bar_bg_x1, y_top + 64, bar_bg_x2, y_top + 84], radius=10, fill=(40, 44, 58))
         draw.rounded_rectangle([bar_bg_x1, y_top + 64, bar_bg_x2, y_top + 84], radius=10, fill=accent)
     else:
-        draw.text((box_x1 + 26, y_top + 20), "🔒  SİTE ADI & ERİŞİM LİNKİ GİZLENDİ", fill=accent, font=font_ui)
-        draw.text((box_x1 + 26, y_top + 62), "DM Otomasyonu Aktif: Yorum atanlara anında gönderilir", fill=(195, 202, 218), font=font_sub_ui)
+        draw.text((box_x1 + 26, y_top + 20), "📲  DOĞRUDAN LİNK:  t.me/aikisayol", fill=accent, font=font_ui)
+        draw.text((box_x1 + 26, y_top + 62), "Profildeki Telegram kanalından tek tıkla ulaşabilirsin", fill=(195, 202, 218), font=font_sub_ui)
 
 def render_karaoke_reels_frame(
     badge: str,
@@ -188,7 +184,7 @@ def render_karaoke_reels_frame(
     step_num: int,
     total_steps: int,
     img_path: str,
-    category_label: str,
+    tool_name: str,
     theme: dict
 ):
     width, height = 1080, 1920
@@ -203,7 +199,6 @@ def render_karaoke_reels_frame(
 
     draw = ImageDraw.Draw(canvas)
 
-    # Üst 3 Parçalı Reels İlerleme Çubuğu
     seg_gap = 16
     seg_w = (width - 160 - (seg_gap * (total_steps - 1))) // total_steps
     for s in range(total_steps):
@@ -217,19 +212,17 @@ def render_karaoke_reels_frame(
         draw.ellipse([cx - 7, 253, cx + 7, 267], fill=d_col)
 
     font_url = load_font(22, bold=True)
-    draw.text((205, 247), theme["url_mask"], fill=(175, 182, 198), font=font_url)
+    slug = tool_name.lower().replace(" ", "-")
+    draw.text((205, 247), f"{theme['window_prefix']}{slug}", fill=(175, 182, 198), font=font_url)
 
-    # Sahne Rozeti
     font_badge = load_font(28, bold=True)
     badge_w = max(380, len(badge) * 19 + 56)
     draw.rounded_rectangle([100, 326, 100 + badge_w, 388], radius=14, fill=accent)
     draw.text((126, 341), badge, fill=(12, 12, 16), font=font_badge)
 
-    # Gizemli Kategori Etiketi (Araç adını ifşa etmez, merak uyandırır)
-    font_tool = load_font(28, bold=True)
-    draw.text((104, 416), f"⚡ {category_label.upper()}", fill=accent, font=font_tool)
+    font_tool = load_font(30, bold=True)
+    draw.text((104, 416), f"⚡ {tool_name.upper()}", fill=accent, font=font_tool)
 
-    # Dinamik Karaoke Altyazı Alanı
     font_active = load_font(66, bold=True)
     font_inactive = load_font(54, bold=True)
 
@@ -249,15 +242,12 @@ def render_karaoke_reels_frame(
 
         cur_y += block_h + 16
 
-    # Alt Arayüz Simülasyon Kutusu
-    draw_ui_simulation_widget(draw, step_num, accent, width, y_top=1215)
+    draw_ui_simulation_widget(draw, step_num, accent, width, y_top=1215, tool_name=tool_name)
 
-    # Kart İçi Alt Etkileşim Şeridi
     font_cta = load_font(30, bold=True)
     font_brand = load_font(25, bold=True)
-    kw = theme["keyword"]
     draw.line([(100, 1365), (width - 100, 1365)], fill=(255, 255, 255, 35), width=2)
-    draw.text((100, 1398), f"💬 YORUMA '{kw}' YAZ ➔ ADRESİ DM'DEN ATAYIM", fill=accent, font=font_cta)
+    draw.text((100, 1398), "🔗 DOĞRUDAN LİNK PROFİLDEKİ TELEGRAM'DA!", fill=accent, font=font_cta)
     draw.text((100, 1452), "@aikisayol.ai  •  Kaybolmaması için KAYDET 🔖", fill=(185, 192, 208), font=font_brand)
 
     canvas.convert("RGB").save(img_path, "JPEG", quality=95)
@@ -298,10 +288,10 @@ def generate_ambient_beat_with_whoosh(duration_sec: float, scene_transitions: li
         wf.writeframes(frames)
 
 async def generate_tts_audio(text: str, output_mp3: str):
-    communicate = edge_tts.Communicate(text, "tr-TR-AhmetNeural", rate="+18%")
+    communicate = edge_tts.Communicate(text, "tr-TR-AhmetNeural", rate="+16%")
     await communicate.save(output_mp3)
 
-def create_pro_reels_video(scenes: list, output_video: str, category_label: str, slot_name: str):
+def create_pro_reels_video(scenes: list, output_video: str, tool_name: str, slot_name: str):
     theme = SLOT_THEMES.get(slot_name, SLOT_THEMES["aksam"])
     badges = theme["badges"]
     clips = []
@@ -330,7 +320,7 @@ def create_pro_reels_video(scenes: list, output_video: str, category_label: str,
                 step_num=idx + 1,
                 total_steps=len(scenes),
                 img_path=frame_file,
-                category_label=category_label,
+                tool_name=tool_name,
                 theme=theme
             )
             sub_clip = (
@@ -353,29 +343,30 @@ def create_pro_reels_video(scenes: list, output_video: str, category_label: str,
 
     final_video.write_videofile(output_video, fps=24, codec="libx264", audio_codec="aac", verbose=False, logger=None)
 
-def extract_mystery_reels_data(item: dict, slot_name: str) -> tuple:
-    theme = SLOT_THEMES.get(slot_name, SLOT_THEMES["aksam"])
-    kw = theme["keyword"]
-    cat = item.get("category", "GİZLİ YAPAY ZEKA KISAYOLU")
-
-    if "hook" in item and "solution" in item and "cta" in item:
-        scenes = [item["hook"], item["solution"], item["cta"]]
-        cap = item.get("reels_cap", "Bu ücretsiz aracı mutlaka kaydet!")
-    elif "s1" in item and "s2" in item and "s3" in item:
+def extract_direct_reels_data(item: dict) -> tuple:
+    topic = item.get("topic", "AI Kısayol")
+    if "hook" in item and "solution" in item:
+        scenes = [
+            f"{topic}: {item['hook']}",
+            item["solution"],
+            f"{topic} aracının doğrudan linki profildeki Telegram kanalımızda!"
+        ]
+        cap = item.get("reels_cap", f"{topic} ile işlerini 10 kat hızlandır!")
+    elif "s1" in item and "s2" in item:
         scenes = [
             item["s1"],
             item["s2"],
-            f"Sitenin adını ve ücretsiz giriş linkini DM'den göndermem için yoruma {kw} yaz!"
+            f"{topic} aracının doğrudan linki profildeki Telegram kanalımızda!"
         ]
-        cap = item.get("reels_cap") or item.get("ig_cap") or "İşini 10 kat hızlandıracak ücretsiz yapay zeka kısayolu!"
+        cap = item.get("reels_cap") or item.get("ig_cap") or f"{topic} ile işlerini hızlandır!"
     else:
-        s1 = item.get("ig_title", "Bunu hâlâ manuel yapıyorsan çok vakit kaybediyorsun!")
-        s2 = item.get("ig_summary", "Bu ücretsiz yapay zeka aracı tüm işi saniyeler içinde tek tıkla hallediyor.")
-        s3 = f"Sitenin adını ve doğrudan linkini DM'den göndermem için yoruma {kw} yaz!"
+        s1 = item.get("ig_title", f"{topic} ile tanış!")
+        s2 = item.get("ig_summary", "İşini 10 kat hızlandıran ücretsiz yapay zeka aracı.")
+        s3 = f"{topic} aracının doğrudan linki profildeki Telegram kanalımızda!"
         scenes = [s1, s2, s3]
-        cap = f"⚡ {s1}\n\n{s2}"
+        cap = f"⚡ {topic} — {s1}\n\n{s2}"
 
-    return scenes, cap, cat, kw
+    return scenes, cap, topic
 
 def send_telegram_message(text: str):
     base = "https://" + "api.telegram.org"
@@ -454,10 +445,10 @@ def publish_reels_to_instagram():
         print(f"INSTAGRAM REELS YAYINLAMA HATASI ({r2.status_code}): {r2.text}")
         return
 
-    print("Instagram Merak Kancalı Pro Reels başarıyla yayınlandı!")
+    print("Instagram Pro Reels paylaşımı başarıyla yayınlandı!")
 
 if __name__ == "__main__":
-    print(f"Bot başlatıldı (Mystery Hook Reels Motoru) -> Slot: {slot}, Mod: {mode}")
+    print(f"Bot başlatıldı (Doğrudan Araç + Telegram Huni Modu) -> Slot: {slot}, Mod: {mode}")
     if mode == "prepare":
         item = pop_from_queue(slot)
         topic_title = item.get("topic", f"{slot}_yayini")
@@ -465,19 +456,19 @@ if __name__ == "__main__":
         send_telegram_message(item["tg_text"])
         save_to_history(topic_title)
 
-        scenes, base_cap, cat_label, kw = extract_mystery_reels_data(item, slot)
-        create_pro_reels_video(scenes, "reels_post.mp4", category_label=cat_label, slot_name=slot)
+        scenes, base_cap, tool_label = extract_direct_reels_data(item)
+        create_pro_reels_video(scenes, "reels_post.mp4", tool_name=tool_label, slot_name=slot)
 
         full_caption = (
-            f"{base_cap}\n\n"
-            f"💬 Aracın adını ve doğrudan ücretsiz linkini DM'den anında göndermem için yoruma {kw} yaz! 👇\n"
-            f"🔖 Kaybolmaması için sağ alttan kaydetmeyi unutma.\n"
-            f"🔗 Tüm ücretsiz AI araçlarının açık listesi profildeki Telegram kanalımızda.\n\n"
+            f"⚡ {tool_label} — {base_cap}\n\n"
+            f"🔗 Aracın doğrudan tıklanabilir linki ve hazır komut şablonu profildeki Telegram kanalımızda (t.me/aikisayol)! 📲\n"
+            f"🔖 Daha sonra kullanmak için sağ alttan kaydetmeyi unutma.\n"
+            f"💬 Sen de en sevdiğin yapay zeka aracını yoruma yaz! 👇\n\n"
             f"#yapayzeka #ai #teknoloji #reels #verimlilik #ücretsiz"
         )
         with open("ig_caption.txt", "w", encoding="utf-8") as f:
             f.write(full_caption)
-        print(f"{slot.upper()} Mystery Hook Reels hazırlandı: {topic_title}")
+        print(f"{slot.upper()} Pro Reels ve Telegram yayını hazırlandı: {topic_title}")
 
     elif mode == "publish_ig":
         if os.path.exists("reels_post.mp4"):
