@@ -66,15 +66,6 @@
   ],
   "ogle": [
     {
-      "topic": "Önce Soru Sor Kuralı",
-      "category": "UZMAN PROMPT ŞABLONU",
-      "hook": "ChatGPT'ye tek cümle yazıp yüzeysel cevaplar alıyorsan bu kuralı mutlaka uygula!",
-      "solution": "Cevabı hemen yazmasını yasaklıyorsun; önce sana 5 kritik soru sorup tüm detayları öğrendikten sonra kusursuz çıktı üretiyor.",
-      "cta": "Hazır şablonu DM'den göndermem için yoruma KOMUT yaz!",
-      "reels_cap": "Yapay zekanın sana özel kusursuz sonuç üretmesini sağlayan 'Önce Bana Soru Sor' komutu! ⚡",
-      "tg_text": "🧠 <b>Öğle Kısayolu: Önce Bana Soru Sor Promptu</b>\n\n<code>Şu konuda benden en iyi sonucu almanı istiyorum: [İŞİNİ YAZ]. Hemen cevap yazma. Önce hedefimi ve detayları tam anlamak için bana en kritik 5 kısa soruyu sor. Ben yanıtladıktan sonra bana özel kusursuz sonucu hazırla.</code>"
-    },
-    {
       "topic": "3 Uzman Analizi",
       "category": "KARAR & STRATEJİ KOMUTU",
       "hook": "Yeni bir iş fikrinde kör noktaları saniyeler içinde yakalayan 3 Uzman komutu!",
