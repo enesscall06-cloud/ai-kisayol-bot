@@ -57,15 +57,6 @@
   ],
   "ogle": [
     {
-      "topic": "80/20 Pareto Odak",
-      "category": "VERİMLİLİK ŞABLONU",
-      "hook": "Bir işe başlarken gereksiz detaylarda boğulmanı bitiren 80/20 odak komutu!",
-      "solution": "Sonucun yüzde 80'ini belirleyen en kritik yüzde 20'lik adımları ayıklayıp sana bugün yapman gereken 3 işi veriyor.",
-      "cta": "Şablonu DM'den göndermem için yoruma KOMUT yaz!",
-      "reels_cap": "En az eforla en yüksek sonucu almanı sağlayan 80/20 Pareto yapay zeka komutu! 🚀",
-      "tg_text": "🧠 <b>Öğle Kısayolu: 80/20 Pareto Odak Promptu</b>\n\n<code>[HEDEFİNİ YAZ] konusunda 80/20 Pareto ilkesini uygula. Toplam başarının %80'ini belirleyen en kritik %20'lik eylemleri tespit et ve bugün uygulayabileceğim 3 maddelik öncelik planı çıkar.</code>"
-    },
-    {
       "topic": "Sert Editör Komutu",
       "category": "İKNA & METİN ŞABLONU",
       "hook": "Yazdığın sıradan metinleri ve teklifleri ikna makinesine çeviren Sert Editör komutu!",
