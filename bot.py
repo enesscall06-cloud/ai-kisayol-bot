@@ -63,54 +63,56 @@ AUTO_MUSIC_URLS = [
     "https://upload.wikimedia.org/wikipedia/commons/9/96/Kevin_MacLeod_-_Ouroboros.mp3"
 ]
 
+# Lüks SaaS & VIP Lansman Renk Paletleri
 SLOT_THEMES = {
     "sabah": {
-        "bg": (9, 11, 16),
-        "panel": (16, 20, 30, 240),
-        "accent": (255, 107, 0),
-        "accent_soft": (255, 107, 0, 48),
-        "glow": (255, 107, 0, 80),
+        "bg": (7, 8, 12),
+        "card_bg": (14, 17, 26, 238),
+        "accent": (245, 185, 66),        # Şampanya Altın
+        "accent_light": (255, 224, 130),
+        "glow_primary": (245, 185, 66, 75),
+        "glow_secondary": (255, 115, 36, 45),
         "badges": [
-            "GÜNÜN ÜCRETSİZ AI ARACI",
-            "İŞİNİ 10X HIZLANDIR",
-            "LİNK PROFİLDEKİ TELEGRAM'DA"
+            "GÜNÜN SEÇKİN AI ARACI",
+            "10X HIZ & VERİMLİLİK",
+            "VIP ERİŞİM TELEGRAM'DA"
         ],
-        "window_prefix": "ai-kisayol.app / kesfet • "
+        "series_tag": "AI KISAYOL  •  SABAH EDİSYONU"
     },
     "ogle": {
-        "bg": (8, 12, 22),
-        "panel": (15, 22, 38, 240),
-        "accent": (245, 176, 65),
-        "accent_soft": (245, 176, 65, 48),
-        "glow": (245, 176, 65, 75),
+        "bg": (6, 9, 16),
+        "card_bg": (12, 18, 32, 238),
+        "accent": (56, 189, 248),        # Buzul Platin & Safir
+        "accent_light": (165, 230, 255),
+        "glow_primary": (56, 189, 248, 75),
+        "glow_secondary": (99, 102, 241, 50),
         "badges": [
-            "KOPYALA & YAPIŞTIR KOMUT",
-            "BU ŞABLONU DENEMELİSİN",
-            "TAM METİN TELEGRAM'DA"
+            "PROFESYONEL KOMUT ŞABLONU",
+            "KOPYALA & ANINDA ÇALIŞTIR",
+            "TAM ŞABLON TELEGRAM'DA"
         ],
-        "window_prefix": "prompt-studio.ai / sablon • "
+        "series_tag": "AI KISAYOL  •  PRO PROMPT STÜDYOSU"
     },
     "aksam": {
-        "bg": (11, 9, 15),
-        "panel": (20, 17, 28, 240),
-        "accent": (255, 69, 58),
-        "accent_soft": (255, 69, 58, 48),
-        "glow": (255, 69, 58, 80),
+        "bg": (9, 7, 13),
+        "card_bg": (18, 14, 26, 238),
+        "accent": (255, 140, 50),        # Lüks Kehribar & Kızıl Altın
+        "accent_light": (255, 200, 140),
+        "glow_primary": (255, 95, 45, 80),
+        "glow_secondary": (235, 175, 55, 50),
         "badges": [
-            "ÜCRETSİZ YAPAY ZEKA",
-            "SINIRSIZ KULLANIM REHBERİ",
+            "ÜCRETSİZ YAPAY ZEKA KEŞFİ",
+            "SINIRSIZ ÜRETİM GÜCÜ",
             "DOĞRUDAN LİNK TELEGRAM'DA"
         ],
-        "window_prefix": "viral-ai.tools / kesfet • "
+        "series_tag": "AI KISAYOL  •  PRIME TIME SEÇKİSİ"
     }
 }
 
 def tr_upper(text: str) -> str:
-    """Türkçe karakterleri (i -> İ, ı -> I) bozmadan büyük harfe çevirir."""
     return text.replace("i", "İ").replace("ı", "I").upper()
 
 def strip_unsupported_chars(text: str) -> str:
-    """PIL fontlarında kutucuk (▯) çıkaran emojileri temizler."""
     cleaned = []
     for ch in text:
         if ord(ch) <= 0x2600:
@@ -190,72 +192,115 @@ def save_to_history(topic_summary: str):
     with open(HISTORY_FILE, "a", encoding="utf-8") as f:
         f.write(topic_summary.strip() + "\n")
 
-def create_studio_canvas(width: int, height: int, theme: dict) -> Image.Image:
-    base = Image.new("RGBA", (width, height), (*theme["bg"], 255))
-
-    glow = Image.new("RGBA", (width, height), (0, 0, 0, 0))
-    gdraw = ImageDraw.Draw(glow)
-    gdraw.ellipse([width - 520, -200, width + 320, 620], fill=theme["glow"])
-    gdraw.ellipse([-280, height - 520, 440, height + 220], fill=theme["glow"])
-    glow = glow.filter(ImageFilter.GaussianBlur(140))
-    base = Image.alpha_composite(base, glow)
-
-    dots = Image.new("RGBA", (width, height), (0, 0, 0, 0))
-    ddraw = ImageDraw.Draw(dots)
-    for x in range(48, width, 54):
-        for y in range(48, height, 54):
-            ddraw.ellipse([x - 1, y - 1, x + 1, y + 1], fill=(255, 255, 255, 22))
-    base = Image.alpha_composite(base, dots)
-    return base
-
-def draw_vector_bolt(draw: ImageDraw.Draw, x: int, y: int, size: int, color: tuple):
-    """Font bağımsız, kutucuk (▯) hatası yapmayan vektörel şimşek ikonu çizer."""
+def draw_diamond_icon(draw: ImageDraw.Draw, cx: int, cy: int, r: int, color: tuple):
+    """Lüks elmas/yıldız vektör amblemi çizer."""
     pts = [
-        (x + int(size * 0.55), y),
-        (x + int(size * 0.15), y + int(size * 0.55)),
-        (x + int(size * 0.48), y + int(size * 0.55)),
-        (x + int(size * 0.35), y + size),
-        (x + int(size * 0.85), y + int(size * 0.42)),
-        (x + int(size * 0.50), y + int(size * 0.42)),
+        (cx, cy - r),
+        (cx + int(r * 0.85), cy),
+        (cx, cy + r),
+        (cx - int(r * 0.85), cy)
     ]
     draw.polygon(pts, fill=color)
 
-def draw_pro_preview_card(draw: ImageDraw.Draw, step_num: int, accent: tuple, width: int, y_top: int, tool_name: str):
-    """Alt boşluğu dolduran modern stüdyo arayüz / durum kartı."""
+def draw_spark_icon(draw: ImageDraw.Draw, cx: int, cy: int, r: int, color: tuple):
+    """4 köşeli lüks yapay zeka yıldızı (AI Sparkle) çizer."""
+    inner = int(r * 0.28)
+    pts = [
+        (cx, cy - r),
+        (cx + inner, cy - inner),
+        (cx + r, cy),
+        (cx + inner, cy + inner),
+        (cx, cy + r),
+        (cx - inner, cy + inner),
+        (cx - r, cy),
+        (cx - inner, cy - inner)
+    ]
+    draw.polygon(pts, fill=color)
+
+def create_luxury_studio_canvas(width: int, height: int, theme: dict) -> Image.Image:
+    """Derinlikli sahne ışığı, ince mimari ızgara ve radyal parlama efektli lüks arka plan."""
+    base = Image.new("RGBA", (width, height), (*theme["bg"], 255))
+
+    # Çift katmanlı sinematik spot ışıkları
+    glow = Image.new("RGBA", (width, height), (0, 0, 0, 0))
+    gdraw = ImageDraw.Draw(glow)
+    gdraw.ellipse([width - 580, -260, width + 360, 680], fill=theme["glow_primary"])
+    gdraw.ellipse([-320, height - 620, 520, height + 260], fill=theme["glow_secondary"])
+    gdraw.ellipse([180, 580, width - 180, 1280], fill=(*theme["accent"], 22))
+    glow = glow.filter(ImageFilter.GaussianBlur(150))
+    base = Image.alpha_composite(base, glow)
+
+    # İnce mimari çizgi ızgarası (Subtle Luxury Grid)
+    grid = Image.new("RGBA", (width, height), (0, 0, 0, 0))
+    grdraw = ImageDraw.Draw(grid)
+    step = 90
+    for x in range(0, width, step):
+        grdraw.line([(x, 0), (x, height)], fill=(255, 255, 255, 9), width=1)
+    for y in range(0, height, step):
+        grdraw.line([(0, y), (width, y)], fill=(255, 255, 255, 9), width=1)
+    base = Image.alpha_composite(base, grid)
+
+    return base
+
+def draw_luxury_telemetry_card(draw: ImageDraw.Draw, step_num: int, theme: dict, width: int, y_top: int, tool_name: str):
+    """Kartın alt kısmında lüks performans ve hız karşılaştırma paneli çizer."""
+    accent = theme["accent"]
+    accent_light = theme["accent_light"]
     box_x1, box_x2 = 96, width - 96
-    box_y2 = y_top + 145
+    box_y2 = y_top + 195
+
+    # İç lüks koyu cam kart + üst ince ışık çizgisi
     draw.rounded_rectangle(
         [box_x1, y_top, box_x2, box_y2],
-        radius=22,
-        fill=(12, 14, 21),
-        outline=(255, 255, 255, 42),
+        radius=26,
+        fill=(10, 12, 18),
+        outline=(*accent, 95),
         width=2
     )
+    draw.line([(box_x1 + 28, y_top + 1), (box_x2 - 28, y_top + 1)], fill=accent_light, width=2)
 
-    font_title = load_font(25, bold=True)
-    font_sub = load_font(21, bold=False)
-    font_tag = load_font(19, bold=True)
+    font_label = load_font(21, bold=True)
+    font_main = load_font(26, bold=True)
+    font_sub = load_font(20, bold=False)
 
-    # Sağ üst durum etiketi
-    tag_text = "ADIM " + str(step_num) + " / 3"
-    draw.rounded_rectangle([box_x2 - 148, y_top + 20, box_x2 - 22, y_top + 54], radius=10, fill=(*accent, 45))
-    draw.text((box_x2 - 130, y_top + 26), tag_text, fill=accent, font=font_tag)
+    # Sağ üst VIP adım göstergesi
+    pill_x1 = box_x2 - 175
+    draw.rounded_rectangle([pill_x1, y_top + 22, box_x2 - 24, y_top + 58], radius=12, fill=(*accent, 38), outline=accent, width=1)
+    draw.text((pill_x1 + 24, y_top + 29), "AŞAMA 0" + str(step_num) + " / 03", fill=accent_light, font=font_label)
 
-    draw_vector_bolt(draw, box_x1 + 24, y_top + 22, 28, accent)
+    draw_spark_icon(draw, box_x1 + 38, y_top + 40, 16, accent)
 
     if step_num == 1:
-        draw.text((box_x1 + 60, y_top + 23), strip_unsupported_chars(tool_name) + " • Ücretsiz Erişim", fill=(242, 244, 250), font=font_title)
-        draw.text((box_x1 + 26, y_top + 74), "Kurulum gerekmez • Tarayıcıdan saniyeler içinde başlar", fill=(155, 162, 178), font=font_sub)
-    elif step_num == 2:
-        draw.text((box_x1 + 60, y_top + 23), "Sistem Hazır • Otomatik İşlem Aktif", fill=accent, font=font_title)
-        bar_x1, bar_x2 = box_x1 + 26, box_x2 - 26
-        draw.rounded_rectangle([bar_x1, y_top + 82, bar_x2, y_top + 104], radius=11, fill=(38, 42, 56))
-        draw.rounded_rectangle([bar_x1, y_top + 82, bar_x2, y_top + 104], radius=11, fill=accent)
-    else:
-        draw.text((box_x1 + 60, y_top + 23), "Doğrudan Bağlantı: t.me/aikisayol", fill=accent, font=font_title)
-        draw.text((box_x1 + 26, y_top + 74), "Profildeki Telegram kanalından tek tıkla ulaşabilirsin", fill=(195, 202, 218), font=font_sub)
+        draw.text((box_x1 + 66, y_top + 26), "MANUEL YÖNTEM vs " + tr_upper(tool_name), fill=(245, 247, 252), font=font_main)
+        # Karşılaştırma çubukları
+        draw.text((box_x1 + 28, y_top + 82), "Klasik Süre: 2+ Saat", fill=(140, 148, 165), font=font_sub)
+        draw.rounded_rectangle([box_x1 + 28, y_top + 112, box_x2 - 28, y_top + 126], radius=6, fill=(45, 50, 65))
+        draw.text((box_x1 + 28, y_top + 138), "Yapay Zeka ile: 15 Saniye (Ücretsiz)", fill=accent_light, font=font_label)
+        draw.rounded_rectangle([box_x1 + 28, y_top + 166, box_x1 + 220, y_top + 178], radius=6, fill=accent)
 
-def render_karaoke_reels_frame(
+    elif step_num == 2:
+        draw.text((box_x1 + 66, y_top + 26), "OTOMATİK İŞLEM PERFORMANSI", fill=accent_light, font=font_main)
+        draw.text((box_x1 + 28, y_top + 78), "Tarayıcı tabanlı anında üretim • Kurulum veya kart gerekmez", fill=(175, 184, 202), font=font_sub)
+        # Canlı yükselen performans grafiği (Sparkline)
+        pts = [
+            (box_x1 + 32, y_top + 165),
+            (box_x1 + 170, y_top + 152),
+            (box_x1 + 310, y_top + 158),
+            (box_x1 + 460, y_top + 132),
+            (box_x1 + 620, y_top + 136),
+            (box_x2 - 36, y_top + 108)
+        ]
+        draw.line(pts, fill=accent, width=5)
+        for px, py in pts:
+            draw.ellipse([px - 6, py - 6, px + 6, py + 6], fill=accent_light)
+
+    else:
+        draw.text((box_x1 + 66, y_top + 26), "VIP ERİŞİM KANALI: t.me/aikisayol", fill=accent_light, font=font_main)
+        draw.text((box_x1 + 28, y_top + 78), "Aracın doğrudan linki ve hazır komut şablonu sabitlendi.", fill=(185, 194, 212), font=font_sub)
+        draw.rounded_rectangle([box_x1 + 28, y_top + 124, box_x2 - 28, y_top + 172], radius=14, fill=(*accent, 35), outline=accent, width=1)
+        draw.text((box_x1 + 52, y_top + 136), "PROFİLDEKİ BAĞLANTIDAN TEK TIKLA ULAŞ", fill=(255, 255, 255), font=font_label)
+
+def render_luxury_reels_frame(
     badge: str,
     active_chunk_idx: int,
     chunks: list,
@@ -266,92 +311,108 @@ def render_karaoke_reels_frame(
     theme: dict
 ):
     width, height = 1080, 1920
-    canvas = create_studio_canvas(width, height, theme)
+    canvas = create_luxury_studio_canvas(width, height, theme)
     accent = theme["accent"]
+    accent_light = theme["accent_light"]
 
-    # Ana Cam Panel
+    # Dış Çerçeve Parlaması (Ambient Card Glow)
+    card_glow = Image.new("RGBA", (width, height), (0, 0, 0, 0))
+    cgdraw = ImageDraw.Draw(card_glow)
+    cgdraw.rounded_rectangle([46, 198, width - 46, 1650], radius=46, outline=(*accent, 85), width=8)
+    card_glow = card_glow.filter(ImageFilter.GaussianBlur(18))
+    canvas = Image.alpha_composite(canvas, card_glow)
+
+    # Ana Lüks Cam Panel
     panel = Image.new("RGBA", (width, height), (0, 0, 0, 0))
     pdraw = ImageDraw.Draw(panel)
-    pdraw.rounded_rectangle([58, 210, width - 58, 1610], radius=42, fill=theme["panel"], outline=(255, 255, 255, 48), width=2)
-    pdraw.rounded_rectangle([58, 210, width - 58, 286], radius=42, fill=(255, 255, 255, 16))
+    pdraw.rounded_rectangle([54, 204, width - 54, 1644], radius=44, fill=theme["card_bg"], outline=(255, 255, 255, 45), width=2)
+    # Üst kenar altın/platin metalik parlama çizgisi
+    pdraw.line([(130, 205), (width - 130, 205)], fill=accent_light, width=3)
     canvas = Image.alpha_composite(canvas, panel)
 
     draw = ImageDraw.Draw(canvas)
 
-    # Üst İlerleme Çubukları
+    # Üst Hikaye / Sahne İlerleme Çubukları
     seg_gap = 18
     seg_w = (width - 156 - (seg_gap * (total_steps - 1))) // total_steps
     for s in range(total_steps):
         sx = 78 + s * (seg_w + seg_gap)
-        fill_col = accent if s < step_num else (52, 56, 70)
-        draw.rounded_rectangle([sx, 162, sx + seg_w, 176], radius=7, fill=fill_col)
+        fill_col = accent if s < step_num else (45, 50, 64)
+        draw.rounded_rectangle([sx, 152, sx + seg_w, 164], radius=6, fill=fill_col)
 
-    # Pencere Kontrol Noktaları
-    dot_colors = [(255, 95, 86), (255, 189, 46), (39, 201, 63)]
-    for d_i, d_col in enumerate(dot_colors):
-        cx = 102 + d_i * 26
-        draw.ellipse([cx - 7, 241, cx + 7, 255], fill=d_col)
+    # Üst Seri Etiketi (Lüks Dergi / Lansman Başlığı)
+    font_series = load_font(21, bold=True)
+    draw_diamond_icon(draw, 108, 256, 10, accent)
+    draw.text((130, 244), theme["series_tag"], fill=(175, 184, 204), font=font_series)
 
-    clean_tool = strip_unsupported_chars(tool_name)
-    font_url = load_font(22, bold=True)
-    slug = clean_tool.lower().replace(" ", "-")
-    draw.text((202, 235), theme["window_prefix"] + slug, fill=(175, 182, 198), font=font_url)
-
-    # Rozet (Metin genişliğine göre dinamik hesaplanır, asla taşmaz)
+    # Kategori Rozeti (Altın/Platin Konturlu Lüks Etiket)
     clean_badge = tr_upper(strip_unsupported_chars(badge))
-    font_badge = load_font(27, bold=True)
+    font_badge = load_font(26, bold=True)
     badge_bbox = draw.textbbox((0, 0), clean_badge, font=font_badge)
-    badge_w = (badge_bbox[2] - badge_bbox[0]) + 56
-    draw.rounded_rectangle([96, 316, 96 + badge_w, 380], radius=14, fill=accent)
-    draw.text((124, 332), clean_badge, fill=(12, 12, 16), font=font_badge)
+    badge_w = (badge_bbox[2] - badge_bbox[0]) + 60
+    draw.rounded_rectangle([96, 304, 96 + badge_w, 368], radius=14, fill=accent)
+    draw.text((126, 321), clean_badge, fill=(10, 12, 16), font=font_badge)
 
-    # Araç Başlığı + Vektörel İkon
-    draw_vector_bolt(draw, 98, 412, 32, accent)
-    font_tool = load_font(31, bold=True)
-    draw.text((138, 412), tr_upper(clean_tool), fill=accent, font=font_tool)
+    # Dev Araç Adı Başlığı + AI Yıldızı
+    clean_tool = strip_unsupported_chars(tool_name)
+    draw_spark_icon(draw, 114, 422, 18, accent_light)
+    font_tool = load_font(36, bold=True)
+    draw.text((146, 402), tr_upper(clean_tool), fill=accent_light, font=font_tool)
 
-    # Dinamik Karaoke Metin Blokları (Kutu yüksekliği satır sayısına göre otomatik hesaplanır -> TAŞMA SIFIR)
-    font_active = load_font(62, bold=True)
-    font_inactive = load_font(52, bold=True)
+    # İnce ayırıcı altın çizgi
+    draw.line([(96, 466), (width - 96, 466)], fill=(255, 255, 255, 28), width=2)
 
-    cur_y = 490
+    # Dinamik Karaoke Metin Blokları (Çift Katmanlı Işık Efektli + Sıfır Taşma)
+    font_active = load_font(60, bold=True)
+    font_inactive = load_font(50, bold=True)
+
+    cur_y = 502
     for c_idx, chunk in enumerate(chunks):
         is_active = (c_idx == active_chunk_idx)
         clean_chunk = tr_upper(strip_unsupported_chars(chunk))
         wrapped = textwrap.fill(clean_chunk, width=18 if is_active else 21)
         fnt = font_active if is_active else font_inactive
 
-        # Çok satırlı metnin gerçek piksel yüksekliğini ölç
         bbox = draw.multiline_textbbox((0, 0), wrapped, font=fnt, spacing=18)
         text_h = bbox[3] - bbox[1]
         pad_v = 24 if is_active else 10
         block_h = text_h + (pad_v * 2)
 
         if is_active:
+            # Aktif kutunun arkasında yumuşak parlama
+            glow_box = Image.new("RGBA", (width, height), (0, 0, 0, 0))
+            gbdraw = ImageDraw.Draw(glow_box)
+            gbdraw.rounded_rectangle([84, cur_y - 6, width - 84, cur_y + block_h + 6], radius=28, fill=(*accent, 90))
+            glow_box = glow_box.filter(ImageFilter.GaussianBlur(16))
+            canvas = Image.alpha_composite(canvas, glow_box)
+            draw = ImageDraw.Draw(canvas)
+
+            # Lüks koyu iç dolgulu, kalın altın/platin çerçeveli aktif blok
             draw.rounded_rectangle(
                 [92, cur_y, width - 92, cur_y + block_h],
                 radius=24,
-                fill=accent,
-                outline=(255, 255, 255, 90),
-                width=2
+                fill=(22, 26, 38),
+                outline=accent,
+                width=4
             )
-            # Metni kutunun tam dikey ortasına yerleştir
-            draw.multiline_text((120, cur_y + pad_v - 4), wrapped, fill=(255, 255, 255), font=fnt, spacing=18)
+            # Sol kenar kalın vurgu şeridi
+            draw.rounded_rectangle([92, cur_y + 14, 106, cur_y + block_h - 14], radius=6, fill=accent_light)
+            draw.multiline_text((130, cur_y + pad_v - 4), wrapped, fill=(255, 255, 255), font=fnt, spacing=18)
         else:
-            draw.multiline_text((120, cur_y + pad_v), wrapped, fill=(142, 150, 170), font=fnt, spacing=16)
+            draw.multiline_text((124, cur_y + pad_v), wrapped, fill=(130, 140, 162), font=fnt, spacing=16)
 
         cur_y += block_h + 18
 
-    # Orta-Alt Önizleme Kartı
-    draw_pro_preview_card(draw, step_num, accent, width, y_top=1245, tool_name=clean_tool)
+    # Orta-Alt Lüks Telemetri & Karşılaştırma Kartı
+    draw_luxury_telemetry_card(draw, step_num, theme, width, y_top=1225, tool_name=clean_tool)
 
-    # Alt Kapanış ve Telegram Yönlendirmesi (Kutucuk hatası yok)
-    font_cta = load_font(29, bold=True)
-    font_brand = load_font(24, bold=True)
-    draw.line([(96, 1425), (width - 96, 1425)], fill=(255, 255, 255, 38), width=2)
-    draw_vector_bolt(draw, 96, 1456, 30, accent)
-    draw.text((134, 1456), "DOĞRUDAN LİNK PROFİLDEKİ TELEGRAM'DA!", fill=accent, font=font_cta)
-    draw.text((96, 1514), "@aikisayol.ai  •  Kaybolmaması için Kaydet & Paylaş", fill=(188, 195, 212), font=font_brand)
+    # Alt İmza ve VIP Telegram Yönlendirmesi
+    font_cta = load_font(28, bold=True)
+    font_brand = load_font(23, bold=True)
+    draw.line([(96, 1455), (width - 96, 1455)], fill=(255, 255, 255, 32), width=2)
+    draw_diamond_icon(draw, 112, 1502, 12, accent)
+    draw.text((138, 1486), "DOĞRUDAN LİNK PROFİLDEKİ TELEGRAM'DA", fill=accent_light, font=font_cta)
+    draw.text((96, 1546), "@aikisayol.ai   •   Kaydet & Ekibinle Paylaş", fill=(180, 188, 208), font=font_brand)
 
     canvas.convert("RGB").save(img_path, "JPEG", quality=95)
 
@@ -426,7 +487,7 @@ def create_pro_autonomous_reels(scenes: list, output_video: str, tool_name: str,
 
         for c_idx in range(len(chunks)):
             frame_file = f"scene_{idx}_chunk_{c_idx}.jpg"
-            render_karaoke_reels_frame(
+            render_luxury_reels_frame(
                 badge=badges[idx],
                 active_chunk_idx=c_idx,
                 chunks=chunks,
@@ -559,10 +620,10 @@ def publish_reels_to_instagram():
         print("INSTAGRAM REELS YAYINLAMA HATASI:", r2.status_code, r2.text)
         raise RuntimeError("Instagram Reels yayınlama hatası: " + r2.text)
 
-    print("Instagram Reels başarıyla yayınlandı!")
+    print("Instagram Lüks Pro Reels başarıyla yayınlandı!")
 
 if __name__ == "__main__":
-    print("Bot başlatıldı (100% Otomatik Pro Reels Modu) -> Slot:", slot, "Mod:", mode)
+    print("Bot başlatıldı (100% Otomatik Lüks Pro Reels Modu) -> Slot:", slot, "Mod:", mode)
     if mode == "prepare":
         item, _ = peek_queue(slot)
         topic_title = item.get("topic", slot + "_yayini")
@@ -583,7 +644,7 @@ if __name__ == "__main__":
         send_telegram_message(item["tg_text"])
         commit_queue_pop(slot)
         save_to_history(topic_title)
-        print(slot.upper() + " Pro Reels hazırlandı: " + topic_title)
+        print(slot.upper() + " Lüks Pro Reels hazırlandı: " + topic_title)
 
     elif mode == "publish_ig":
         if os.path.exists("reels_post.mp4"):
