@@ -40,7 +40,7 @@ jobs:
           sudo apt-get install -y ffmpeg fonts-dejavu-core
           pip install requests pillow moviepy==1.0.3
 
-      - name: Botu Calistir
+      - name: Icerik ve Pro Reels Uret
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID }}
@@ -62,11 +62,22 @@ jobs:
             python bot.py "$SLOT" prepare
           fi
 
-      - name: Kuyruk ve Gecmisi Kaydet
+      - name: Videoyu ve Kuyrugu Depoya Kaydet
         run: |
           git config --local user.email "bot@aikisayol.app"
           git config --local user.name "AI Kisayol Bot"
           git add kuyruk.json gecmis.txt reels_post.mp4 ig_caption.txt
-          git diff --staged --quiet || git commit -m "Pro Reels hazirlandi ve kuyruk guncellendi"
+          git diff --staged --quiet || git commit -m "Pro Reels uretildi ve kuyruk guncellendi"
           git pull --rebase origin main
           git push origin main
+
+      - name: Instagram Reels Otomatik Paylas
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID }}
+          ADMIN_CHAT_ID: ${{ secrets.ADMIN_CHAT_ID }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+        run: |
+          sleep 10
+          python bot.py aksam publish_ig
