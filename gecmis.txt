@@ -24,3 +24,4 @@ Tersine Mühendislik Promptu
 3 Uzman Analizi
 Krea AI Canlı Tuval
 Napkin AI
+Mapify AI
