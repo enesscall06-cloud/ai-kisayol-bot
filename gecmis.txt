@@ -30,3 +30,4 @@ Adobe Podcast Enhance
 Kling AI Video
 Suno AI Müzik
 Gamma App
+Sert Editör Komutu

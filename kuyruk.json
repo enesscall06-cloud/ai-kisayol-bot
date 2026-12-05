@@ -48,15 +48,6 @@
   ],
   "ogle": [
     {
-      "topic": "Sert Editör Komutu",
-      "category": "İKNA & METİN ŞABLONU",
-      "hook": "Yazdığın sıradan metinleri ve teklifleri ikna makinesine çeviren Sert Editör komutu!",
-      "solution": "Okuyucuyu sıkan tüm dolgu kelimelerini temizliyor ve ilk cümleden itibaren dikkat çeken iki vurucu versiyon yazıyor.",
-      "cta": "Hazır komutu DM'den atmam için yoruma KOMUT yaz!",
-      "reels_cap": "İlanlarının, tekliflerinin ve paylaşımlarının okunma oranını katlayan Sert Editör şablonu! ✍️",
-      "tg_text": "🧠 <b>Öğle Kısayolu: Sert Editör Metin Dönüştürücü</b>\n\n<code>Deneyimli bir dönüşüm odaklı reklam yazarı gibi davran. Aşağıdaki metindeki gereksiz dolgu cümlelerini sil ve ilk cümleden itibaren merak uyandıran daha net, akıcı iki farklı versiyon yaz: [METNİNİ YAPIŞTIR]</code>"
-    },
-    {
       "topic": "Rakip Boşluğu Analizi",
       "category": "PAZAR ANALİZİ KOMUTU",
       "hook": "Sektöründeki rakiplerin zayıf noktalarını 15 saniyede ortaya çıkaran analiz komutu!",
