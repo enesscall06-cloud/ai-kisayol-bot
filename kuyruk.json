@@ -1,80 +1,155 @@
 {
   "sabah": [
     {
-      "topic": "Cleanup Pictures",
-      "category": "FOTOĞRAF TEMİZLEME AI",
-      "hook": "Fotoğraflardaki istenmeyen kişileri ve yazıları 2 saniyede yok eden ücretsiz site!",
-      "solution": "Photoshop bilmene gerek yok; parmağınla üzerini boyadığın her nesneyi arka planı hiç bozmadan siliyor.",
-      "cta": "Bu ücretsiz sitenin linkini DM'den atmam için yoruma LİNK yaz!",
-      "reels_cap": "Fotoğraflardaki fazlalıkları tek fırça darbesiyle iz bırakmadan silen ücretsiz yapay zeka! ✨",
-      "tg_text": "☀️ <b>Günün AI Kısayolu: Fotoğraflardan İstenmeyen Nesneleri Saniyede Silen Cleanup Pictures</b>\n\nÜzerini boyadığın her nesneyi veya yazıyı arka planı bozmadan tertemiz siler.\n\n🔗 <b>Doğrudan Ücretsiz Link:</b>\n👉 <a href=\"https://cleanup.pictures\">cleanup.pictures</a>"
+      "topic": "Ideogram 2.0",
+      "hook": "Yapay zekaya yazı içeren logo ve afiş çizdirirken harfler bozuluyor mu?",
+      "solution": "Ideogram 2.0 ile kusursuz Türkçe metinli logolar, tişört tasarımları ve sosyal medya görselleri ücretsiz oluştur.",
+      "reels_cap": "Yazı hataları olmadan saniyeler içinde profesyonel logo ve afiş tasarlayan ücretsiz yapay zeka!",
+      "tg_text": "☀️ <b>GÜNÜN ÜCRETSİZ AI ARACI: Ideogram 2.0</b>\n\nDiğer görsel yapay zekaların aksine görselin içine <b>kusursuz ve hatasız yazılar</b> yerleştirebilen <b>Ideogram</b> ile marka logoları, afişler ve sosyal medya kapakları saniyeler içinde hazır! 🎨⚡\n\n• Görsel içine net tipografi ve slogan ekleme\n• Hazır renk paleti ve profesyonel tasarım şablonları\n• Günlük yenilenen ücretsiz üretim kredisi\n\n🔗 <b>Hemen Ücretsiz Dene:</b> https://ideogram.ai\n\n🔖 <i>İhtiyacın olduğunda elinin altında olması için kaydet!</i>"
     },
     {
-      "topic": "ElevenReader",
-      "category": "SESLİ KİTAP & PODCAST AI",
-      "hook": "Elindeki PDF kitapları ve makaleleri gerçek insan sesiyle dinleten ücretsiz uygulama!",
-      "solution": "Dosyanı yüklüyorsun; yolda veya sporda dinlemen için stüdyo kalitesinde sesli kitaba çeviriyor.",
-      "cta": "Uygulamanın adını ve linkini DM'den atmam için yoruma LİNK yaz!",
-      "reels_cap": "Okumaya vakit bulamadığın tüm PDF'leri ve makaleleri doğal insan sesiyle dinleten ücretsiz araç! 🎧",
-      "tg_text": "☀️ <b>Günün AI Kısayolu: PDF ve Makaleleri Doğal Sesle Okuyan ElevenReader</b>\n\nBelgelerini yükle, yolda veya sporda yüksek kalitede dinle.\n\n🔗 <b>Doğrudan Ücretsiz Link:</b>\n👉 <a href=\"https://elevenreader.io\">elevenreader.io</a>"
+      "topic": "Claude Artifacts",
+      "hook": "Tek bir komutla çalışan web sitesi, oyun veya hesaplayıcı arayüzü kurmak ister misin?",
+      "solution": "Claude Artifacts özelliğini aç; kod yazmadan canlı önizlemeli mini uygulamalar ve interaktif tablolar üret.",
+      "reels_cap": "Kod bilmeden tek cümleyle canlı web uygulaması ve interaktif araçlar oluşturan yapay zeka!",
+      "tg_text": "☀️ <b>GÜNÜN ÜCRETSİZ AI ARACI: Claude Artifacts</b>\n\nSadece metin cevabı almak yerine sağ pencerede <b>canlı çalışan web uygulamaları, finansal hesaplayıcılar ve interaktif sunumlar</b> üreten <b>Claude Artifacts</b> ile fikirlerini saniyeler içinde gerçeğe dönüştür! 💻⚡\n\n• Tek komutla çalışan HTML/React arayüzleri oluşturma\n• Oluşan uygulamayı tek linkle başkalarıyla paylaşma\n• Ücretsiz planda doğrudan kullanım imkanı\n\n🔗 <b>Hemen Ücretsiz Dene:</b> https://claude.ai\n\n🔖 <i>Kaydet, proje geliştirirken çok işine yarayacak!</i>"
     },
     {
-      "topic": "Goblin Tools",
-      "category": "GÖREV PLANLAYICI AI",
-      "hook": "Büyük ve karmaşık işleri 5 dakikalık kolay adımlara bölen ücretsiz yapay zeka!",
-      "solution": "Nereden başlayacağını bilemediğin projeyi yazıyorsun; sihirli değnek tek tıkla sana adım adım yol haritası çıkarıyor.",
-      "cta": "Sitenin adını DM'den göndermem için yoruma LİNK yaz!",
-      "reels_cap": "Erteleme alışkanlığını bitiren ve karmaşık işleri küçük adımlara bölen ücretsiz araç! 🎯",
-      "tg_text": "☀️ <b>Günün AI Kısayolu: Karmaşık İşleri Küçük Adımlara Bölen Goblin Tools</b>\n\nNereden başlayacağını bilemediğin görevleri tek tıkla uygulanabilir adımlara böler.\n\n🔗 <b>Doğrudan Ücretsiz Link:</b>\n👉 <a href=\"https://goblin.tools\">goblin.tools</a>"
+      "topic": "ElevenLabs Reader",
+      "hook": "Uzun PDF kitapları ve makaleleri okumaya vaktin yetmiyor mu?",
+      "solution": "ElevenLabs Reader uygulamasıyla istediğin PDF veya web linkini insan sesinden farksız Türkçe seslendirmeyle dinle.",
+      "reels_cap": "PDF kitaplarını ve makalelerini gerçekçi insan sesiyle sesli kitaba çeviren ücretsiz uygulama!",
+      "tg_text": "☀️ <b>GÜNÜN ÜCRETSİZ AI ARACI: ElevenLabs Reader</b>\n\nYolda yürürken veya araç kullanırken uzun PDF belgelerini, makaleleri ve e-kitapları göz yormadan dinle! <b>ElevenLabs Reader</b> metinleri robotik olmayan, doğal insan sesiyle okuyor. 🎧⚡\n\n• PDF, ePub ve web makalelerini tek tıkla seslendirme\n• Türkçe dahil 30+ dilde doğal ses seçenekleri\n• Ücretsiz kullanım imkanı\n\n🔗 <b>Hemen Ücretsiz Dene:</b> https://elevenlabs.io/text-reader\n\n🔖 <i>Okuma listeni eritmek için kaydet!</i>"
     },
     {
-      "topic": "Perplexity AI",
-      "category": "KAYNAKLI ARAŞTIRMA MOTORU",
-      "hook": "Google'da reklam siteleri arasında kaybolma devrini bitiren ücretsiz araştırma motoru!",
-      "solution": "Sorduğun soruyu canlı internette tarayıp özetliyor ve her bilginin yanına doğrudan kaynak linki koyuyor.",
-      "cta": "Bu arama motorunun linkini DM'den atmam için yoruma LİNK yaz!",
-      "reels_cap": "Reklamsız ve her cümlesi gerçek kaynak linkli yeni nesil yapay zeka arama motoru! 🔍⚡",
-      "tg_text": "☀️ <b>Günün AI Kısayolu: Reklamsız ve Kaynaklı AI Arama Motoru Perplexity</b>\n\nCanlı internetten doğrulanmış ve kaynak linkli özetler al.\n\n🔗 <b>Doğrudan Ücretsiz Link:</b>\n👉 <a href=\"https://www.perplexity.ai\">perplexity.ai</a>"
+      "topic": "Tldraw Make Real",
+      "hook": "Kağıda karaladığın basit bir çizimi saniyeler içinde çalışan siteye dönüştürmek ister misin?",
+      "solution": "Tldraw Make Real tahtasına kutular çiz ve Make Real butonuna bas; yapay zeka çizimini gerçek koda çevirsin.",
+      "reels_cap": "Ekrana karaladığın basit çizimleri saniyeler içinde gerçek çalışan web sitesine çeviren ücretsiz araç!",
+      "tg_text": "☀️ <b>GÜNÜN ÜCRETSİZ AI ARACI: Tldraw Make Real</b>\n\nBeyaz tahtaya kalemle basit butonlar ve kutular çiz, ardından <b>Make Real</b> butonuna bas! Çizdiğin taslak saniyeler içinde tıklanabilir, çalışan gerçek bir arayüze dönüşüyor. ✏️⚡\n\n• Tasarım veya yazılım bilgisi gerektirmez\n• Çizimden anında HTML/CSS/JS kodu üretimi\n• Tarayıcı üzerinden doğrudan erişim\n\n🔗 <b>Hemen Ücretsiz Dene:</b> https://makereal.tldraw.com\n\n🔖 <i>Fikirlerini hızla test etmek için kaydet!</i>"
     },
     {
-      "topic": "TL;DV AI",
-      "category": "TOPLANTI ÖZETLEYİCİ AI",
-      "hook": "1 saatlik uzun toplantı kayıtlarını 2 dakikada özetleyen ücretsiz yapay zeka asistanı!",
-      "solution": "Görüşmedeki en kritik anları otomatik işaretliyor ve önemli kısımları kısa video klipler haline getiriyor.",
-      "cta": "Aracın linkini DM'den göndermem için yoruma LİNK yaz!",
-      "reels_cap": "Uzun görüşmeleri baştan sona izleme derdini bitiren akıllı toplantı özeti aracı! ⏱️",
-      "tg_text": "☀️ <b>Günün AI Kısayolu: 1 Saatlik Görüşmeyi 2 Dakikada Özetleyen tl;dv</b>\n\nToplantı kayıtlarındaki en önemli anları zaman damgasıyla çıkar.\n\n🔗 <b>Doğrudan Ücretsiz Link:</b>\n👉 <a href=\"https://tldv.io\">tldv.io</a>"
+      "topic": "Photoroom AI",
+      "hook": "Telefonla çektiğin ürün fotoğraflarını stüdyo çekimine dönüştürmek artık ücretsiz!",
+      "solution": "Photoroom AI ile arka planı tek tıkla sil, gerçekçi gölgeler ve profesyonel stüdyo sahneleri ekle.",
+      "reels_cap": "Telefonla çekilen sıradan fotoğrafları saniyeler içinde profesyonel stüdyo çekimine çeviren yapay zeka!",
+      "tg_text": "☀️ <b>GÜNÜN ÜCRETSİZ AI ARACI: Photoroom AI</b>\n\nE-ticaret veya sosyal medya için pahalı fotoğraf çekimlerine son! <b>Photoroom AI</b> ile ürününün fotoğrafını yükle; arka planı kusursuz temizlesin ve yapay zeka ile gerçekçi stüdyo ışığı eklesin. 📸⚡\n\n• Tek dokunuşla pürüzsüz arka plan kaldırma\n• Yapay zeka destekli gerçekçi gölge ve sahne üretimi\n• Web ve mobilde ücretsiz kullanım\n\n🔗 <b>Hemen Ücretsiz Dene:</b> https://www.photoroom.com\n\n🔖 <i>Satış ve tasarım işlerin için kaydet!</i>"
+    },
+    {
+      "topic": "Julius AI",
+      "hook": "Karmaşık Excel tablolarını analiz etmek ve grafik çizmek için saatlerini harcama!",
+      "solution": "Julius AI platformuna Excel veya CSV dosyanı yükle, sadece soru sorarak tüm analiz ve grafikleri otomatik çıkar.",
+      "reels_cap": "Excel dosyalarını yükleyip sadece soru sorarak saniyeler içinde grafik ve analiz çıkaran yapay zeka!",
+      "tg_text": "☀️ <b>GÜNÜN ÜCRETSİZ AI ARACI: Julius AI</b>\n\nKarmaşık formüllerle boğuşmaya son! Excel veya CSV dosyanı <b>Julius AI</b>'a yükle ve <i>\"En kârlı ürünler hangileri, grafikle göster\"</i> yaz; saniyeler içinde veri analistinin yapacağı raporu çıkarsın. 📊⚡\n\n• Excel, CSV ve Google Sheets dosyalarını otomatik analiz\n• Tek cümleyle sunuma hazır grafik ve tablo üretimi\n• Ücretsiz başlangıç kredisi\n\n🔗 <b>Hemen Ücretsiz Dene:</b> https://julius.ai\n\n🔖 <i>Veri ve tablo işlerin için kaydet!</i>"
+    },
+    {
+      "topic": "Upscayl AI",
+      "hook": "Bulanık ve düşük çözünürlüklü fotoğrafları internet kotası harcamadan 4K yap!",
+      "solution": "Tamamen ücretsiz ve açık kaynaklı Upscayl ile fotoğraflarını kendi bilgisayarında limitsiz olarak 4K netleştir.",
+      "reels_cap": "Bulanık fotoğrafları hiçbir ücret veya limit olmadan 4K kalitesine çıkaran açık kaynaklı yapay zeka!",
+      "tg_text": "☀️ <b>GÜNÜN ÜCRETSİZ AI ARACI: Upscayl AI</b>\n\nKredi sınırı yok, abonelik ücreti yok! Tamamen açık kaynaklı ve ücretsiz olan <b>Upscayl</b>, pikselleşmiş ve bulanık görselleri yapay zeka modelleriyle kristal netliğinde <b>4K çözünürlüğe</b> yükseltiyor. 🖼️⚡\n\n• %100 ücretsiz ve sınırsız kullanım\n• İnternete dosya yüklemeden gizlilik odaklı çalışma\n• Windows, Mac ve Linux desteği\n\n🔗 <b>Hemen Ücretsiz İndir:</b> https://upscayl.org\n\n🔖 <i>Elindeki tüm görselleri netleştirmek için kaydet!</i>"
     }
   ],
   "ogle": [
     {
-      "topic": "Rakip Boşluğu Analizi",
-      "category": "PAZAR ANALİZİ KOMUTU",
-      "hook": "Sektöründeki rakiplerin zayıf noktalarını 15 saniyede ortaya çıkaran analiz komutu!",
-      "solution": "Müşterilerin mevcut çözümlerden en çok şikayet ettiği 5 sorunu bulup sana fark yaratacak teklif fikirleri sunuyor.",
-      "cta": "Komut şablonunu DM'den göndermem için yoruma KOMUT yaz!",
-      "reels_cap": "Rakiplerin gözden kaçırdığı fırsatları yakalamanı sağlayan Pazar Analizi şablonu! 📊",
-      "tg_text": "🧠 <b>Öğle Kısayolu: Rakip & Pazar Boşluğu Promptu</b>\n\n<code>[SEKTÖR ADI] pazarında müşterilerin mevcut çözümlerden yaşadığı en büyük 5 hayal kırıklığını analiz et ve bu boşlukları dolduracak 3 somut farklılaştırma fikri öner.</code>"
+      "topic": "80/20 Hızlı Öğrenme Promptu",
+      "hook": "Herhangi bir becerinin en kritik %20'lik kısmını öğrenip %80 sonuç almak ister misin?",
+      "solution": "Pareto İlkesi promptunu yapay zekaya yapıştır; sana en önemli temel bilgileri 7 günlük plana bölsün.",
+      "reels_cap": "Yeni bir beceriyi haftalar yerine birkaç günde öğrenmeni sağlayan Pareto İlkesi komut şablonu!",
+      "tg_text": "🧠 <b>ÖĞLE KISAYOLU: 80/20 PARETO HIZLI ÖĞRENME PROMPTU</b>\n\nYeni bir yazılımı, dili veya ticaret alanını en kısa sürede kavramak için bu şablonu kopyala-yapıştır yap:\n\n📋 <b>Kopyala & Yapıştır Prompt:</b>\n<code>[KONU] alanında uzmanlaşmak istiyorum. Pareto (80/20) ilkesini kullanarak, bu konunun pratikte %80 sonuç almamı sağlayacak en kritik %20'lik temel kavramlarını belirle ve bana günde 30 dakikamı ayırarak uygulayabileceğim 7 günlük net bir çalışma planı hazırla.</code>\n\n💡 <i>Köşeli paranteze öğrenmek istediğin alanı yazman yeterli!</i>"
     },
     {
-      "topic": "Feynman Hızlı Öğrenme",
-      "category": "HIZLI ÖĞRENME KOMUTU",
-      "hook": "En karmaşık konuları bile 10 dakikada ezberletmeden öğreten Feynman komutu!",
-      "solution": "Konuyu önce basit benzetmelerle özetliyor, ardından sana senaryo soruları sorarak eksiklerini anında düzeltiyor.",
-      "cta": "Tam şablonu DM'den atmam için yoruma KOMUT yaz!",
-      "reels_cap": "Yeni bir beceriyi 10 kat daha hızlı öğrenmeni sağlayan Feynman Eğitmen komutu! 🎓",
-      "tg_text": "🧠 <b>Öğle Kısayolu: Feynman Hızlı Öğrenme Promptu</b>\n\n<code>Bana [KONU] konusunda uzman bir eğitmen gibi rehberlik et. Basit benzetmelerle 3 kısa paragrafta özetle ve anlayıp anlamadığımı ölçmek için 3 senaryo sorusu sor.</code>"
+      "topic": "Müşteri İkna & Satış Metni Promptu",
+      "hook": "Ürün veya hizmet açıklamaların yeterince satışa dönüşmüyor mu?",
+      "solution": "PAS (Problem - Büyütme - Çözüm) reklamcılık formülü promptuyla dakikalar içinde ikna edici metinler yaz.",
+      "reels_cap": "Sıradan ürün açıklamalarını yüksek dönüşümlü satış metinlerine çeviren kopyala-yapıştır komut!",
+      "tg_text": "🧠 <b>ÖĞLE KISAYOLU: YÜKSEK DÖNÜŞÜMLÜ SATIŞ METNİ (PAS) PROMPTU</b>\n\nWeb siten, Instagram sayfan veya ilanların için müşteriyi harekete geçiren metinler yazmak için bu komutu kullan:\n\n📋 <b>Kopyala & Yapıştır Prompt:</b>\n<code>Sen deneyimli bir dönüşüm odaklı metin yazarısın. [ÜRÜN/HİZMET] için PAS (Problem - Agitate - Solve) formülünü kullanarak; önce müşterinin yaşadığı temel sorunu tanımlayan, ardından bu sorun çözülmezse ne kaybedeceğini vurgulayan ve sonunda ürünümü tek net çözüm olarak sunan 3 farklı kısa reklam metni yaz.</code>\n\n💡 <i>Hemen kendi ürününle test et!</i>"
+    },
+    {
+      "topic": "Toplantı & Karar Özeti Promptu",
+      "hook": "Karmaşık notlarını ve dağınık fikirlerini tek tıkla eylem planına dönüştür!",
+      "solution": "Dağınık ses kaydı metinlerini veya notlarını bu prompta ver; kim ne yapacak tablosunu saniyeler içinde çıkarsın.",
+      "reels_cap": "Dağınık toplantı ve proje notlarını saniyeler içinde net bir görev listesine dönüştüren komut!",
+      "tg_text": "🧠 <b>ÖĞLE KISAYOLU: DAĞINIK NOTLARI EYLEM PLANINA ÇEVİREN PROMPT</b>\n\nUzun yazışmaların veya notların içinden net kararlar çıkarmak için şu şablonu kullan:\n\n📋 <b>Kopyala & Yapıştır Prompt:</b>\n<code>Aşağıdaki dağınık notları analiz et ve bana 3 başlık altında özetle: 1) Alınan Kesin Kararlar, 2) Öncelik Sırasına Göre Yapılacak İşler (Action Items), 3) Henüz Netleşmemiş Riskler ve Sorular. Gereksiz hiçbir detay ekleme, sadece maddeler halinde yaz: [NOTLARINI BURAYA YAPIŞTIR]</code>\n\n🔖 <i>İş akışını hızlandırmak için kaydet!</i>"
+    },
+    {
+      "topic": "Mülakat & Pazarlık Simülatörü",
+      "hook": "Önemli bir iş görüşmesi veya fiyat pazarlığı öncesi yapay zeka ile prova yap!",
+      "solution": "Yapay zekaya karşı tarafın rolünü ver; seni en zor sorularla sınasın ve her cevabına puan versin.",
+      "reels_cap": "İş görüşmeleri ve müşteri pazarlıkları öncesinde seninle canlı prova yapan yapay zeka komutu!",
+      "tg_text": "🧠 <b>ÖĞLE KISAYOLU: CANLI MÜLAKAT & PAZARLIK SİMÜLATÖRÜ</b>\n\nÖnemli bir görüşmeye girmeden önce hazırlıksız yakalanmamak için bu komutu başlat:\n\n📋 <b>Kopyala & Yapıştır Prompt:</b>\n<code>Sen [POZİSYON / MÜŞTERİ PROFİLİ] rolündesin. Benimle gerçekçi bir görüşme simülasyonu yap. Bana tek tek zorlayıcı sorular sor; ben her cevabı verdikten sonra cevabımı 10 üzerinden puanla, nerede eksik kaldığımı söyle ve daha güçlü nasıl cevap verebileceğimi gösterip sonraki soruya geç.</code>\n\n💡 <i>Gerçek görüşme öncesi 5 dakikalık prova büyük fark yaratır!</i>"
+    },
+    {
+      "topic": "Viral Hook (Kanca) Üretici Prompt",
+      "hook": "Videolarının ilk 3 saniyesinde izleyiciyi ekrana kilitleyecek kanca cümleleri bulamıyor musun?",
+      "solution": "Merak uyandıran, ezber bozan 10 farklı açılış kancası üreten bu promptu içerik üretiminde kullan.",
+      "reels_cap": "Reels ve TikTok videolarının ilk 3 saniyesinde izleyiciyi durduran 10 kanca cümlesi üreten komut!",
+      "tg_text": "🧠 <b>ÖĞLE KISAYOLU: İLK 3 SANİYE VİRAL KANCA (HOOK) PROMPTU</b>\n\nİçeriklerinin izlenme oranını artırmak için ilk cümleyi bu şablonla oluştur:\n\n📋 <b>Kopyala & Yapıştır Prompt:</b>\n<code>[KONU] hakkında 20 saniyelik bir dikey video hazırlıyorum. İzleyicinin videoyu kaydırmasını ilk 3 saniyede durduracak; merak uyandıran, yaygın bir hatayı yüzüne vuran veya şaşırtıcı bir fayda sunan 10 farklı kısa açılış cümlesi (hook) yaz. Her biri maksimum 12 kelime olsun.</code>\n\n🔖 <i>İçerik üretirken elinin altında dursun!</i>"
+    },
+    {
+      "topic": "Karar Matrisi & Risk Analizi Promptu",
+      "hook": "İki seçenek arasında kararsız kaldığında duygularla değil verilerle karar ver!",
+      "solution": "Karar matrisi promptuyla seçeneklerini maliyet, zaman ve getiri kriterlerine göre 100 üzerinden puanlat.",
+      "reels_cap": "Önemli kararlarda seçenekleri kriterlere göre puanlayıp en mantıklı yolu gösteren yapay zeka şablonu!",
+      "tg_text": "🧠 <b>ÖĞLE KISAYOLU: PROFESYONEL KARAR MATRİSİ PROMPTU</b>\n\nİki iş fikri, yatırım veya strateji arasında kaldığında netleşmek için bu şablonu kullan:\n\n📋 <b>Kopyala & Yapıştır Prompt:</b>\n<code>[SEÇENEK A] ve [SEÇENEK B] arasında karar vermem gerekiyor. Bu iki seçeneği; uygulama hızı, başlangıç maliyeti, uzun vadeli kazanç potansiyeli ve risk seviyesi kriterlerine göre karşılaştır. Her kriter için 10 üzerinden puan ver, bir karşılaştırma tablosu oluştur ve hangi durumda hangisini seçmem gerektiğini netleştir.</code>\n\n💡 <i>Kararsız kaldığın her an kullanabilirsin!</i>"
+    },
+    {
+      "topic": "Prompt Mühendisi (Meta-Prompt)",
+      "hook": "Aklındaki fikri yapay zekanın en iyi anlayacağı kusursuz komuta dönüştür!",
+      "solution": "Meta-Prompt şablonunu yapıştır; yapay zeka senin yerine kendi kullanacağı en profesyonel komutu yazsın.",
+      "reels_cap": "Yapay zekaya kendi en iyi komutunu yazdıran Meta-Prompt şablonu!",
+      "tg_text": "🧠 <b>ÖĞLE KISAYOLU: KENDİ KUSURSUZ KOMUTUNU YAZDIRAN META-PROMPT</b>\n\nNasıl komut yazacağını düşünmek yerine bu şablonu yapıştır, yapay zeka senin yerine en iyi promptu üretsin:\n\n📋 <b>Kopyala & Yapıştır Prompt:</b>\n<code>Sen uzman bir Prompt Mühendisisin. Amacım: [HEDEFİNİ KISACA YAZ]. Bu hedefe en yüksek kalitede ulaşmam için ChatGPT, Claude veya Gemini'de kullanabileceğim; rol tanımı, bağlam, kurallar ve çıktı formatı eksiksiz kurgulanmış profesyonel bir prompt şablonu oluştur.</code>\n\n🔖 <i>Bu komutu mutlaka favorilerine kaydet!</i>"
     }
   ],
   "aksam": [
     {
-      "topic": "Screenshot to Code",
-      "category": "EKRAN GÖRÜNTÜSÜNDEN KOD AI",
-      "hook": "Beğendiğin bir web sitesinin ekran görüntüsünü saniyeler içinde çalışan koda çeviren site!",
-      "solution": "Görseli sürükleyip bırakıyorsun; renkleri ve kutu düzenini algılayıp temiz HTML ve React kodunu anında veriyor.",
-      "cta": "Sitenin adını ve linkini DM'den atmam için yoruma LİNK yaz!",
-      "reels_cap": "Beğendiğin herhangi bir arayüzün ekran görüntüsünü saniyeler içinde temiz koda çeviren araç! 💻",
-      "tg_text": "🔥 <b>Akşam Kısayolu: Ekran Görüntüsünü Koda Çeviren Screenshot to Code</b>\n\nTasarım görselini yükle, çalışan HTML/React kodunu anında al.\n\n🔗 <b>Doğrudan Ücretsiz Link:</b>\n👉 <a href=\"https://screenshottocode.com\">screenshottocode.com</a>"
+      "topic": "Luma Dream Machine",
+      "hook": "Tek bir fotoğraftan sinema filmi kalitesinde gerçekçi hareketli video üretmek artık ücretsiz!",
+      "solution": "Luma Dream Machine sitesine görselini yükle veya sahneyi yaz; saniyeler içinde akıcı AI video oluştur.",
+      "reels_cap": "Tek bir fotoğrafı saniyeler içinde sinematik hareketli videoya dönüştüren ücretsiz yapay zeka!",
+      "tg_text": "🔥 <b>AKŞAM VİRALİ: LUMA DREAM MACHINE</b>\n\nElindeki sabit bir fotoğrafı veya hayalindeki sahneyi saniyeler içinde <b>gerçekçi kamera hareketleriyle dolu sinematik bir videoya</b> dönüştür! <b>Luma Dream Machine</b> ücretsiz hesabıyla herkese açık. 🎬⚡\n\n• Tek fotoğraftan akıcı ve gerçekçi video üretimi\n• Kamera açısı ve hareket kontrolü\n• Ücretsiz başlangıç kredileriyle anında test imkanı\n\n🔗 <b>Hemen Ücretsiz Dene:</b> https://lumalabs.ai/dream-machine\n\n👇 <i>Ürettiğin ilk sahneyi yorumlarda paylaş!</i>"
+    },
+    {
+      "topic": "Udio AI Music",
+      "hook": "Telif derdi olmadan kendi kanalın için stüdyo kalitesinde özgün müzikler üret!",
+      "solution": "Udio AI ile istediğin ritmi ve tarzı tarif et; saniyeler içinde indirilebilir tam parça oluştursun.",
+      "reels_cap": "Sadece tarzını yazarak saniyeler içinde telifsiz ve profesyonel müzik üreten ücretsiz yapay zeka!",
+      "tg_text": "🔥 <b>AKŞAM VİRALİ: UDIO AI MUSIC STUDIO</b>\n\nVideoların, oyunların veya projelerin için telif sorunu olmayan <b>stüdyo kalitesinde özgün müzikler</b> üretmek artık saniyeler sürüyor! <b>Udio AI</b> ile sadece istediğin atmosferi yazman yeterli. 🎵🔥\n\n• Elektronik, Phonk, Lo-Fi, Sinematik ve vokal üretimi\n• Parçanın istediğin bölümünü uzatma ve düzenleme\n• Günlük ücretsiz üretim kredisi\n\n🔗 <b>Hemen Ücretsiz Dene:</b> https://www.udio.com\n\n🔖 <i>İçerik üretiminde müzik aramaya son vermek için kaydet!</i>"
+    },
+    {
+      "topic": "Recraft V3 AI",
+      "hook": "Vektörel (SVG) logo ve ikon çizebilen dünyanın en gelişmiş tasarım yapay zekasıyla tanış!",
+      "solution": "Recraft V3 ile marka renklerini seç, sonsuz büyütülebilir gerçek vektörel logolar ve illüstrasyonlar üret.",
+      "reels_cap": "Büyüttükçe bozulmayan gerçek vektörel (SVG) logo ve ikonlar çizen ücretsiz tasarım yapay zekası!",
+      "tg_text": "🔥 <b>AKŞAM VİRALİ: RECRAFT V3 DESIGN STUDIO</b>\n\nNormal yapay zekalar sadece piksel görsel verirken, <b>Recraft V3</b> baskıya ve web tasarımına uygun <b>gerçek vektörel (SVG) logo, ikon ve marka setleri</b> üretiyor! 🎨🚀\n\n• Kendi marka renk paletini tanımlama\n• Büyüttükçe kalitesi bozulmayan SVG vektör çıktısı\n• Ücretsiz günlük kredi ile anında kullanım\n\n🔗 <b>Hemen Ücretsiz Dene:</b> https://www.recraft.ai\n\n🔖 <i>Tasarım ve marka işlerin için kaydet!</i>"
+    },
+    {
+      "topic": "Cobalt Tools",
+      "hook": "Reklamsız, filigransız ve virüssüz şekilde her platformdan yüksek kalite video indir!",
+      "solution": "Cobalt.tools sitesine video linkini yapıştır; hiçbir reklam veya pop-up görmeden anında MP4 veya MP3 indir.",
+      "reels_cap": "Reklamsız ve filigransız şekilde saniyeler içinde yüksek kaliteli video veya ses indiren ücretsiz araç!",
+      "tg_text": "🔥 <b>AKŞAM VİRALİ: COBALT TOOLS (TEMİZ MEDYA ARACI)</b>\n\nSahte indirme butonları, sinir bozucu reklamlar ve kalite kaybı olmadan medya kaydetmenin en temiz yolu! <b>Cobalt</b>, açık kaynaklı ve tamamen reklamsız yapısıyla linki yapıştırdığın an indirmeyi başlatıyor. ⚡📥\n\n• Sıfır reklam, sıfır takipçi ve filigransız kayıt\n• Tek tıkla sadece ses (MP3) veya tam kalite video seçimi\n• Tamamen ücretsiz ve tarayıcı tabanlı\n\n🔗 <b>Hemen Ücretsiz Kullan:</b> https://cobalt.tools\n\n🔖 <i>Tarayıcı favorilerine mutlaka ekle!</i>"
+    },
+    {
+      "topic": "bolt.new AI",
+      "hook": "Hiç kod yazmadan tarayıcıda tam donanımlı web uygulaması kurup tek tıkla yayınla!",
+      "solution": "bolt.new ekranına hayalindeki uygulamayı yaz; hem kodunu yazsın hem sunucusunu kurup canlı link versin.",
+      "reels_cap": "Tek cümleyle tam çalışan web uygulaması kodlayıp tek tıkla internette yayınlayan yapay zeka!",
+      "tg_text": "🔥 <b>AKŞAM VİRALİ: BOLT.NEW FULL-STACK AI</b>\n\nBilgisayarına hiçbir geliştirme ortamı kurmadan, sadece ne istediğini yazarak <b>veritabanlı, arayüzlü ve yayına hazır web uygulamaları</b> oluştur! <b>bolt.new</b> tüm süreci tarayıcıda canlı olarak inşa ediyor. 🚀💻\n\n• Tek komutla çalışan SaaS, portfolyo veya araç sitesi kurma\n• Hataları otomatik algılayıp kendi kendine düzeltme\n• Tek tıkla canlı web linki olarak yayınlama\n\n🔗 <b>Hemen Ücretsiz Dene:</b> https://bolt.new\n\n👇 <i>İlk olarak nasıl bir web aracı kurardın? Yorumda yaz!</i>"
+    },
+    {
+      "topic": "HeyGen Free Avatar",
+      "hook": "Kendi dijital ikizini oluşturup yazdığın her metni dudak senkronizasyonuyla konuştur!",
+      "solution": "HeyGen AI ile seçtiğin avatarı veya kendi görüntünü 40'tan fazla dilde kusursuz dudak uyumuyla konuştur.",
+      "reels_cap": "Yazdığın metinleri gerçekçi dudak hareketleriyle farklı dillerde konuşturan yapay zeka stüdyosu!",
+      "tg_text": "🔥 <b>AKŞAM VİRALİ: HEYGEN AI AVATAR STUDIO</b>\n\nKameranın karşısına geçmeden sunum, eğitim veya sosyal medya videoları üret! <b>HeyGen</b>, yazdığın senaryoyu seçtiğin gerçekçi dijital sunuculara <b>kusursuz dudak senkronizasyonuyla</b> okutuyor. 🎙️🎬\n\n• Türkçe dahil onlarca dilde doğal dudak uyumu\n• Hazır stüdyo sunucuları ve ses klonlama desteği\n• Ücretsiz deneme kredileriyle anında video üretimi\n\n🔗 <b>Hemen Ücretsiz Dene:</b> https://www.heygen.com\n\n🔖 <i>Video üretim süreçlerin için kaydet!</i>"
+    },
+    {
+      "topic": "HuggingChat Free",
+      "hook": "Dünyanın en güçlü açık kaynaklı yapay zeka modellerini tamamen ücretsiz ve limitsiz kullan!",
+      "solution": "HuggingChat üzerinden Llama, Qwen ve Mistral'in en son modellerine tek ekrandan ücretsiz eriş.",
+      "reels_cap": "En güçlü açık kaynaklı yapay zeka modellerini abonelik ödemeden ücretsiz kullanabileceğin platform!",
+      "tg_text": "🔥 <b>AKŞAM VİRALİ: HUGGINGCHAT (ÜCRETSİZ AÇIK KAYNAK AI)</b>\n\nAylık yüksek abonelik ücretleri ödemeden <b>Llama, Qwen ve Mistral</b> gibi en güçlü açık kaynaklı yapay zeka modellerini web arama desteğiyle birlikte ücretsiz kullan! 🤖⚡\n\n• Tek ekrandan farklı yapay zeka modelleri arasında geçiş\n• Güncel internet araması ve belge yükleme desteği\n• Tamamen ücretsiz ve açık kaynaklı altyapı\n\n🔗 <b>Hemen Ücretsiz Dene:</b> https://huggingface.co/chat\n\n🔖 <i>Yedek yapay zeka merkezi olarak kaydet!</i>"
     }
   ]
 }
