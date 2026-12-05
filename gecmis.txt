@@ -31,3 +31,4 @@ Kling AI Video
 Suno AI Müzik
 Gamma App
 Sert Editör Komutu
+Ideogram AI
