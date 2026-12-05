@@ -32,3 +32,4 @@ Suno AI Müzik
 Gamma App
 Sert Editör Komutu
 Ideogram AI
+Luma Dream Machine
