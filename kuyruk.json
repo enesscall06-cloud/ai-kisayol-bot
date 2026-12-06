@@ -45,13 +45,6 @@
   ],
   "ogle": [
     {
-      "topic": "80/20 Hızlı Öğrenme Promptu",
-      "hook": "Herhangi bir becerinin en kritik %20'lik kısmını öğrenip %80 sonuç almak ister misin?",
-      "solution": "Pareto İlkesi promptunu yapay zekaya yapıştır; sana en önemli temel bilgileri 7 günlük plana bölsün.",
-      "reels_cap": "Yeni bir beceriyi haftalar yerine birkaç günde öğrenmeni sağlayan Pareto İlkesi komut şablonu!",
-      "tg_text": "🧠 <b>ÖĞLE KISAYOLU: 80/20 PARETO HIZLI ÖĞRENME PROMPTU</b>\n\nYeni bir yazılımı, dili veya ticaret alanını en kısa sürede kavramak için bu şablonu kopyala-yapıştır yap:\n\n📋 <b>Kopyala & Yapıştır Prompt:</b>\n<code>[KONU] alanında uzmanlaşmak istiyorum. Pareto (80/20) ilkesini kullanarak, bu konunun pratikte %80 sonuç almamı sağlayacak en kritik %20'lik temel kavramlarını belirle ve bana günde 30 dakikamı ayırarak uygulayabileceğim 7 günlük net bir çalışma planı hazırla.</code>\n\n💡 <i>Köşeli paranteze öğrenmek istediğin alanı yazman yeterli!</i>"
-    },
-    {
       "topic": "Müşteri İkna & Satış Metni Promptu",
       "hook": "Ürün veya hizmet açıklamaların yeterince satışa dönüşmüyor mu?",
       "solution": "PAS (Problem - Büyütme - Çözüm) reklamcılık formülü promptuyla dakikalar içinde ikna edici metinler yaz.",

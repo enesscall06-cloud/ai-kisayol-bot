@@ -34,3 +34,4 @@ Sert Editör Komutu
 Ideogram AI
 Luma Dream Machine
 Ideogram 2.0
+80/20 Hızlı Öğrenme Promptu
