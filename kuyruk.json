@@ -1,13 +1,6 @@
 {
   "sabah": [
     {
-      "topic": "Ideogram 2.0",
-      "hook": "Yapay zekaya yazı içeren logo ve afiş çizdirirken harfler bozuluyor mu?",
-      "solution": "Ideogram 2.0 ile kusursuz Türkçe metinli logolar, tişört tasarımları ve sosyal medya görselleri ücretsiz oluştur.",
-      "reels_cap": "Yazı hataları olmadan saniyeler içinde profesyonel logo ve afiş tasarlayan ücretsiz yapay zeka!",
-      "tg_text": "☀️ <b>GÜNÜN ÜCRETSİZ AI ARACI: Ideogram 2.0</b>\n\nDiğer görsel yapay zekaların aksine görselin içine <b>kusursuz ve hatasız yazılar</b> yerleştirebilen <b>Ideogram</b> ile marka logoları, afişler ve sosyal medya kapakları saniyeler içinde hazır! 🎨⚡\n\n• Görsel içine net tipografi ve slogan ekleme\n• Hazır renk paleti ve profesyonel tasarım şablonları\n• Günlük yenilenen ücretsiz üretim kredisi\n\n🔗 <b>Hemen Ücretsiz Dene:</b> https://ideogram.ai\n\n🔖 <i>İhtiyacın olduğunda elinin altında olması için kaydet!</i>"
-    },
-    {
       "topic": "Claude Artifacts",
       "hook": "Tek bir komutla çalışan web sitesi, oyun veya hesaplayıcı arayüzü kurmak ister misin?",
       "solution": "Claude Artifacts özelliğini aç; kod yazmadan canlı önizlemeli mini uygulamalar ve interaktif tablolar üret.",
