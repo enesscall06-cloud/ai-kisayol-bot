@@ -1,13 +1,6 @@
 {
   "sabah": [
     {
-      "topic": "Claude Artifacts",
-      "hook": "Tek bir komutla çalışan web sitesi, oyun veya hesaplayıcı arayüzü kurmak ister misin?",
-      "solution": "Claude Artifacts özelliğini aç; kod yazmadan canlı önizlemeli mini uygulamalar ve interaktif tablolar üret.",
-      "reels_cap": "Kod bilmeden tek cümleyle canlı web uygulaması ve interaktif araçlar oluşturan yapay zeka!",
-      "tg_text": "☀️ <b>GÜNÜN ÜCRETSİZ AI ARACI: Claude Artifacts</b>\n\nSadece metin cevabı almak yerine sağ pencerede <b>canlı çalışan web uygulamaları, finansal hesaplayıcılar ve interaktif sunumlar</b> üreten <b>Claude Artifacts</b> ile fikirlerini saniyeler içinde gerçeğe dönüştür! 💻⚡\n\n• Tek komutla çalışan HTML/React arayüzleri oluşturma\n• Oluşan uygulamayı tek linkle başkalarıyla paylaşma\n• Ücretsiz planda doğrudan kullanım imkanı\n\n🔗 <b>Hemen Ücretsiz Dene:</b> https://claude.ai\n\n🔖 <i>Kaydet, proje geliştirirken çok işine yarayacak!</i>"
-    },
-    {
       "topic": "ElevenLabs Reader",
       "hook": "Uzun PDF kitapları ve makaleleri okumaya vaktin yetmiyor mu?",
       "solution": "ElevenLabs Reader uygulamasıyla istediğin PDF veya web linkini insan sesinden farksız Türkçe seslendirmeyle dinle.",

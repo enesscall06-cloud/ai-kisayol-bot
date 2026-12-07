@@ -36,3 +36,4 @@ Luma Dream Machine
 Ideogram 2.0
 80/20 Hızlı Öğrenme Promptu
 Udio AI Music
+Claude Artifacts
