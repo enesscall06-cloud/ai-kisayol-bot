@@ -38,13 +38,6 @@
   ],
   "ogle": [
     {
-      "topic": "Müşteri İkna & Satış Metni Promptu",
-      "hook": "Ürün veya hizmet açıklamaların yeterince satışa dönüşmüyor mu?",
-      "solution": "PAS (Problem - Büyütme - Çözüm) reklamcılık formülü promptuyla dakikalar içinde ikna edici metinler yaz.",
-      "reels_cap": "Sıradan ürün açıklamalarını yüksek dönüşümlü satış metinlerine çeviren kopyala-yapıştır komut!",
-      "tg_text": "🧠 <b>ÖĞLE KISAYOLU: YÜKSEK DÖNÜŞÜMLÜ SATIŞ METNİ (PAS) PROMPTU</b>\n\nWeb siten, Instagram sayfan veya ilanların için müşteriyi harekete geçiren metinler yazmak için bu komutu kullan:\n\n📋 <b>Kopyala & Yapıştır Prompt:</b>\n<code>Sen deneyimli bir dönüşüm odaklı metin yazarısın. [ÜRÜN/HİZMET] için PAS (Problem - Agitate - Solve) formülünü kullanarak; önce müşterinin yaşadığı temel sorunu tanımlayan, ardından bu sorun çözülmezse ne kaybedeceğini vurgulayan ve sonunda ürünümü tek net çözüm olarak sunan 3 farklı kısa reklam metni yaz.</code>\n\n💡 <i>Hemen kendi ürününle test et!</i>"
-    },
-    {
       "topic": "Toplantı & Karar Özeti Promptu",
       "hook": "Karmaşık notlarını ve dağınık fikirlerini tek tıkla eylem planına dönüştür!",
       "solution": "Dağınık ses kaydı metinlerini veya notlarını bu prompta ver; kim ne yapacak tablosunu saniyeler içinde çıkarsın.",
