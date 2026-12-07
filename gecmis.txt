@@ -38,3 +38,4 @@ Ideogram 2.0
 Udio AI Music
 Claude Artifacts
 Müşteri İkna & Satış Metni Promptu
+Recraft V3 AI
