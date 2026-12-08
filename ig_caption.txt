@@ -1,4 +1,4 @@
-⚡ ElevenLabs Reader — PDF kitaplarını ve makalelerini gerçekçi insan sesiyle sesli kitaba çeviren ücretsiz uygulama!
+⚡ Toplantı & Karar Özeti Promptu — Dağınık toplantı ve proje notlarını saniyeler içinde net bir görev listesine dönüştüren komut!
 
 🔗 Aracın doğrudan tıklanabilir linki ve hazır komut şablonu profildeki Telegram kanalımızda (t.me/aikisayol)! 📲
 🔖 Daha sonra kullanmak için sağ alttan kaydetmeyi unutma.

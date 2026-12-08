@@ -40,3 +40,4 @@ Claude Artifacts
 Müşteri İkna & Satış Metni Promptu
 Recraft V3 AI
 ElevenLabs Reader
+Toplantı & Karar Özeti Promptu

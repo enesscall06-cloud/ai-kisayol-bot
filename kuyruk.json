@@ -31,13 +31,6 @@
   ],
   "ogle": [
     {
-      "topic": "Toplantı & Karar Özeti Promptu",
-      "hook": "Karmaşık notlarını ve dağınık fikirlerini tek tıkla eylem planına dönüştür!",
-      "solution": "Dağınık ses kaydı metinlerini veya notlarını bu prompta ver; kim ne yapacak tablosunu saniyeler içinde çıkarsın.",
-      "reels_cap": "Dağınık toplantı ve proje notlarını saniyeler içinde net bir görev listesine dönüştüren komut!",
-      "tg_text": "🧠 <b>ÖĞLE KISAYOLU: DAĞINIK NOTLARI EYLEM PLANINA ÇEVİREN PROMPT</b>\n\nUzun yazışmaların veya notların içinden net kararlar çıkarmak için şu şablonu kullan:\n\n📋 <b>Kopyala & Yapıştır Prompt:</b>\n<code>Aşağıdaki dağınık notları analiz et ve bana 3 başlık altında özetle: 1) Alınan Kesin Kararlar, 2) Öncelik Sırasına Göre Yapılacak İşler (Action Items), 3) Henüz Netleşmemiş Riskler ve Sorular. Gereksiz hiçbir detay ekleme, sadece maddeler halinde yaz: [NOTLARINI BURAYA YAPIŞTIR]</code>\n\n🔖 <i>İş akışını hızlandırmak için kaydet!</i>"
-    },
-    {
       "topic": "Mülakat & Pazarlık Simülatörü",
       "hook": "Önemli bir iş görüşmesi veya fiyat pazarlığı öncesi yapay zeka ile prova yap!",
       "solution": "Yapay zekaya karşı tarafın rolünü ver; seni en zor sorularla sınasın ve her cevabına puan versin.",
