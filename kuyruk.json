@@ -1,13 +1,6 @@
 {
   "sabah": [
     {
-      "topic": "ElevenLabs Reader",
-      "hook": "Uzun PDF kitapları ve makaleleri okumaya vaktin yetmiyor mu?",
-      "solution": "ElevenLabs Reader uygulamasıyla istediğin PDF veya web linkini insan sesinden farksız Türkçe seslendirmeyle dinle.",
-      "reels_cap": "PDF kitaplarını ve makalelerini gerçekçi insan sesiyle sesli kitaba çeviren ücretsiz uygulama!",
-      "tg_text": "☀️ <b>GÜNÜN ÜCRETSİZ AI ARACI: ElevenLabs Reader</b>\n\nYolda yürürken veya araç kullanırken uzun PDF belgelerini, makaleleri ve e-kitapları göz yormadan dinle! <b>ElevenLabs Reader</b> metinleri robotik olmayan, doğal insan sesiyle okuyor. 🎧⚡\n\n• PDF, ePub ve web makalelerini tek tıkla seslendirme\n• Türkçe dahil 30+ dilde doğal ses seçenekleri\n• Ücretsiz kullanım imkanı\n\n🔗 <b>Hemen Ücretsiz Dene:</b> https://elevenlabs.io/text-reader\n\n🔖 <i>Okuma listeni eritmek için kaydet!</i>"
-    },
-    {
       "topic": "Tldraw Make Real",
       "hook": "Kağıda karaladığın basit bir çizimi saniyeler içinde çalışan siteye dönüştürmek ister misin?",
       "solution": "Tldraw Make Real tahtasına kutular çiz ve Make Real butonuna bas; yapay zeka çizimini gerçek koda çevirsin.",
