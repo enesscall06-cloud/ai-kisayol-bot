@@ -44,3 +44,4 @@ Toplantı & Karar Özeti Promptu
 Cobalt Tools
 Tldraw Make Real
 Mülakat & Pazarlık Simülatörü
+Ideogram 2.0
