@@ -3,6 +3,7 @@ import sys
 import json
 import time
 import textwrap
+from contextlib import ExitStack
 import requests
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
@@ -49,30 +50,30 @@ HISTORY_FILE = "gecmis.txt"
 
 SLOT_THEMES = {
     "sabah": {
-        "bg": (8, 9, 13),
-        "surface": (17, 20, 28),
+        "bg": (8, 10, 15),
+        "surface": (17, 21, 30),
         "accent": (255, 196, 0),
         "accent_text": (12, 13, 18),
         "secondary": (46, 213, 115),
-        "glow": (255, 196, 0, 70),
+        "glow": (255, 196, 0, 75),
         "tag": "GİZLİ VERİMLİLİK ARACI"
     },
     "ogle": {
-        "bg": (7, 10, 17),
-        "surface": (15, 22, 36),
+        "bg": (7, 11, 19),
+        "surface": (15, 23, 38),
         "accent": (0, 229, 255),
         "accent_text": (8, 14, 22),
-        "secondary": (124, 77, 255),
-        "glow": (0, 229, 255, 70),
-        "tag": "KOPYALA-YAPIŞTIR KOMUT"
+        "secondary": (255, 196, 0),
+        "glow": (0, 229, 255, 75),
+        "tag": "KAYDET & KULLAN REHBERİ"
     },
     "aksam": {
-        "bg": (10, 7, 12),
-        "surface": (20, 15, 25),
+        "bg": (11, 7, 13),
+        "surface": (22, 16, 28),
         "accent": (255, 71, 87),
         "accent_text": (255, 255, 255),
-        "secondary": (255, 165, 2),
-        "glow": (255, 71, 87, 75),
+        "secondary": (46, 213, 115),
+        "glow": (255, 71, 87, 80),
         "tag": "KİMSENİN BİLMEDİĞİ AI"
     }
 }
@@ -128,10 +129,10 @@ def send_admin_video(video_path: str, slot_name: str, topic_title: str):
     base = "https://api.telegram.org"
     url = base + "/bot" + BOT_TOKEN + "/sendVideo"
     info_caption = (
-        "🎬 <b>" + slot_name.upper() + " REELS HAZIR (" + topic_title + ")</b>\n\n"
+        "🎬 <b>" + slot_name.upper() + " REELS PAKETİ (" + topic_title + ")</b>\n\n"
         "1️⃣ Videoyu galeriye kaydet\n"
         "2️⃣ Instagram Reels'te Yükselişteki (↗) trend sesi ekle\n"
-        "3️⃣ Alttaki hazır açıklamayı kopyalayıp paylaş 👇"
+        "3️⃣ Alttaki hazır açıklamayı yapıştırıp paylaş"
     )
     with open(video_path, "rb") as vf:
         res = HTTP.post(
@@ -144,6 +145,58 @@ def send_admin_video(video_path: str, slot_name: str, topic_title: str):
             },
             files={"video": ("reels_post.mp4", vf, "video/mp4")},
             timeout=60
+        )
+        res.raise_for_status()
+
+def send_admin_carousel(slide_paths: list, topic_title: str):
+    base = "https://api.telegram.org"
+    url = base + "/bot" + BOT_TOKEN + "/sendMediaGroup"
+    media_list = []
+    with ExitStack() as stack:
+        files_dict = {}
+        for idx, path in enumerate(slide_paths):
+            attach_key = f"slide_{idx + 1}"
+            fobj = stack.enter_context(open(path, "rb"))
+            files_dict[attach_key] = (os.path.basename(path), fobj, "image/jpeg")
+            entry = {"type": "photo", "media": f"attach://{attach_key}"}
+            if idx == 0:
+                entry["caption"] = (
+                    "📑 <b>ÖĞLE KAYDIRMALI POST (CAROUSEL) HAZIR (" + topic_title + ")</b>\n\n"
+                    "1️⃣ 4 görseli sırasıyla galeriye kaydet\n"
+                    "2️⃣ Instagram'da 'Çoklu Seçim' ile 1-2-3-4 sırasıyla yükle\n"
+                    "3️⃣ Alttaki açıklamayı yapıştır (Yüksek Kaydetme & Takipçi formatı)"
+                )
+                entry["parse_mode"] = "HTML"
+            media_list.append(entry)
+
+        res = HTTP.post(
+            url,
+            data={
+                "chat_id": ADMIN_CHAT_ID,
+                "media": json.dumps(media_list, ensure_ascii=False)
+            },
+            files=files_dict,
+            timeout=60
+        )
+        res.raise_for_status()
+
+def send_admin_story_card(story_path: str, topic_title: str):
+    base = "https://api.telegram.org"
+    url = base + "/bot" + BOT_TOKEN + "/sendPhoto"
+    caption = (
+        "📲 <b>HİKAYE (STORY) TRAFİK KARTI (" + topic_title + ")</b>\n\n"
+        "👉 Bunu hikayende paylaş, ortadaki sarı kutunun üstüne Instagram <b>'BAĞLANTI (LINK)'</b> çıkartmasıyla <code>https://t.me/aikisayol</code> ekle. Biyografiye gitmeden direkt tıklama getirir!"
+    )
+    with open(story_path, "rb") as pf:
+        res = HTTP.post(
+            url,
+            data={
+                "chat_id": ADMIN_CHAT_ID,
+                "caption": caption,
+                "parse_mode": "HTML"
+            },
+            files={"photo": ("story_card.jpg", pf, "image/jpeg")},
+            timeout=45
         )
         res.raise_for_status()
 
@@ -234,8 +287,8 @@ def draw_browser_mockup(draw: ImageDraw.Draw, x1: int, y1: int, x2: int, y2: int
     else:
         draw.rounded_rectangle([x1 + 20, body_y, x2 - 20, y2 - 20], radius=16, fill=(22, 28, 42), outline=accent, width=2)
         draw.text((x1 + 38, body_y + 18), "TELEGRAM ARŞİVİ: t.me/aikisayol", fill=accent, font=font_ui_bold)
-        draw.text((x1 + 38, body_y + 62), "1. Biyografideki Telegram linkine tıkla", fill=(225, 232, 245), font=font_ui_sm)
-        draw.text((x1 + 38, body_y + 96), "2. Sabitlenen 'AI Kısayol Rehberi'ni aç", fill=(225, 232, 245), font=font_ui_sm)
+        draw.text((x1 + 38, body_y + 62), "1. Yoruma 'AI' yaz veya profile gir", fill=(225, 232, 245), font=font_ui_sm)
+        draw.text((x1 + 38, body_y + 96), "2. Telegram'da sabitlenen rehberi aç", fill=(225, 232, 245), font=font_ui_sm)
         draw.text((x1 + 38, body_y + 130), "3. Doğrudan site linkini ve komutu kopyala", fill=secondary, font=font_url)
 
 def render_viral_scrollstop_frame(
@@ -298,13 +351,12 @@ def render_viral_scrollstop_frame(
         draw.text((100, 1340), "SONRAKİ SANİYEDE SİTENİN ADINI GÖSTERİYORUM  >>>", fill=accent, font=font_cta_big)
         draw.text((100, 1388), "Kaybolmaması için sağ alttan Kaydetmeyi unutma", fill=(180, 190, 210), font=font_cta_sm)
     else:
-        draw.text((100, 1340), "DOĞRUDAN LİNK & PROMPT PROFİLDEKİ TELEGRAM'DA!", fill=accent, font=font_cta_big)
-        draw.text((100, 1388), "Yoruma 'AI' yaz veya profilden t.me/aikisayol kanalına katıl", fill=(230, 236, 248), font=font_cta_sm)
+        draw.text((100, 1340), "YORUMA 'AI' YAZ VEYA TELEGRAM'DAN HEMEN AL!", fill=accent, font=font_cta_big)
+        draw.text((100, 1388), "Doğrudan link profildeki t.me/aikisayol kanalında sabitlendi", fill=(230, 236, 248), font=font_cta_sm)
 
     canvas.convert("RGB").save(img_path, "JPEG", quality=95)
 
 def create_silent_viral_reels(item: dict, output_video: str, slot_name: str):
-    """Instagram'da üzerine doğrudan trend müzik eklenebilmesi için SESSİZ, yüksek çözünürlüklü MP4 üretir."""
     theme = SLOT_THEMES.get(slot_name, SLOT_THEMES["aksam"])
     topic = item.get("topic", "AI Kısayol")
     hook = item.get("hook", item.get("s1", "Bu ücretsiz yapay zeka saatlerini kurtaracak!"))
@@ -314,7 +366,7 @@ def create_silent_viral_reels(item: dict, output_video: str, slot_name: str):
         {
             "headline": hook,
             "subtext": "Çoğu kişi bunu hâlâ manuel yaparak saatlerini kaybediyor. Çözümü tamamen ücretsiz:",
-            "dur": 2.8
+            "dur": 2.7
         },
         {
             "headline": "SİTENİN ADI: " + topic,
@@ -323,8 +375,8 @@ def create_silent_viral_reels(item: dict, output_video: str, slot_name: str):
         },
         {
             "headline": "ÜCRETSİZ ERİŞİM LİNKİ HAZIR",
-            "subtext": topic + " sitesinin doğrudan linkini ve hazır komutunu Telegram kanalına sabitledim.",
-            "dur": 2.4
+            "subtext": "Yoruma 'AI' yaz veya profildeki Telegram kanalından (t.me/aikisayol) tek tıkla aç.",
+            "dur": 2.3
         }
     ]
 
@@ -360,6 +412,157 @@ def create_silent_viral_reels(item: dict, output_video: str, slot_name: str):
         logger=None
     )
 
+def create_high_save_carousel(item: dict, slot_name: str) -> list:
+    """Öğle slotu için 1080x1350 (4:5 Dikey) 4 sayfalık yüksek kaydetmeli Carousel üretir."""
+    theme = SLOT_THEMES.get(slot_name, SLOT_THEMES["ogle"])
+    accent = theme["accent"]
+    topic = item.get("topic", "Pro AI Komut Şablonu")
+    hook = item.get("hook", "İşlerini 10 kat hızlandıracak kopyala-yapıştır komut şablonu!")
+    solution = item.get("solution", "Bu şablonu ChatGPT, Claude veya Gemini'ye yapıştır ve saniyeler içinde profesyonel çıktı al.")
+
+    # Telegram metninden veya özel slides alanından içerik oluştur
+    custom_slides = item.get("slides")
+    if custom_slides and isinstance(custom_slides, list) and len(custom_slides) >= 3:
+        slides_data = custom_slides[:4]
+    else:
+        tg_clean = strip_unsupported_chars(
+            item.get("tg_text", "")
+            .replace("<b>", "").replace("</b>", "")
+            .replace("<code>", "").replace("</code>", "")
+            .replace("<i>", "").replace("</i>", "")
+        )
+        lines = [ln.strip() for ln in tg_clean.split("\n") if ln.strip()]
+        prompt_body = lines[2] if len(lines) > 2 else solution
+
+        slides_data = [
+            {
+                "kicker": "KAYDIR & KAYDET  •  01 / 04",
+                "title": tr_upper(hook),
+                "body": "Çoğu kullanıcı yapay zekadan sıradan cevaplar alıyor çünkü doğru çerçeveyi kurmuyor. Sola kaydır ve hazır şablonu al >>>"
+            },
+            {
+                "kicker": "KOPYALA-YAPIŞTIR ŞABLON  •  02 / 04",
+                "title": tr_upper(topic),
+                "body": prompt_body[:340]
+            },
+            {
+                "kicker": "NASIL UYGULANIR?  •  03 / 04",
+                "title": "3 ADIMDA MAKSİMUM SONUÇ",
+                "body": "1. Şablonu kopyala ve ChatGPT, Claude veya Gemini'ye yapıştır.\n2. Köşeli parantez içindeki alanı kendi işine göre doldur.\n3. Çıkan sonucu tek tıkla uygula."
+            },
+            {
+                "kicker": "ÜCRETSİZ ARŞİV  •  04 / 04",
+                "title": "50+ HAZIR PROMPT & AI ARACI TELEGRAM'DA",
+                "body": "Tüm kopyalanabilir komut şablonlarını tek tıkla almak için yoruma 'PROMPT' yaz veya profildeki t.me/aikisayol kanalına katıl!"
+            }
+        ]
+
+    width, height = 1080, 1350
+    output_files = []
+
+    for idx, sl in enumerate(slides_data):
+        canvas = Image.new("RGBA", (width, height), (*theme["bg"], 255))
+        glow = Image.new("RGBA", (width, height), (0, 0, 0, 0))
+        gdraw = ImageDraw.Draw(glow)
+        gdraw.ellipse([width - 480, -180, width + 260, 540], fill=theme["glow"])
+        gdraw.ellipse([-240, height - 480, 420, height + 180], fill=theme["glow"])
+        glow = glow.filter(ImageFilter.GaussianBlur(130))
+        canvas = Image.alpha_composite(canvas, glow)
+
+        draw = ImageDraw.Draw(canvas)
+        # Dış çerçeve kartı
+        draw.rounded_rectangle([54, 54, width - 54, height - 54], radius=36, fill=theme["surface"], outline=(255, 255, 255, 40), width=2)
+
+        font_kicker = load_font(23, bold=True)
+        font_title = load_font(54 if idx == 0 else 44, bold=True)
+        font_body = load_font(31 if idx == 1 else 34, bold=False)
+        font_footer = load_font(22, bold=True)
+
+        kicker_txt = tr_upper(strip_unsupported_chars(sl.get("kicker", f"SAYFA 0{idx+1}")))
+        kbbox = draw.textbbox((0, 0), kicker_txt, font=font_kicker)
+        kw = (kbbox[2] - kbbox[0]) + 44
+        draw.rounded_rectangle([96, 102, 96 + kw, 154], radius=12, fill=accent)
+        draw.text((118, 114), kicker_txt, fill=theme["accent_text"], font=font_kicker)
+
+        # Başlık
+        clean_title = tr_upper(strip_unsupported_chars(sl.get("title", topic)))
+        wrapped_title = textwrap.fill(clean_title, width=21 if idx == 0 else 24)
+        draw.multiline_text((96, 200), wrapped_title, fill=(255, 255, 255), font=font_title, spacing=16)
+
+        tbbox = draw.multiline_textbbox((96, 200), wrapped_title, font=font_title, spacing=16)
+        body_y = tbbox[3] + 42
+
+        # Metin kutusu (Sayfa 2'de kod/terminal kutusu görünümü)
+        clean_body = strip_unsupported_chars(sl.get("body", ""))
+        wrapped_body = textwrap.fill(clean_body, width=36)
+        if idx == 1:
+            bbbox = draw.multiline_textbbox((0, 0), wrapped_body, font=font_body, spacing=14)
+            box_h = (bbbox[3] - bbbox[1]) + 56
+            draw.rounded_rectangle([96, body_y, width - 96, min(body_y + box_h, 1120)], radius=22, fill=(10, 14, 24), outline=accent, width=2)
+            draw.multiline_text((124, body_y + 26), wrapped_body, fill=(235, 245, 255), font=font_body, spacing=14)
+        else:
+            draw.multiline_text((96, body_y), wrapped_body, fill=(195, 206, 224), font=font_body, spacing=16)
+
+        # Alt Bar & Sayfa Noktaları
+        draw.line([(96, height - 145), (width - 96, height - 145)], fill=(255, 255, 255, 30), width=2)
+        draw.text((96, height - 112), "@aikisayol.ai  •  Kaydet & Paylaş", fill=(165, 176, 196), font=font_footer)
+
+        for d_i in range(len(slides_data)):
+            dx = width - 190 + d_i * 26
+            col = accent if d_i == idx else (55, 62, 80)
+            draw.ellipse([dx, height - 108, dx + 14, height - 94], fill=col)
+
+        fname = f"carousel_slide_{idx + 1}.jpg"
+        canvas.convert("RGB").save(fname, "JPEG", quality=95)
+        output_files.append(fname)
+
+    return output_files
+
+def create_story_teaser_card(item: dict, output_path: str, slot_name: str):
+    """Her yayınla birlikte Instagram Hikayede 'Link Çıkartması' ile paylaşılacak 1080x1920 kart üretir."""
+    theme = SLOT_THEMES.get(slot_name, SLOT_THEMES["aksam"])
+    accent = theme["accent"]
+    topic = item.get("topic", "Yeni AI Aracı")
+    hook = item.get("hook", "Bu ücretsiz yapay zeka aracını mutlaka dene!")
+
+    width, height = 1080, 1920
+    canvas = Image.new("RGBA", (width, height), (*theme["bg"], 255))
+    glow = Image.new("RGBA", (width, height), (0, 0, 0, 0))
+    gdraw = ImageDraw.Draw(glow)
+    gdraw.ellipse([100, 220, width - 100, 1100], fill=theme["glow"])
+    glow = glow.filter(ImageFilter.GaussianBlur(160))
+    canvas = Image.alpha_composite(canvas, glow)
+
+    draw = ImageDraw.Draw(canvas)
+    draw.rounded_rectangle([64, 220, width - 64, 1580], radius=42, fill=theme["surface"], outline=accent, width=3)
+
+    font_badge = load_font(26, bold=True)
+    font_hero = load_font(58, bold=True)
+    font_sub = load_font(34, bold=False)
+    font_sticker = load_font(28, bold=True)
+
+    draw.rounded_rectangle([110, 280, 490, 340], radius=14, fill=accent)
+    draw.text((136, 295), "YENİ PAYLAŞIM YAYINDA", fill=theme["accent_text"], font=font_badge)
+
+    clean_hook = tr_upper(strip_unsupported_chars(hook))
+    wrapped_hook = textwrap.fill(clean_hook, width=19)
+    draw.multiline_text((110, 390), wrapped_hook, fill=(255, 255, 255), font=font_hero, spacing=18)
+
+    hb = draw.multiline_textbbox((110, 390), wrapped_hook, font=font_hero, spacing=18)
+    sub_y = hb[3] + 36
+    sub_txt = strip_unsupported_chars(topic + " aracının doğrudan tıklanabilir linkini ve hazır komutunu Telegram kanalına sabitledim:")
+    draw.multiline_text((110, sub_y), textwrap.fill(sub_txt, width=32), fill=(195, 206, 225), font=font_sub, spacing=14)
+
+    # Instagram Link Çıkartması (Sticker) Hedef Alanı
+    box_y1, box_y2 = 1140, 1340
+    draw.rounded_rectangle([110, box_y1, width - 110, box_y2], radius=26, fill=(10, 13, 20), outline=accent, width=3)
+    draw.text((150, box_y1 + 32), "DOĞRUDAN LİNK İÇİN AŞAĞIYA TIKLA", fill=accent, font=font_sticker)
+    draw.text((150, box_y1 + 88), "[ BURAYA IG LINK ÇIKARTMASI EKLE ]", fill=(155, 165, 185), font=font_badge)
+
+    draw.text((110, 1430), "@aikisayol.ai  •  Ücretsiz Yapay Zeka Kısayolları", fill=(175, 185, 205), font=font_badge)
+
+    canvas.convert("RGB").save(output_path, "JPEG", quality=95)
+
 def send_telegram_channel_message(text: str):
     base = "https://api.telegram.org"
     url = base + "/bot" + BOT_TOKEN + "/sendMessage"
@@ -384,104 +587,47 @@ def send_telegram_channel_message(text: str):
             time.sleep(3)
 
 if __name__ == "__main__":
-    print("Bot başlatıldı (Hibrit Turbo Mod: Kanal + Özel DM Sessiz Reels) -> Slot:", slot)
+    print("Bot başlatıldı (3'lü Trafik Motoru: Reels + Carousel + Story Link Kartı) -> Slot:", slot)
     item, _ = peek_queue(slot)
     topic_title = item.get("topic", slot + "_yayini")
 
-    # 1. Sessiz, telefonlarla %100 uyumlu Reels videosunu oluştur
-    create_silent_viral_reels(item, "reels_post.mp4", slot_name=slot)
-
-    # 2. Telegram kanalına gönderiyi otomatik yayınla
+    # 1. Telegram kanalına gönderiyi otomatik yayınla
     send_telegram_channel_message(item["tg_text"])
 
-    # 3. Sana özel Telegram DM'ine videoyu ve tek dokunuşla kopyalanacak IG açıklamasını gönder
+    # 2. Hikaye (Story) Direkt Link Kartını üret
+    story_file = "story_card.jpg"
+    create_story_teaser_card(item, story_file, slot_name=slot)
+
     hook_line = item.get("hook", item.get("s1", topic_title))
     base_cap = item.get("reels_cap", item.get("solution", ""))
-    ig_caption = (
-        "⚡ " + hook_line + "\n\n"
-        "✅ Araç: " + topic_title + " — " + base_cap + "\n\n"
-        "📥 Doğrudan tıklanabilir linki ve '50+ Ücretsiz AI Kısayol Rehberi'ni profildeki Telegram kanalına sabitledim (t.me/aikisayol)!\n"
-        "🔖 Kaybolmaması için sağ alttan kaydet, işine yarayacak arkadaşına gönder.\n"
-        "💬 Bu aracı daha önce duymuş muydun? Yorumda yaz 👇\n\n"
-        "#yapayzeka #ai #teknoloji #verimlilik #ücretsiz #girişimcilik #reels"
-    )
 
-    send_admin_video("reels_post.mp4", slot, topic_title)
-    # Tek dokunuşla kopyalanabilmesi için açıklamayı ayrı, tertemiz mesaj olarak at
+    # 3. Öğle slotunda 4 sayfalık Kaydırmalı Post (Carousel), Sabah & Akşam slotlarında Viral Reels üret
+    if slot == "ogle":
+        slides = create_high_save_carousel(item, slot_name=slot)
+        send_admin_carousel(slides, topic_title)
+        ig_caption = (
+            "📌 " + hook_line + "\n\n"
+            "💡 " + topic_title + " şablonunu kaydetmeyi unutma, lazım olduğunda elinin altında olsun!\n\n"
+            "📥 Tüm kopyala-yapıştır komut arşivini ve ücretsiz yapay zeka rehberini profildeki Telegram kanalına sabitledim (t.me/aikisayol)!\n"
+            "💬 Bu şablonu denemek istiyorsan yoruma 'PROMPT' yaz 👇\n\n"
+            "#yapayzeka #chatgpt #prompt #verimlilik #ai #teknoloji #girişimcilik"
+        )
+    else:
+        create_silent_viral_reels(item, "reels_post.mp4", slot_name=slot)
+        send_admin_video("reels_post.mp4", slot, topic_title)
+        ig_caption = (
+            "⚡ " + hook_line + "\n\n"
+            "✅ Site: " + topic_title + " — " + base_cap + "\n\n"
+            "📥 Doğrudan tıklanabilir linki ve '50+ Ücretsiz AI Kısayol Rehberi'ni profildeki Telegram kanalına sabitledim (t.me/aikisayol)!\n"
+            "🔖 Kaybolmaması için sağ alttan kaydet, işine yarayacak arkadaşına gönder.\n"
+            "💬 Bu siteyi daha önce duymuş muydun? Yoruma 'AI' yaz 👇\n\n"
+            "#yapayzeka #ai #teknoloji #verimlilik #ücretsiz #girişimcilik #reels"
+        )
+
+    # 4. Tek dokunuşla kopyalanacak Instagram açıklamasını ve Hikaye Link Kartını DM'e gönder
     send_admin_message(ig_caption, parse_mode="")
+    send_admin_story_card(story_file, topic_title)
 
     commit_queue_pop(slot)
     save_to_history(topic_title)
-    print(slot.upper() + " yayını tamamlandı ve video özel DM'e gönderildi: " + topic_title)
-Adım 2: .github/workflows/auto_post.yml Dosyasını Sadeleştir ve Hızlandır
-Instagram'a otomatik yükleme adımı kalktığı için iş akışı artık çok daha hızlı (yaklaşık 30 saniyede) tamamlanacak. .github/workflows/auto_post.yml dosyasını aç, içindeki her şeyi silip şunu yapıştır ve Commit changes de:
-name: AI Kisayol Otonom Yayin Botu
-
-on:
-  schedule:
-    # Türkiye saatiyle 08:30 (UTC 05:30)
-    - cron: '30 5 * * *'
-    # Türkiye saatiyle 12:45 (UTC 09:45)
-    - cron: '45 9 * * *'
-    # Türkiye saatiyle 20:30 (UTC 17:30)
-    - cron: '30 17 * * *'
-  workflow_dispatch:
-    inputs:
-      slot:
-        description: 'Yayın Zamanı (sabah / ogle / aksam)'
-        required: true
-        default: 'aksam'
-
-concurrency:
-  group: ai-kisayol-bot-queue
-  cancel-in-progress: false
-
-jobs:
-  run-bot:
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-
-    steps:
-      - name: Depoyu Cek
-        uses: actions/checkout@v4
-
-      - name: Python Kur
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
-
-      - name: Sistem ve Python Paketlerini Kur
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y ffmpeg fonts-dejavu-core
-          pip install requests pillow moviepy==1.0.3
-
-      - name: Kanal Yayini ve Ozel DM Reels Uret
-        env:
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID }}
-          ADMIN_CHAT_ID: ${{ secrets.ADMIN_CHAT_ID }}
-        run: |
-          if [ "${{ github.event_name }}" == "workflow_dispatch" ]; then
-            python bot.py "${{ github.event.inputs.slot }}"
-          else
-            HOUR=$(date -u +%H)
-            if [ "$HOUR" -lt 8 ]; then
-              SLOT="sabah"
-            elif [ "$HOUR" -lt 14 ]; then
-              SLOT="ogle"
-            else
-              SLOT="aksam"
-            fi
-            python bot.py "$SLOT"
-          fi
-
-      - name: Kuyrugu Depoya Kaydet
-        run: |
-          git config --local user.email "bot@aikisayol.app"
-          git config --local user.name "AI Kisayol Bot"
-          git add kuyruk.json gecmis.txt
-          git diff --staged --quiet || git commit -m "Kuyruk ve gecmis guncellendi"
-          git pull --rebase origin main
-          git push origin main
+    print(slot.upper() + " çok formatlı trafik paketi tamamlandı: " + topic_title)
