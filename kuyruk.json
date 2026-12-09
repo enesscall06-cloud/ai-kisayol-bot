@@ -24,13 +24,6 @@
   ],
   "ogle": [
     {
-      "topic": "Mülakat & Pazarlık Simülatörü",
-      "hook": "Önemli bir iş görüşmesi veya fiyat pazarlığı öncesi yapay zeka ile prova yap!",
-      "solution": "Yapay zekaya karşı tarafın rolünü ver; seni en zor sorularla sınasın ve her cevabına puan versin.",
-      "reels_cap": "İş görüşmeleri ve müşteri pazarlıkları öncesinde seninle canlı prova yapan yapay zeka komutu!",
-      "tg_text": "🧠 <b>ÖĞLE KISAYOLU: CANLI MÜLAKAT & PAZARLIK SİMÜLATÖRÜ</b>\n\nÖnemli bir görüşmeye girmeden önce hazırlıksız yakalanmamak için bu komutu başlat:\n\n📋 <b>Kopyala & Yapıştır Prompt:</b>\n<code>Sen [POZİSYON / MÜŞTERİ PROFİLİ] rolündesin. Benimle gerçekçi bir görüşme simülasyonu yap. Bana tek tek zorlayıcı sorular sor; ben her cevabı verdikten sonra cevabımı 10 üzerinden puanla, nerede eksik kaldığımı söyle ve daha güçlü nasıl cevap verebileceğimi gösterip sonraki soruya geç.</code>\n\n💡 <i>Gerçek görüşme öncesi 5 dakikalık prova büyük fark yaratır!</i>"
-    },
-    {
       "topic": "Viral Hook (Kanca) Üretici Prompt",
       "hook": "Videolarının ilk 3 saniyesinde izleyiciyi ekrana kilitleyecek kanca cümleleri bulamıyor musun?",
       "solution": "Merak uyandıran, ezber bozan 10 farklı açılış kancası üreten bu promptu içerik üretiminde kullan.",

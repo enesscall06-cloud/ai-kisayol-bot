@@ -43,3 +43,4 @@ ElevenLabs Reader
 Toplantı & Karar Özeti Promptu
 Cobalt Tools
 Tldraw Make Real
+Mülakat & Pazarlık Simülatörü
