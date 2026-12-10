@@ -50,3 +50,4 @@ Photoroom AI
 Genspark AI
 İtiraz Çözücü Satış Promptu
 Hedra AI
+Felo AI
