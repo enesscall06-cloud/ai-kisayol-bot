@@ -45,13 +45,6 @@
   ],
   "ogle": [
     {
-      "topic": "İtiraz Çözücü Satış Promptu",
-      "hook": "Müşteri 'Biraz düşüneyim' dediğinde satışı kurtaran ikna komutu!",
-      "solution": "İtiraz Çözücü şablonunu yapıştır; müşteriyi sıkmadan değer hissettiren 2 hazır yanıt al.",
-      "reels_cap": "Müşteri itirazlarını saniyeler içinde profesyonel ve ikna edici yanıtlara dönüştüren hazır komut!",
-      "tg_text": "🧠 <b>ÖĞLE KISAYOLU: ZOR MÜŞTERİ İTİRAZ ÇÖZÜCÜ PROMPT</b>\n\nMüşterilerin <i>\"Fiyatı yüksek\"</i> veya <i>\"Biraz düşüneyim\"</i> dediğinde tıkanıp kalma! ChatGPT, Claude veya Gemini'ye şu şablonu yapıştır:\n\n📋 <b>Kopyala & Yapıştır Prompt:</b>\n<code>Sen deneyimli bir satış iletişimi uzmanısın. Ürünüm: [ÜRÜN/HİZMET]. Müşteri itirazı: \"[MÜŞTERİ MESAJI]\". Müşteriyi baskı altına almadan ürünün değerini net şekilde hissettirerek bu itirazı çözecek; 1) Samimi DM/WhatsApp yanıtı, 2) Kısa profesyonel e-posta yanıtı yaz.</code>\n\n💡 <i>Hemen kendi işinde test et!</i>"
-    },
-    {
       "topic": "15 Dakikalık Mikro-Adım Promptu",
       "hook": "Ertelediğin büyük işleri 15 dakikalık kolay adımlara bölen planlama komutu!",
       "solution": "Mikro-Adım promptunu yapıştır; yapay zeka seni bunaltmadan ilk adımda ne yapacağını tek cümlede söylesin.",
