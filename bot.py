@@ -291,10 +291,65 @@ def render_viral_scrollstop_frame(
 
     canvas.convert("RGB").save(img_path, "JPEG", quality=95)
 
+def create_autonomous_story_image(item: dict, output_path: str, slot_name: str):
+    """Instagram Story (1080x1920) için otomatik paylaşılacak trafik ve etkileşim görseli üretir."""
+    theme = SLOT_THEMES.get(slot_name, SLOT_THEMES["aksam"])
+    accent = theme["accent"]
+    secondary = theme["secondary"]
+    topic = strip_unsupported_chars(item.get("topic", "Yeni AI Aracı"))
+    hook = strip_unsupported_chars(item.get("hook", item.get("s1", "Bu ücretsiz yapay zeka saatlerini kurtaracak!")))
+    solution = strip_unsupported_chars(item.get("solution", item.get("s2", topic + " ile işlemlerini saniyeler içinde tamamla.")))
+
+    width, height = 1080, 1920
+    canvas = Image.new("RGBA", (width, height), (*theme["bg"], 255))
+    glow = Image.new("RGBA", (width, height), (0, 0, 0, 0))
+    gdraw = ImageDraw.Draw(glow)
+    gdraw.ellipse([80, 180, width - 80, 1080], fill=theme["glow"])
+    glow = glow.filter(ImageFilter.GaussianBlur(170))
+    canvas = Image.alpha_composite(canvas, glow)
+
+    draw = ImageDraw.Draw(canvas)
+    draw.rounded_rectangle([64, 210, width - 64, 1610], radius=44, fill=theme["surface"], outline=accent, width=3)
+
+    font_badge = load_font(25, bold=True)
+    font_hero = load_font(60, bold=True)
+    font_sub = load_font(34, bold=False)
+    font_tool = load_font(32, bold=True)
+    font_cta = load_font(27, bold=True)
+
+    # Üst rozet
+    draw.rounded_rectangle([110, 270, 525, 332], radius=14, fill=accent)
+    draw.text((136, 286), "YENİ AI KISAYOLU YAYINDA", fill=theme["accent_text"], font=font_badge)
+
+    # Ana Manşet
+    wrapped_hook = textwrap.fill(tr_upper(hook), width=19)
+    draw.multiline_text((110, 385), wrapped_hook, fill=(255, 255, 255), font=font_hero, spacing=18)
+
+    hb = draw.multiline_textbbox((110, 385), wrapped_hook, font=font_hero, spacing=18)
+    sub_y = hb[3] + 38
+
+    # Açıklama
+    wrapped_sol = textwrap.fill(solution, width=32)
+    draw.multiline_text((110, sub_y), wrapped_sol, fill=(195, 206, 225), font=font_sub, spacing=14)
+
+    # Orta-Alt Araç & Telegram Yönlendirme Kutusu
+    box_y1, box_y2 = 1115, 1415
+    draw.rounded_rectangle([110, box_y1, width - 110, box_y2], radius=28, fill=(10, 14, 22), outline=secondary, width=2)
+    draw.text((146, box_y1 + 28), "ARAÇ ADI: " + tr_upper(topic), fill=secondary, font=font_tool)
+    draw.text((146, box_y1 + 88), "1. Son Reels videosunu izle & kaydet", fill=(230, 236, 248), font=font_badge)
+    draw.text((146, box_y1 + 136), "2. Doğrudan link & komut profildeki", fill=(230, 236, 248), font=font_badge)
+    draw.text((146, box_y1 + 180), "   Telegram kanalında (t.me/aikisayol)", fill=accent, font=font_cta)
+
+    # Alt CTA
+    draw.rounded_rectangle([110, 1465, width - 110, 1550], radius=20, fill=accent)
+    draw.text((168, 1492), "PROFİLE GİR  >>>  TELEGRAM LİNKİNE TIKLA", fill=theme["accent_text"], font=font_cta)
+
+    canvas.convert("RGB").save(output_path, "JPEG", quality=95)
+
 def fetch_automatic_background_track(duration_sec: float, scene_transitions: list) -> AudioFileClip:
     candidates = AUTO_MUSIC_URLS[:]
     random.shuffle(candidates)
-    headers = {"User-Agent": "AIKisayolBot/3.0 (https://t.me/aikisayol)"}
+    headers = {"User-Agent": "AIKisayolBot/3.1 (https://t.me/aikisayol)"}
 
     for url in candidates:
         try:
@@ -474,13 +529,49 @@ def publish_reels_to_instagram():
 
     print("Instagram Tam Otonom Reels başarıyla yayınlandı!")
 
+def publish_story_to_instagram():
+    """Oluşturulan story_post.jpg görselini Instagram Hikayesine otomatik yayınlar."""
+    graph_base = "https://graph.facebook.com"
+    raw_base = "https://raw.githubusercontent.com"
+    create_url = graph_base + "/v21.0/" + IG_USER_ID + "/media"
+    ts = int(time.time())
+
+    image_url = raw_base + "/" + GITHUB_REPO + "/main/story_post.jpg?v=" + str(ts)
+    print("Story Görsel URL:", image_url)
+    payload = {
+        "media_type": "STORIES",
+        "image_url": image_url,
+        "access_token": IG_ACCESS_TOKEN
+    }
+
+    r1 = HTTP.post(create_url, data=payload, timeout=30)
+    if not r1.ok:
+        print("INSTAGRAM STORY KONTEYNER HATASI:", r1.status_code, r1.text)
+        raise RuntimeError("Instagram Story konteyner hatası: " + r1.text)
+    creation_id = r1.json()["id"]
+
+    if not wait_for_media_ready(creation_id, max_attempts=10):
+        raise RuntimeError("Story zaman aşımına uğradı veya işlenemedi.")
+
+    publish_url = graph_base + "/v21.0/" + IG_USER_ID + "/media_publish"
+    r2 = HTTP.post(publish_url, data={
+        "creation_id": creation_id,
+        "access_token": IG_ACCESS_TOKEN
+    }, timeout=30)
+    if not r2.ok:
+        print("INSTAGRAM STORY YAYINLAMA HATASI:", r2.status_code, r2.text)
+        raise RuntimeError("Instagram Story yayınlama hatası: " + r2.text)
+
+    print("Instagram Tam Otonom Story başarıyla yayınlandı!")
+
 if __name__ == "__main__":
-    print("Bot başlatıldı (100% Tam Otonom Viral V3 Modu) -> Slot:", slot, "Mod:", mode)
+    print("Bot başlatıldı (100% Tam Otonom Reels + Story Modu) -> Slot:", slot, "Mod:", mode)
     if mode == "prepare":
         item, _ = peek_queue(slot)
         topic_title = item.get("topic", slot + "_yayini")
 
         create_autonomous_viral_reels(item, "reels_post.mp4", slot_name=slot)
+        create_autonomous_story_image(item, "story_post.jpg", slot_name=slot)
 
         hook_line = item.get("hook", item.get("s1", topic_title))
         base_cap = item.get("reels_cap", item.get("solution", ""))
@@ -498,10 +589,16 @@ if __name__ == "__main__":
         send_telegram_message(item["tg_text"])
         commit_queue_pop(slot)
         save_to_history(topic_title)
-        print(slot.upper() + " Tam Otonom Reels hazırlandı: " + topic_title)
+        print(slot.upper() + " Tam Otonom Reels & Story hazırlandı: " + topic_title)
 
     elif mode == "publish_ig":
         if os.path.exists("reels_post.mp4"):
             publish_reels_to_instagram()
         else:
             print("Yayınlanacak reels_post.mp4 dosyası bulunamadı.")
+
+        if os.path.exists("story_post.jpg"):
+            time.sleep(5)
+            publish_story_to_instagram()
+        else:
+            print("Yayınlanacak story_post.jpg dosyası bulunamadı.")
