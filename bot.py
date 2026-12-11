@@ -146,7 +146,7 @@ def load_history_list() -> list:
         return [line.strip() for line in f if line.strip()]
 
 def auto_refill_queue_if_low(min_threshold: int = 3):
-    """Kuyruktaki herhangi bir slot 3'ün altına düştüğünde Gemini AI ile otomatik yeni içerik üretip kuyruğa ekler."""
+    """Kuyruktaki herhangi bir slot 3'ün altına düştüğünde güncel Gemini modelleriyle otomatik yeni içerik üretip kuyruğa ekler."""
     if not GEMINI_API_KEY:
         print("Bilgi: GEMINI_API_KEY tanımlı olmadığı için otomatik kuyruk doldurma atlandı.")
         return
@@ -221,18 +221,44 @@ JSON FORMATI:
   ]
 }}
 """
-    api_url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={GEMINI_API_KEY}"
+    model_candidates = [
+        "gemini-3-flash-preview",
+        "gemini-2.5-flash-latest",
+        "gemini-2.0-flash",
+        "gemini-1.5-flash-latest"
+    ]
+
+    last_error = ""
+    success_model = None
+    raw_text = ""
+
+    for model_name in model_candidates:
+        api_url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent?key={GEMINI_API_KEY}"
+        try:
+            res = HTTP.post(
+                api_url,
+                json={
+                    "contents": [{"parts": [{"text": prompt}]}],
+                    "generationConfig": {"responseMimeType": "application/json", "temperature": 0.7}
+                },
+                timeout=60
+            )
+            if res.status_code == 404:
+                last_error = f"{model_name} -> 404 Not Found"
+                continue
+            res.raise_for_status()
+            raw_text = res.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
+            success_model = model_name
+            break
+        except Exception as err:
+            last_error = f"{model_name} -> {str(err)[:100]}"
+
+    if not success_model or not raw_text:
+        print("UYARI: Sonsuz kuyruk doldurma sırasında hata oluştu:", last_error)
+        send_admin_alert("⚠️ <b>Sonsuz Kuyruk Uyarısı:</b> Otomatik içerik üretimi sırasında hata oluştu -> " + last_error)
+        return
+
     try:
-        res = HTTP.post(
-            api_url,
-            json={
-                "contents": [{"parts": [{"text": prompt}]}],
-                "generationConfig": {"responseMimeType": "application/json", "temperature": 0.7}
-            },
-            timeout=60
-        )
-        res.raise_for_status()
-        raw_text = res.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
         raw_text = re.sub(r"^```json\s*|\s*```$", "", raw_text, flags=re.MULTILINE).strip()
         generated = json.loads(raw_text)
 
@@ -246,12 +272,12 @@ JSON FORMATI:
         with open(QUEUE_FILE, "w", encoding="utf-8") as f:
             json.dump(data, f, ensure_ascii=False, indent=2)
 
-        msg = "♾️ <b>Sonsuz Kuyruk Motoru Devrede!</b> Kuyruk azaldığı için yeni içerikler otomatik üretilip eklendi (" + ", ".join(added_counts) + ")."
+        msg = f"♾️ <b>Sonsuz Kuyruk Motoru Devrede ({success_model})!</b> Yeni içerikler eklendi ({', '.join(added_counts)})."
         print(msg)
         send_admin_alert(msg)
     except Exception as e:
-        print("UYARI: Sonsuz kuyruk doldurma sırasında hata oluştu:", e)
-        send_admin_alert("⚠️ <b>Sonsuz Kuyruk Uyarısı:</b> Otomatik içerik üretimi sırasında hata oluştu -> " + str(e)[:120])
+        print("UYARI: JSON ayrıştırma hatası:", e)
+        send_admin_alert("⚠️ <b>Sonsuz Kuyruk Uyarısı:</b> JSON işleme hatası -> " + str(e)[:120])
 
 def extract_tool_url(item: dict) -> str:
     """Önce item['url'] alanına bakar, yoksa tg_text içindeki gerçek web adresini otomatik çeker."""
@@ -271,12 +297,11 @@ def fetch_real_website_screenshot(target_url: str, box_w: int, box_h: int) -> Im
     if not target_url:
         return None
     shot_url = f"https://s0.wp.com/mshots/v1/{quote(target_url, safe='')}?w=1280&h=800"
-    headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AIKisayolBot/5.0"}
+    headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AIKisayolBot/5.1"}
 
     for attempt in range(2):
         try:
             r = HTTP.get(shot_url, headers=headers, timeout=18)
-            # WordPress mShots ilk oluşturmada küçük 'Generating...' placeholder döndürebilir (<18KB), 2. denemede gerçek resim gelir
             if r.ok and len(r.content) > 22000:
                 img = Image.open(BytesIO(r.content)).convert("RGB")
                 img = img.resize((box_w, box_h), Image.Resampling.LANCZOS)
@@ -318,7 +343,6 @@ def commit_queue_pop(slot_name: str):
     with open(QUEUE_FILE, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
 
-    # Kuyruk azaldıysa bir sonraki turu beklemeden hemen şimdi yedekleri üret
     auto_refill_queue_if_low(min_threshold=3)
 
 def save_to_history(topic_summary: str):
@@ -384,11 +408,9 @@ def draw_dynamic_browser_card(
     inner_w = inner_x2 - inner_x1
     inner_h = inner_y2 - inner_y1
 
-    # Gerçek web sitesi ekran görüntüsü varsa Sahne 1'de bulanık (merak), Sahne 2'de kristal netliğinde göster
     if site_screenshot is not None and step_num in (1, 2):
         shot_resized = site_screenshot.resize((inner_w, inner_h), Image.Resampling.LANCZOS)
         if step_num == 1:
-            # Merak kancası için sansürlü/bulanık canlı site önizlemesi + kilit rozeti
             blurred = shot_resized.filter(ImageFilter.GaussianBlur(14))
             canvas.paste(blurred, (inner_x1, inner_y1))
             overlay = Image.new("RGBA", (inner_w, inner_h), (8, 10, 16, 135))
@@ -399,7 +421,6 @@ def draw_dynamic_browser_card(
             draw.rounded_rectangle([bx, by, bx + badge_w, by + badge_h], radius=16, fill=accent)
             draw.text((bx + 36, by + 18), "CANLI SİTE AÇILIYOR... >>>", fill=theme["accent_text"], font=font_ui_bold)
         else:
-            # Sahne 2: Gerçek web sitesinin net arayüzü + alt bilgi şeridi
             canvas.paste(shot_resized, (inner_x1, inner_y1))
             strip_h = 46
             strip = Image.new("RGBA", (inner_w, strip_h), (8, 11, 18, 220))
@@ -407,7 +428,6 @@ def draw_dynamic_browser_card(
             draw.text((inner_x1 + 18, inner_y2 - strip_h + 11), "CANLI ARAYÜZ: " + tr_upper(tool_name) + " (ÜCRETSİZ ERİŞİM)", fill=secondary, font=font_url)
         return
 
-    # Yedek arayüz kartları (Prompt paylaşımları veya screenshot yanıt vermeyen siteler için)
     if step_num == 1:
         mid = (x1 + x2) // 2
         draw.rounded_rectangle([x1 + 22, content_y, mid - 10, y2 - 20], radius=16, fill=(30, 20, 24), outline=(255, 56, 76, 110), width=2)
@@ -498,7 +518,6 @@ def render_high_retention_frame(
     wrapped_sub = textwrap.fill(clean_sub, width=36)
     draw.multiline_text((74, max(cur_y + 14, 735)), wrapped_sub, fill=(205, 215, 232), font=font_sub, spacing=12)
 
-    # Gerçek Web Sitesi Ekran Görüntülü Geniş Tarayıcı Kartı
     draw_dynamic_browser_card(
         canvas=canvas,
         draw=draw,
@@ -528,7 +547,7 @@ def render_high_retention_frame(
 def fetch_automatic_background_track(duration_sec: float, scene_transitions: list) -> AudioFileClip:
     candidates = AUTO_MUSIC_URLS[:]
     random.shuffle(candidates)
-    headers = {"User-Agent": "AIKisayolBot/5.0 (https://t.me/aikisayol)"}
+    headers = {"User-Agent": "AIKisayolBot/5.1 (https://t.me/aikisayol)"}
 
     for url in candidates:
         try:
@@ -826,7 +845,7 @@ def publish_story_to_instagram():
     print("Instagram Otomatik Story yayınlandı!")
 
 if __name__ == "__main__":
-    print("Bot başlatıldı (Canlı Web Screenshot + Sonsuz Kuyruk V5) -> Slot:", slot, "Mod:", mode)
+    print("Bot başlatıldı (Canlı Web Screenshot + Sonsuz Kuyruk V5.1) -> Slot:", slot, "Mod:", mode)
     if mode == "prepare":
         item, _ = peek_queue(slot)
         topic_title = item.get("topic", slot + "_yayini")
