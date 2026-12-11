@@ -65,31 +65,31 @@ AUTO_MUSIC_URLS = [
 
 SLOT_THEMES = {
     "sabah": {
-        "bg": (8, 9, 13),
-        "surface": (17, 20, 28),
-        "accent": (255, 196, 0),
-        "accent_text": (12, 13, 18),
-        "secondary": (46, 213, 115),
-        "glow": (255, 196, 0, 70),
-        "tag": "GİZLİ VERİMLİLİK ARACI"
+        "bg": (7, 9, 13),
+        "surface": (16, 20, 29),
+        "accent": (255, 204, 0),         # Yüksek Dikkat Sarısı
+        "accent_text": (10, 11, 15),
+        "secondary": (0, 230, 118),
+        "glow": (255, 204, 0, 85),
+        "tag": "KİMSENİN PAYLAŞMADIĞI SİTE"
     },
     "ogle": {
-        "bg": (7, 10, 17),
-        "surface": (15, 22, 36),
-        "accent": (0, 229, 255),
-        "accent_text": (8, 14, 22),
-        "secondary": (124, 77, 255),
-        "glow": (0, 229, 255, 70),
-        "tag": "KOPYALA-YAPIŞTIR KOMUT"
+        "bg": (6, 10, 18),
+        "surface": (14, 21, 36),
+        "accent": (0, 229, 255),         # Elektrik Siyan
+        "accent_text": (6, 12, 20),
+        "secondary": (255, 204, 0),
+        "glow": (0, 229, 255, 85),
+        "tag": "KOPYALA & ANINDA ÇALIŞTIR"
     },
     "aksam": {
-        "bg": (10, 7, 12),
-        "surface": (20, 15, 25),
-        "accent": (255, 71, 87),
+        "bg": (10, 6, 12),
+        "surface": (21, 14, 26),
+        "accent": (255, 56, 76),         # Viral Kırmızı
         "accent_text": (255, 255, 255),
-        "secondary": (255, 165, 2),
-        "glow": (255, 71, 87, 75),
-        "tag": "KİMSENİN BİLMEDİĞİ AI"
+        "secondary": (0, 230, 118),
+        "glow": (255, 56, 76, 90),
+        "tag": "BU SİTEYİ MUTLAKA KAYDET"
     }
 }
 
@@ -174,62 +174,80 @@ def save_to_history(topic_summary: str):
     with open(HISTORY_FILE, "a", encoding="utf-8") as f:
         f.write(topic_summary.strip() + "\n")
 
-def draw_browser_mockup(draw: ImageDraw.Draw, x1: int, y1: int, x2: int, y2: int, step_num: int, tool_name: str, theme: dict):
+def split_dynamic_chunks(text: str, words_per_chunk: int = 3) -> list:
+    """Metni 3'er kelimelik hızlı, gözü yormayan ve sürekli ekranı değiştiren parçalara böler."""
+    words = text.strip().split()
+    if len(words) <= words_per_chunk:
+        return [text.strip()]
+    chunks = [" ".join(words[i:i + words_per_chunk]) for i in range(0, len(words), words_per_chunk)]
+    if len(chunks) > 1 and len(chunks[-1].split()) == 1:
+        chunks[-2] = chunks[-2] + " " + chunks[-1]
+        chunks.pop()
+    return chunks[:4]
+
+def draw_dynamic_browser_card(draw: ImageDraw.Draw, x1: int, y1: int, x2: int, y2: int, step_num: int, sub_idx: int, total_subs: int, tool_name: str, theme: dict):
     accent = theme["accent"]
     secondary = theme["secondary"]
 
-    draw.rounded_rectangle([x1, y1, x2, y2], radius=24, fill=(13, 16, 23), outline=(255, 255, 255, 45), width=2)
-    draw.rounded_rectangle([x1, y1, x2, y1 + 48], radius=24, fill=(24, 28, 38))
-    draw.rectangle([x1, y1 + 24, x2, y1 + 48], fill=(24, 28, 38))
+    draw.rounded_rectangle([x1, y1, x2, y2], radius=24, fill=(12, 15, 22), outline=(255, 255, 255, 55), width=2)
+    draw.rounded_rectangle([x1, y1, x2, y1 + 48], radius=24, fill=(24, 29, 40))
+    draw.rectangle([x1, y1 + 24, x2, y1 + 48], fill=(24, 29, 40))
 
     for idx, col in enumerate([(255, 95, 86), (255, 189, 46), (39, 201, 63)]):
         cx = x1 + 26 + idx * 22
         draw.ellipse([cx - 6, y1 + 18, cx + 6, y1 + 30], fill=col)
 
-    font_url = load_font(19, bold=True)
-    font_ui_bold = load_font(23, bold=True)
-    font_ui_sm = load_font(19, bold=False)
+    font_url = load_font(20, bold=True)
+    font_ui_bold = load_font(24, bold=True)
+    font_ui_sm = load_font(20, bold=False)
 
-    url_text = "https://••••••••••••.ai  (Ücretsiz)" if step_num == 1 else "https://" + tool_name.lower().replace(" ", "") + ".ai"
-    draw.rounded_rectangle([x1 + 110, y1 + 10, x2 - 24, y1 + 38], radius=10, fill=(12, 14, 20))
-    draw.text((x1 + 126, y1 + 14), url_text, fill=(170, 180, 198), font=font_url)
+    # Adres çubuğu: Sahne 1'de merak için sansürlü, Sahne 2-3'te açık
+    if step_num == 1:
+        url_text = "https://[SİTE ADI SONRAKİ SANİYEDE]"
+        url_col = accent
+    else:
+        url_text = "https://" + tool_name.lower().replace(" ", "") + ".ai  (ÜCRETSİZ)"
+        url_col = secondary
+
+    draw.rounded_rectangle([x1 + 110, y1 + 10, x2 - 24, y1 + 38], radius=10, fill=(10, 13, 19))
+    draw.text((x1 + 126, y1 + 13), url_text, fill=url_col, font=font_url)
 
     body_y = y1 + 66
+    # Dinamik ilerleme çubuğu (Her alt karede doluluk artar, videoya canlılık katar)
+    prog_ratio = min(1.0, (sub_idx + 1) / max(1, total_subs))
+    bar_w = int((x2 - x1 - 44) * prog_ratio)
+    draw.rounded_rectangle([x1 + 22, body_y, x2 - 22, body_y + 12], radius=6, fill=(28, 34, 48))
+    draw.rounded_rectangle([x1 + 22, body_y, x1 + 22 + bar_w, body_y + 12], radius=6, fill=accent)
+
+    content_y = body_y + 28
     if step_num == 1:
         mid = (x1 + x2) // 2
-        draw.rounded_rectangle([x1 + 20, body_y, mid - 10, y2 - 20], radius=16, fill=(28, 22, 26), outline=(255, 71, 87, 90), width=1)
-        draw.text((x1 + 36, body_y + 16), "ESKİ YÖNTEM", fill=(255, 107, 129), font=font_url)
-        draw.text((x1 + 36, body_y + 52), "• Saatlerce uğraş", fill=(180, 185, 195), font=font_ui_sm)
-        draw.text((x1 + 36, body_y + 84), "• Pahalı abonelikler", fill=(180, 185, 195), font=font_ui_sm)
-        draw.text((x1 + 36, body_y + 116), "• Karmaşık programlar", fill=(180, 185, 195), font=font_ui_sm)
+        draw.rounded_rectangle([x1 + 22, content_y, mid - 10, y2 - 20], radius=16, fill=(30, 20, 24), outline=(255, 56, 76, 110), width=2)
+        draw.text((x1 + 38, content_y + 14), "MANUEL YÖNTEM", fill=(255, 95, 110), font=font_url)
+        draw.text((x1 + 38, content_y + 52), "X  2+ Saat Zaman Kaybı", fill=(195, 200, 210), font=font_ui_sm)
+        draw.text((x1 + 38, content_y + 88), "X  Pahalı Abonelikler", fill=(195, 200, 210), font=font_ui_sm)
 
-        draw.rounded_rectangle([mid + 10, body_y, x2 - 20, y2 - 20], radius=16, fill=(18, 32, 28), outline=(46, 213, 115, 120), width=2)
-        draw.text((mid + 26, body_y + 16), "BU AI ARACI İLE", fill=secondary, font=font_url)
-        draw.text((mid + 26, body_y + 52), "• Tek tıkla 15 saniye", fill=(255, 255, 255), font=font_ui_sm)
-        draw.text((mid + 26, body_y + 84), "• Tamamen ücretsiz", fill=(255, 255, 255), font=font_ui_sm)
-        draw.text((mid + 26, body_y + 116), "• Kurulum gerekmez", fill=(255, 255, 255), font=font_ui_sm)
+        draw.rounded_rectangle([mid + 10, content_y, x2 - 22, y2 - 20], radius=16, fill=(16, 34, 28), outline=secondary, width=2)
+        draw.text((mid + 26, content_y + 14), "BU AI KISAYOLU", fill=secondary, font=font_url)
+        draw.text((mid + 26, content_y + 52), "✓  Sadece 15 Saniye", fill=(255, 255, 255), font=font_ui_sm)
+        draw.text((mid + 26, content_y + 88), "✓  %100 Ücretsiz Plan", fill=(255, 255, 255), font=font_ui_sm)
 
     elif step_num == 2:
-        draw.rounded_rectangle([x1 + 20, body_y, x2 - 20, body_y + 68], radius=14, fill=(22, 27, 38), outline=accent, width=1)
-        draw.text((x1 + 38, body_y + 20), "KOMUT: Tek tıkla profesyonel sonuç üret...", fill=(235, 240, 250), font=font_ui_sm)
-        draw.rounded_rectangle([x2 - 165, body_y + 12, x2 - 32, body_y + 56], radius=10, fill=accent)
-        draw.text((x2 - 144, body_y + 22), "ÇALIŞTIR", fill=theme["accent_text"], font=font_url)
-
-        draw.text((x1 + 24, body_y + 88), "DURUM: %100 TAMAMLANDI (ÜCRETSİZ PLAN)", fill=secondary, font=font_url)
-        draw.rounded_rectangle([x1 + 20, body_y + 122, x2 - 20, body_y + 144], radius=11, fill=(32, 38, 52))
-        draw.rounded_rectangle([x1 + 20, body_y + 122, x2 - 20, body_y + 144], radius=11, fill=secondary)
+        draw.text((x1 + 26, content_y + 6), "AKTİF ARAÇ: " + tr_upper(tool_name), fill=(255, 255, 255), font=font_ui_bold)
+        draw.text((x1 + 26, content_y + 48), "• Kurulum veya kredi kartı gerekmez", fill=(195, 205, 222), font=font_ui_sm)
+        draw.text((x1 + 26, content_y + 84), "• Tarayıcıdan tek tıkla anında çalışır", fill=(195, 205, 222), font=font_ui_sm)
 
     else:
-        draw.rounded_rectangle([x1 + 20, body_y, x2 - 20, y2 - 20], radius=16, fill=(22, 28, 42), outline=accent, width=2)
-        draw.text((x1 + 38, body_y + 18), "TELEGRAM ARŞİVİ: t.me/aikisayol", fill=accent, font=font_ui_bold)
-        draw.text((x1 + 38, body_y + 62), "1. Yoruma 'AI' yaz veya profile gir", fill=(225, 232, 245), font=font_ui_sm)
-        draw.text((x1 + 38, body_y + 96), "2. Telegram'da sabitlenen rehberi aç", fill=(225, 232, 245), font=font_ui_sm)
-        draw.text((x1 + 38, body_y + 130), "3. Doğrudan site linkini ve komutu kopyala", fill=secondary, font=font_url)
+        draw.rounded_rectangle([x1 + 22, content_y, x2 - 22, y2 - 20], radius=16, fill=(20, 26, 40), outline=accent, width=2)
+        draw.text((x1 + 38, content_y + 14), "YORUMA 'LİNK' YAZ  >>>  DM'DEN AL!", fill=accent, font=font_ui_bold)
+        draw.text((x1 + 38, content_y + 56), "Veya profildeki Telegram kanalından (t.me/aikisayol)", fill=(230, 236, 248), font=font_ui_sm)
+        draw.text((38 + x1, content_y + 90), "doğrudan tıklanabilir linke anında ulaş!", fill=secondary, font=font_url)
 
-def render_viral_scrollstop_frame(
+def render_high_retention_frame(
     step_num: int,
     total_steps: int,
-    headline: str,
+    chunks: list,
+    active_chunk_idx: int,
     subtext: str,
     tool_name: str,
     img_path: str,
@@ -241,12 +259,13 @@ def render_viral_scrollstop_frame(
     canvas = Image.new("RGBA", (width, height), (*theme["bg"], 255))
     glow = Image.new("RGBA", (width, height), (0, 0, 0, 0))
     gdraw = ImageDraw.Draw(glow)
-    gdraw.ellipse([120, 160, width - 120, 960], fill=theme["glow"])
-    glow = glow.filter(ImageFilter.GaussianBlur(160))
+    gdraw.ellipse([100, 140, width - 100, 940], fill=theme["glow"])
+    glow = glow.filter(ImageFilter.GaussianBlur(150))
     canvas = Image.alpha_composite(canvas, glow)
 
     draw = ImageDraw.Draw(canvas)
 
+    # Üst İlerleme Çubukları
     seg_gap = 16
     seg_w = (width - 140 - (seg_gap * (total_steps - 1))) // total_steps
     for s in range(total_steps):
@@ -254,102 +273,73 @@ def render_viral_scrollstop_frame(
         fill_col = accent if s < step_num else (45, 50, 64)
         draw.rounded_rectangle([sx, 140, sx + seg_w, 152], radius=6, fill=fill_col)
 
+    # Üst Dikkat Bandı
     font_tag = load_font(24, bold=True)
     tag_text = tr_upper(strip_unsupported_chars(theme["tag"]))
     tbbox = draw.textbbox((0, 0), tag_text, font=font_tag)
     tw = (tbbox[2] - tbbox[0]) + 48
-    draw.rounded_rectangle([70, 195, 70 + tw, 250], radius=12, fill=accent)
-    draw.text((94, 209), tag_text, fill=theme["accent_text"], font=font_tag)
+    draw.rounded_rectangle([70, 192, 70 + tw, 248], radius=12, fill=accent)
+    draw.text((94, 206), tag_text, fill=theme["accent_text"], font=font_tag)
+    draw.text((width - 275, 206), "@aikisayol.ai", fill=(175, 185, 205), font=font_tag)
 
-    draw.text((width - 275, 209), "@aikisayol.ai", fill=(165, 175, 195), font=font_tag)
+    # Kelime-Kelime Vurgulu Dinamik Karaoke Manşet (Hormozi Stili)
+    font_active = load_font(68, bold=True)
+    font_inactive = load_font(56, bold=True)
+    cur_y = 285
 
-    clean_headline = tr_upper(strip_unsupported_chars(headline))
-    font_hero = load_font(66, bold=True)
-    wrapped_hero = textwrap.fill(clean_headline, width=19)
-    draw.multiline_text((70, 290), wrapped_hero, fill=(255, 255, 255), font=font_hero, spacing=18)
+    for c_idx, ch_text in enumerate(chunks):
+        is_active = (c_idx == active_chunk_idx)
+        clean_ch = tr_upper(strip_unsupported_chars(ch_text))
+        wrapped = textwrap.fill(clean_ch, width=18)
+        fnt = font_active if is_active else font_inactive
 
-    h_bbox = draw.multiline_textbbox((70, 290), wrapped_hero, font=font_hero, spacing=18)
-    next_y = h_bbox[3] + 34
+        bbox = draw.multiline_textbbox((0, 0), wrapped, font=fnt, spacing=14)
+        th = bbox[3] - bbox[1]
+        pad_v = 18 if is_active else 6
+        bh = th + pad_v * 2
 
+        if is_active:
+            draw.rounded_rectangle([70, cur_y, width - 70, cur_y + bh], radius=20, fill=accent)
+            draw.multiline_text((98, cur_y + pad_v - 4), wrapped, fill=theme["accent_text"], font=fnt, spacing=14)
+        else:
+            draw.multiline_text((94, cur_y + pad_v), wrapped, fill=(140, 150, 172), font=fnt, spacing=12)
+
+        cur_y += bh + 12
+
+    # Alt Açıklama Metni
     clean_sub = strip_unsupported_chars(subtext)
-    font_sub = load_font(36, bold=False)
-    wrapped_sub = textwrap.fill(clean_sub, width=34)
-    draw.multiline_text((70, next_y), wrapped_sub, fill=(195, 205, 222), font=font_sub, spacing=14)
+    font_sub = load_font(34, bold=False)
+    wrapped_sub = textwrap.fill(clean_sub, width=35)
+    draw.multiline_text((74, max(cur_y + 18, 765)), wrapped_sub, fill=(205, 215, 232), font=font_sub, spacing=12)
 
-    draw_browser_mockup(draw, 70, 960, width - 70, 1265, step_num, strip_unsupported_chars(tool_name), theme)
+    # Dinamik Tarayıcı & İlerleme Kartı
+    draw_dynamic_browser_card(
+        draw, 70, 965, width - 70, 1255,
+        step_num=step_num,
+        sub_idx=active_chunk_idx,
+        total_subs=len(chunks),
+        tool_name=strip_unsupported_chars(tool_name),
+        theme=theme
+    )
 
-    draw.rounded_rectangle([70, 1315, width - 70, 1445], radius=22, fill=theme["surface"], outline=(255, 255, 255, 35), width=2)
-    font_cta_big = load_font(28, bold=True)
+    # Alt Yorum & Kaydetme Tetikleyicisi
+    draw.rounded_rectangle([70, 1305, width - 70, 1440], radius=22, fill=theme["surface"], outline=accent, width=2)
+    font_cta_big = load_font(29, bold=True)
     font_cta_sm = load_font(23, bold=False)
 
     if step_num < 3:
-        draw.text((100, 1340), "SONRAKİ SANİYEDE SİTENİN ADINI GÖSTERİYORUM  >>>", fill=accent, font=font_cta_big)
-        draw.text((100, 1388), "Kaybolmaması için sağ alttan Kaydetmeyi unutma", fill=(180, 190, 210), font=font_cta_sm)
+        draw.text((100, 1332), "SİTENİN ADINI SONRAKİ SANİYEDE VERİYORUM  >>>", fill=accent, font=font_cta_big)
+        draw.text((100, 1382), "Kaybolmaması için sağ alttan Kaydetmeyi unutma", fill=(190, 200, 218), font=font_cta_sm)
     else:
-        draw.text((100, 1340), "YORUMA 'AI' YAZ VEYA TELEGRAM'DAN HEMEN AL!", fill=accent, font=font_cta_big)
-        draw.text((100, 1388), "Doğrudan link profildeki t.me/aikisayol kanalında sabitlendi", fill=(230, 236, 248), font=font_cta_sm)
+        draw.text((100, 1332), "YORUMA 'LİNK' YAZ  >>>  DM'DEN HEMEN ATAYIM!", fill=accent, font=font_cta_big)
+        draw.text((100, 1382), "Tüm linkler aynı anda t.me/aikisayol kanalında paylaşıldı", fill=(235, 240, 250), font=font_cta_sm)
 
     canvas.convert("RGB").save(img_path, "JPEG", quality=95)
-
-def create_autonomous_story_image(item: dict, output_path: str, slot_name: str):
-    """Instagram Story (1080x1920) için otomatik paylaşılacak trafik ve etkileşim görseli üretir."""
-    theme = SLOT_THEMES.get(slot_name, SLOT_THEMES["aksam"])
-    accent = theme["accent"]
-    secondary = theme["secondary"]
-    topic = strip_unsupported_chars(item.get("topic", "Yeni AI Aracı"))
-    hook = strip_unsupported_chars(item.get("hook", item.get("s1", "Bu ücretsiz yapay zeka saatlerini kurtaracak!")))
-    solution = strip_unsupported_chars(item.get("solution", item.get("s2", topic + " ile işlemlerini saniyeler içinde tamamla.")))
-
-    width, height = 1080, 1920
-    canvas = Image.new("RGBA", (width, height), (*theme["bg"], 255))
-    glow = Image.new("RGBA", (width, height), (0, 0, 0, 0))
-    gdraw = ImageDraw.Draw(glow)
-    gdraw.ellipse([80, 180, width - 80, 1080], fill=theme["glow"])
-    glow = glow.filter(ImageFilter.GaussianBlur(170))
-    canvas = Image.alpha_composite(canvas, glow)
-
-    draw = ImageDraw.Draw(canvas)
-    draw.rounded_rectangle([64, 210, width - 64, 1610], radius=44, fill=theme["surface"], outline=accent, width=3)
-
-    font_badge = load_font(25, bold=True)
-    font_hero = load_font(60, bold=True)
-    font_sub = load_font(34, bold=False)
-    font_tool = load_font(32, bold=True)
-    font_cta = load_font(27, bold=True)
-
-    # Üst rozet
-    draw.rounded_rectangle([110, 270, 525, 332], radius=14, fill=accent)
-    draw.text((136, 286), "YENİ AI KISAYOLU YAYINDA", fill=theme["accent_text"], font=font_badge)
-
-    # Ana Manşet
-    wrapped_hook = textwrap.fill(tr_upper(hook), width=19)
-    draw.multiline_text((110, 385), wrapped_hook, fill=(255, 255, 255), font=font_hero, spacing=18)
-
-    hb = draw.multiline_textbbox((110, 385), wrapped_hook, font=font_hero, spacing=18)
-    sub_y = hb[3] + 38
-
-    # Açıklama
-    wrapped_sol = textwrap.fill(solution, width=32)
-    draw.multiline_text((110, sub_y), wrapped_sol, fill=(195, 206, 225), font=font_sub, spacing=14)
-
-    # Orta-Alt Araç & Telegram Yönlendirme Kutusu
-    box_y1, box_y2 = 1115, 1415
-    draw.rounded_rectangle([110, box_y1, width - 110, box_y2], radius=28, fill=(10, 14, 22), outline=secondary, width=2)
-    draw.text((146, box_y1 + 28), "ARAÇ ADI: " + tr_upper(topic), fill=secondary, font=font_tool)
-    draw.text((146, box_y1 + 88), "1. Son Reels videosunu izle & kaydet", fill=(230, 236, 248), font=font_badge)
-    draw.text((146, box_y1 + 136), "2. Doğrudan link & komut profildeki", fill=(230, 236, 248), font=font_badge)
-    draw.text((146, box_y1 + 180), "   Telegram kanalında (t.me/aikisayol)", fill=accent, font=font_cta)
-
-    # Alt CTA
-    draw.rounded_rectangle([110, 1465, width - 110, 1550], radius=20, fill=accent)
-    draw.text((168, 1492), "PROFİLE GİR  >>>  TELEGRAM LİNKİNE TIKLA", fill=theme["accent_text"], font=font_cta)
-
-    canvas.convert("RGB").save(output_path, "JPEG", quality=95)
 
 def fetch_automatic_background_track(duration_sec: float, scene_transitions: list) -> AudioFileClip:
     candidates = AUTO_MUSIC_URLS[:]
     random.shuffle(candidates)
-    headers = {"User-Agent": "AIKisayolBot/3.1 (https://t.me/aikisayol)"}
+    headers = {"User-Agent": "AIKisayolBot/4.0 (https://t.me/aikisayol)"}
 
     for url in candidates:
         try:
@@ -381,16 +371,17 @@ def fetch_automatic_background_track(duration_sec: float, scene_transitions: lis
             bass = math.sin(2 * math.pi * 58.27 * t) * 0.58 * beat_env
             whoosh = 0.0
             for tr in scene_transitions:
-                if 0.0 <= (t - tr) <= 0.20:
-                    prog = (t - tr) / 0.20
-                    freq = 300.0 + 840.0 * prog
-                    whoosh += math.sin(2 * math.pi * freq * t) * math.sin(math.pi * prog) * 0.42
+                if 0.0 <= (t - tr) <= 0.18:
+                    prog = (t - tr) / 0.18
+                    freq = 320.0 + 880.0 * prog
+                    whoosh += math.sin(2 * math.pi * freq * t) * math.sin(math.pi * prog) * 0.45
             val = int(max(-32767, min(32767, (ping + bass + whoosh) * 32767 * 0.26)))
             frames.extend(struct.pack("<h", val))
         wf.writeframes(frames)
     return AudioFileClip("bg_music.wav").set_duration(duration_sec)
 
-def create_autonomous_viral_reels(item: dict, output_video: str, slot_name: str):
+def create_high_retention_loop_reels(item: dict, output_video: str, slot_name: str):
+    """6.5-7.5 saniyelik yüksek döngü (loop) ve kelime-kelime animasyonlu Reels üretir."""
     theme = SLOT_THEMES.get(slot_name, SLOT_THEMES["aksam"])
     topic = item.get("topic", "AI Kısayol")
     hook = item.get("hook", item.get("s1", "Bu ücretsiz yapay zeka saatlerini kurtaracak!"))
@@ -399,18 +390,18 @@ def create_autonomous_viral_reels(item: dict, output_video: str, slot_name: str)
     scenes_data = [
         {
             "headline": hook,
-            "subtext": "Çoğu kişi bunu hâlâ manuel yaparak saatlerini kaybediyor. Çözümü tamamen ücretsiz:",
-            "dur": 2.8
+            "subtext": "Çoğu kişi bunu hâlâ manuel yaparak saatlerini kaybediyor:",
+            "chunk_dur": 0.72
         },
         {
             "headline": "SİTENİN ADI: " + topic,
             "subtext": solution,
-            "dur": 3.1
+            "chunk_dur": 0.78
         },
         {
-            "headline": "ÜCRETSİZ ERİŞİM LİNKİ HAZIR",
-            "subtext": "Yoruma 'AI' yaz veya profildeki Telegram kanalından (t.me/aikisayol) tek tıkla aç.",
-            "dur": 2.4
+            "headline": "YORUMA LİNK YAZ HEMEN ATAYIM",
+            "subtext": "Doğrudan tıklanabilir link profildeki Telegram kanalında da sabitlendi.",
+            "chunk_dur": 0.70
         }
     ]
 
@@ -421,31 +412,85 @@ def create_autonomous_viral_reels(item: dict, output_video: str, slot_name: str)
     for idx, sc in enumerate(scenes_data):
         if idx > 0:
             transition_times.append(elapsed)
-        frame_file = f"viral_scene_{idx}.jpg"
-        render_viral_scrollstop_frame(
-            step_num=idx + 1,
-            total_steps=len(scenes_data),
-            headline=sc["headline"],
-            subtext=sc["subtext"],
-            tool_name=topic,
-            img_path=frame_file,
-            theme=theme
-        )
-        dur = sc["dur"]
-        clip = (
-            ImageClip(frame_file)
-            .set_duration(dur)
-            .resize(lambda t, d=dur: 1.0 + 0.035 * (t / d))
-            .set_position("center")
-        )
-        clips.append(clip)
-        elapsed += dur
+
+        chunks = split_dynamic_chunks(sc["headline"], words_per_chunk=3)
+        cdur = sc["chunk_dur"]
+
+        for c_idx in range(len(chunks)):
+            frame_file = f"ret_scene_{idx}_{c_idx}.jpg"
+            render_high_retention_frame(
+                step_num=idx + 1,
+                total_steps=len(scenes_data),
+                chunks=chunks,
+                active_chunk_idx=c_idx,
+                subtext=sc["subtext"],
+                tool_name=topic,
+                img_path=frame_file,
+                theme=theme
+            )
+            clip = (
+                ImageClip(frame_file)
+                .set_duration(cdur)
+                .resize(lambda t, d=cdur, bz=1.0 + 0.012 * c_idx: bz + 0.022 * (t / d))
+                .set_position("center")
+            )
+            clips.append(clip)
+            elapsed += cdur
 
     video_concat = concatenate_videoclips(clips, method="compose")
     bg_audio = fetch_automatic_background_track(video_concat.duration, transition_times)
 
     final_video = video_concat.set_audio(bg_audio)
     final_video.write_videofile(output_video, fps=24, codec="libx264", audio_codec="aac", verbose=False, logger=None)
+
+def create_autonomous_story_image(item: dict, output_path: str, slot_name: str):
+    theme = SLOT_THEMES.get(slot_name, SLOT_THEMES["aksam"])
+    accent = theme["accent"]
+    secondary = theme["secondary"]
+    topic = strip_unsupported_chars(item.get("topic", "Yeni AI Aracı"))
+    hook = strip_unsupported_chars(item.get("hook", item.get("s1", "Bu ücretsiz yapay zeka saatlerini kurtaracak!")))
+    solution = strip_unsupported_chars(item.get("solution", item.get("s2", topic + " ile işlemlerini saniyeler içinde tamamla.")))
+
+    width, height = 1080, 1920
+    canvas = Image.new("RGBA", (width, height), (*theme["bg"], 255))
+    glow = Image.new("RGBA", (width, height), (0, 0, 0, 0))
+    gdraw = ImageDraw.Draw(glow)
+    gdraw.ellipse([80, 180, width - 80, 1080], fill=theme["glow"])
+    glow = glow.filter(ImageFilter.GaussianBlur(170))
+    canvas = Image.alpha_composite(canvas, glow)
+
+    draw = ImageDraw.Draw(canvas)
+    draw.rounded_rectangle([64, 210, width - 64, 1610], radius=44, fill=theme["surface"], outline=accent, width=3)
+
+    font_badge = load_font(25, bold=True)
+    font_hero = load_font(60, bold=True)
+    font_sub = load_font(34, bold=False)
+    font_tool = load_font(32, bold=True)
+    font_cta = load_font(27, bold=True)
+
+    draw.rounded_rectangle([110, 270, 525, 332], radius=14, fill=accent)
+    draw.text((136, 286), "YENİ AI KISAYOLU YAYINDA", fill=theme["accent_text"], font=font_badge)
+
+    wrapped_hook = textwrap.fill(tr_upper(hook), width=19)
+    draw.multiline_text((110, 385), wrapped_hook, fill=(255, 255, 255), font=font_hero, spacing=18)
+
+    hb = draw.multiline_textbbox((110, 385), wrapped_hook, font=font_hero, spacing=18)
+    sub_y = hb[3] + 38
+
+    wrapped_sol = textwrap.fill(solution, width=32)
+    draw.multiline_text((110, sub_y), wrapped_sol, fill=(195, 206, 225), font=font_sub, spacing=14)
+
+    box_y1, box_y2 = 1115, 1415
+    draw.rounded_rectangle([110, box_y1, width - 110, box_y2], radius=28, fill=(10, 14, 22), outline=secondary, width=2)
+    draw.text((146, box_y1 + 28), "ARAÇ ADI: " + tr_upper(topic), fill=secondary, font=font_tool)
+    draw.text((146, box_y1 + 88), "1. Son Reels videosuna 'LİNK' yorumu at", fill=(230, 236, 248), font=font_badge)
+    draw.text((146, box_y1 + 136), "2. Doğrudan link & komut profildeki", fill=(230, 236, 248), font=font_badge)
+    draw.text((146, box_y1 + 180), "   Telegram kanalında (t.me/aikisayol)", fill=accent, font=font_cta)
+
+    draw.rounded_rectangle([110, 1465, width - 110, 1550], radius=20, fill=accent)
+    draw.text((168, 1492), "PROFİLE GİR  >>>  TELEGRAM LİNKİNE TIKLA", fill=theme["accent_text"], font=font_cta)
+
+    canvas.convert("RGB").save(output_path, "JPEG", quality=95)
 
 def send_telegram_message(text: str):
     base = "https://api.telegram.org"
@@ -500,7 +545,6 @@ def publish_reels_to_instagram():
     ts = int(time.time())
 
     video_url = raw_base + "/" + GITHUB_REPO + "/main/reels_post.mp4?v=" + str(ts)
-    print("Reels Video URL:", video_url)
     payload = {
         "media_type": "REELS",
         "video_url": video_url,
@@ -511,7 +555,6 @@ def publish_reels_to_instagram():
 
     r1 = HTTP.post(create_url, data=payload, timeout=30)
     if not r1.ok:
-        print("INSTAGRAM REELS KONTEYNER HATASI:", r1.status_code, r1.text)
         raise RuntimeError("Instagram Reels konteyner hatası: " + r1.text)
     creation_id = r1.json()["id"]
 
@@ -524,20 +567,17 @@ def publish_reels_to_instagram():
         "access_token": IG_ACCESS_TOKEN
     }, timeout=30)
     if not r2.ok:
-        print("INSTAGRAM REELS YAYINLAMA HATASI:", r2.status_code, r2.text)
         raise RuntimeError("Instagram Reels yayınlama hatası: " + r2.text)
 
-    print("Instagram Tam Otonom Reels başarıyla yayınlandı!")
+    print("Instagram Yüksek İzlenmeli Loop Reels yayınlandı!")
 
 def publish_story_to_instagram():
-    """Oluşturulan story_post.jpg görselini Instagram Hikayesine otomatik yayınlar."""
     graph_base = "https://graph.facebook.com"
     raw_base = "https://raw.githubusercontent.com"
     create_url = graph_base + "/v21.0/" + IG_USER_ID + "/media"
     ts = int(time.time())
 
     image_url = raw_base + "/" + GITHUB_REPO + "/main/story_post.jpg?v=" + str(ts)
-    print("Story Görsel URL:", image_url)
     payload = {
         "media_type": "STORIES",
         "image_url": image_url,
@@ -546,7 +586,6 @@ def publish_story_to_instagram():
 
     r1 = HTTP.post(create_url, data=payload, timeout=30)
     if not r1.ok:
-        print("INSTAGRAM STORY KONTEYNER HATASI:", r1.status_code, r1.text)
         raise RuntimeError("Instagram Story konteyner hatası: " + r1.text)
     creation_id = r1.json()["id"]
 
@@ -559,28 +598,27 @@ def publish_story_to_instagram():
         "access_token": IG_ACCESS_TOKEN
     }, timeout=30)
     if not r2.ok:
-        print("INSTAGRAM STORY YAYINLAMA HATASI:", r2.status_code, r2.text)
         raise RuntimeError("Instagram Story yayınlama hatası: " + r2.text)
 
-    print("Instagram Tam Otonom Story başarıyla yayınlandı!")
+    print("Instagram Otomatik Story yayınlandı!")
 
 if __name__ == "__main__":
-    print("Bot başlatıldı (100% Tam Otonom Reels + Story Modu) -> Slot:", slot, "Mod:", mode)
+    print("Bot başlatıldı (Yüksek İzlenme Loop V4 + Otomatik Story) -> Slot:", slot, "Mod:", mode)
     if mode == "prepare":
         item, _ = peek_queue(slot)
         topic_title = item.get("topic", slot + "_yayini")
 
-        create_autonomous_viral_reels(item, "reels_post.mp4", slot_name=slot)
+        create_high_retention_loop_reels(item, "reels_post.mp4", slot_name=slot)
         create_autonomous_story_image(item, "story_post.jpg", slot_name=slot)
 
         hook_line = item.get("hook", item.get("s1", topic_title))
         base_cap = item.get("reels_cap", item.get("solution", ""))
         full_caption = (
             "⚡ " + hook_line + "\n\n"
-            "✅ Site: " + topic_title + " — " + base_cap + "\n\n"
-            "📥 Doğrudan tıklanabilir linki ve '50+ Ücretsiz AI Kısayol Rehberi'ni profildeki Telegram kanalına sabitledim (t.me/aikisayol)!\n"
-            "🔖 Kaybolmaması için sağ alttan kaydet, işine yarayacak arkadaşına gönder.\n"
-            "💬 Bu aracı daha önce duymuş muydun? Yoruma 'AI' yaz 👇\n\n"
+            "💬 Sitenin doğrudan tıklanabilir linkini ve hazır komutunu DM'den atmam için yoruma 'LİNK' yaz! 👇\n\n"
+            "✅ Araç: " + topic_title + " — " + base_cap + "\n"
+            "📥 Tüm ücretsiz yapay zeka arşivi profildeki Telegram kanalımızda (t.me/aikisayol)!\n"
+            "🔖 Kaybolmaması için sağ alttan kaydetmeyi unutma.\n\n"
             "#yapayzeka #ai #teknoloji #verimlilik #ücretsiz #girişimcilik #reels"
         )
         with open("ig_caption.txt", "w", encoding="utf-8") as f:
@@ -589,16 +627,11 @@ if __name__ == "__main__":
         send_telegram_message(item["tg_text"])
         commit_queue_pop(slot)
         save_to_history(topic_title)
-        print(slot.upper() + " Tam Otonom Reels & Story hazırlandı: " + topic_title)
+        print(slot.upper() + " Loop Reels & Story hazırlandı: " + topic_title)
 
     elif mode == "publish_ig":
         if os.path.exists("reels_post.mp4"):
             publish_reels_to_instagram()
-        else:
-            print("Yayınlanacak reels_post.mp4 dosyası bulunamadı.")
-
         if os.path.exists("story_post.jpg"):
             time.sleep(5)
             publish_story_to_instagram()
-        else:
-            print("Yayınlanacak story_post.jpg dosyası bulunamadı.")
