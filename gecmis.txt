@@ -55,3 +55,4 @@ Wispr Flow
 Google Whisk
 Exa AI Websets
 Gamma AI
+15 Dakikalık Mikro-Adım Promptu

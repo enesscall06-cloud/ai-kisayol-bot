@@ -50,13 +50,6 @@
   ],
   "ogle": [
     {
-      "topic": "15 Dakikalık Mikro-Adım Promptu",
-      "hook": "Ertelediğin büyük işleri 15 dakikalık kolay adımlara bölen planlama komutu!",
-      "solution": "Mikro-Adım promptunu yapıştır; yapay zeka seni bunaltmadan ilk adımda ne yapacağını tek cümlede söylesin.",
-      "reels_cap": "Büyük ve karmaşık projeleri hemen başlanabilir 15 dakikalık mikro adımlara bölen verimlilik komutu!",
-      "tg_text": "🧠 <b>ÖĞLE KISAYOLU: ERTELEMEYİ BİTİREN MİKRO-ADIM PROMPTU</b>\n\nBüyük bir projeye nereden başlayacağını bilemediğinde şu şablonu kopyala-yapıştır:\n\n📋 <b>Kopyala & Yapıştır Prompt:</b>\n<code>Şu an tamamlamam gereken hedef: [HEDEFİNİ YAZ]. Beni bunaltmadan hemen şimdi harekete geçirecek bir plan çıkar. Bu hedefi her biri maksimum 15 dakika sürecek mikro-adımlara böl. İlk adımda tam olarak ne yapmam gerektiğini tek cümleyle söyle.</code>\n\n🔖 <i>Ertelediğin ilk işte hemen kullan!</i>"
-    },
-    {
       "topic": "Otomasyon Mimarı Promptu",
       "hook": "Her gün tekrarladığın sıkıcı işleri ücretsiz otomasyona bağlayan komut!",
       "solution": "Otomasyon Mimarı şablonuyla tekrarlayan görevlerini kod yazmadan otomatikleştirecek akışı kur.",
