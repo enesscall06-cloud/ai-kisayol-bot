@@ -67,7 +67,7 @@ SLOT_THEMES = {
     "sabah": {
         "bg": (7, 9, 13),
         "surface": (16, 20, 29),
-        "accent": (255, 204, 0),         # Yüksek Dikkat Sarısı
+        "accent": (255, 204, 0),
         "accent_text": (10, 11, 15),
         "secondary": (0, 230, 118),
         "glow": (255, 204, 0, 85),
@@ -76,7 +76,7 @@ SLOT_THEMES = {
     "ogle": {
         "bg": (6, 10, 18),
         "surface": (14, 21, 36),
-        "accent": (0, 229, 255),         # Elektrik Siyan
+        "accent": (0, 229, 255),
         "accent_text": (6, 12, 20),
         "secondary": (255, 204, 0),
         "glow": (0, 229, 255, 85),
@@ -85,7 +85,7 @@ SLOT_THEMES = {
     "aksam": {
         "bg": (10, 6, 12),
         "surface": (21, 14, 26),
-        "accent": (255, 56, 76),         # Viral Kırmızı
+        "accent": (255, 56, 76),
         "accent_text": (255, 255, 255),
         "secondary": (0, 230, 118),
         "glow": (255, 56, 76, 90),
@@ -175,7 +175,6 @@ def save_to_history(topic_summary: str):
         f.write(topic_summary.strip() + "\n")
 
 def split_dynamic_chunks(text: str, words_per_chunk: int = 3) -> list:
-    """Metni 3'er kelimelik hızlı, gözü yormayan ve sürekli ekranı değiştiren parçalara böler."""
     words = text.strip().split()
     if len(words) <= words_per_chunk:
         return [text.strip()]
@@ -201,7 +200,6 @@ def draw_dynamic_browser_card(draw: ImageDraw.Draw, x1: int, y1: int, x2: int, y
     font_ui_bold = load_font(24, bold=True)
     font_ui_sm = load_font(20, bold=False)
 
-    # Adres çubuğu: Sahne 1'de merak için sansürlü, Sahne 2-3'te açık
     if step_num == 1:
         url_text = "https://[SİTE ADI SONRAKİ SANİYEDE]"
         url_col = accent
@@ -213,7 +211,6 @@ def draw_dynamic_browser_card(draw: ImageDraw.Draw, x1: int, y1: int, x2: int, y
     draw.text((x1 + 126, y1 + 13), url_text, fill=url_col, font=font_url)
 
     body_y = y1 + 66
-    # Dinamik ilerleme çubuğu (Her alt karede doluluk artar, videoya canlılık katar)
     prog_ratio = min(1.0, (sub_idx + 1) / max(1, total_subs))
     bar_w = int((x2 - x1 - 44) * prog_ratio)
     draw.rounded_rectangle([x1 + 22, body_y, x2 - 22, body_y + 12], radius=6, fill=(28, 34, 48))
@@ -241,7 +238,7 @@ def draw_dynamic_browser_card(draw: ImageDraw.Draw, x1: int, y1: int, x2: int, y
         draw.rounded_rectangle([x1 + 22, content_y, x2 - 22, y2 - 20], radius=16, fill=(20, 26, 40), outline=accent, width=2)
         draw.text((x1 + 38, content_y + 14), "YORUMA 'LİNK' YAZ  >>>  DM'DEN AL!", fill=accent, font=font_ui_bold)
         draw.text((x1 + 38, content_y + 56), "Veya profildeki Telegram kanalından (t.me/aikisayol)", fill=(230, 236, 248), font=font_ui_sm)
-        draw.text((38 + x1, content_y + 90), "doğrudan tıklanabilir linke anında ulaş!", fill=secondary, font=font_url)
+        draw.text((x1 + 38, content_y + 90), "doğrudan tıklanabilir linke anında ulaş!", fill=secondary, font=font_url)
 
 def render_high_retention_frame(
     step_num: int,
@@ -265,7 +262,6 @@ def render_high_retention_frame(
 
     draw = ImageDraw.Draw(canvas)
 
-    # Üst İlerleme Çubukları
     seg_gap = 16
     seg_w = (width - 140 - (seg_gap * (total_steps - 1))) // total_steps
     for s in range(total_steps):
@@ -273,7 +269,6 @@ def render_high_retention_frame(
         fill_col = accent if s < step_num else (45, 50, 64)
         draw.rounded_rectangle([sx, 140, sx + seg_w, 152], radius=6, fill=fill_col)
 
-    # Üst Dikkat Bandı
     font_tag = load_font(24, bold=True)
     tag_text = tr_upper(strip_unsupported_chars(theme["tag"]))
     tbbox = draw.textbbox((0, 0), tag_text, font=font_tag)
@@ -282,7 +277,6 @@ def render_high_retention_frame(
     draw.text((94, 206), tag_text, fill=theme["accent_text"], font=font_tag)
     draw.text((width - 275, 206), "@aikisayol.ai", fill=(175, 185, 205), font=font_tag)
 
-    # Kelime-Kelime Vurgulu Dinamik Karaoke Manşet (Hormozi Stili)
     font_active = load_font(68, bold=True)
     font_inactive = load_font(56, bold=True)
     cur_y = 285
@@ -306,13 +300,11 @@ def render_high_retention_frame(
 
         cur_y += bh + 12
 
-    # Alt Açıklama Metni
     clean_sub = strip_unsupported_chars(subtext)
     font_sub = load_font(34, bold=False)
     wrapped_sub = textwrap.fill(clean_sub, width=35)
     draw.multiline_text((74, max(cur_y + 18, 765)), wrapped_sub, fill=(205, 215, 232), font=font_sub, spacing=12)
 
-    # Dinamik Tarayıcı & İlerleme Kartı
     draw_dynamic_browser_card(
         draw, 70, 965, width - 70, 1255,
         step_num=step_num,
@@ -322,7 +314,6 @@ def render_high_retention_frame(
         theme=theme
     )
 
-    # Alt Yorum & Kaydetme Tetikleyicisi
     draw.rounded_rectangle([70, 1305, width - 70, 1440], radius=22, fill=theme["surface"], outline=accent, width=2)
     font_cta_big = load_font(29, bold=True)
     font_cta_sm = load_font(23, bold=False)
@@ -339,7 +330,7 @@ def render_high_retention_frame(
 def fetch_automatic_background_track(duration_sec: float, scene_transitions: list) -> AudioFileClip:
     candidates = AUTO_MUSIC_URLS[:]
     random.shuffle(candidates)
-    headers = {"User-Agent": "AIKisayolBot/4.0 (https://t.me/aikisayol)"}
+    headers = {"User-Agent": "AIKisayolBot/4.1 (https://t.me/aikisayol)"}
 
     for url in candidates:
         try:
@@ -381,7 +372,6 @@ def fetch_automatic_background_track(duration_sec: float, scene_transitions: lis
     return AudioFileClip("bg_music.wav").set_duration(duration_sec)
 
 def create_high_retention_loop_reels(item: dict, output_video: str, slot_name: str):
-    """6.5-7.5 saniyelik yüksek döngü (loop) ve kelime-kelime animasyonlu Reels üretir."""
     theme = SLOT_THEMES.get(slot_name, SLOT_THEMES["aksam"])
     topic = item.get("topic", "AI Kısayol")
     hook = item.get("hook", item.get("s1", "Bu ücretsiz yapay zeka saatlerini kurtaracak!"))
@@ -535,6 +525,29 @@ def wait_for_media_ready(creation_id: str, max_attempts: int = 18):
         time.sleep(10)
     return False
 
+def post_first_comment_on_instagram(media_id: str):
+    """Yayınlanan Reels gönderisinin altına otomatik ilk yorumu bırakır."""
+    if os.path.exists("ig_first_comment.txt"):
+        with open("ig_first_comment.txt", "r", encoding="utf-8") as f:
+            comment_text = f.read().strip()
+    else:
+        comment_text = (
+            "📌 Sitenin doğrudan tıklanabilir linkini ve '50+ Ücretsiz AI Kısayol Rehberi'ni profildeki Telegram kanalımıza (t.me/aikisayol) sabitledik! "
+            "İstersen yoruma 'LİNK' yaz, sana da DM'den gönderelim 👇"
+        )
+
+    graph_base = "https://graph.facebook.com"
+    comment_url = graph_base + "/v21.0/" + str(media_id) + "/comments"
+    res = HTTP.post(comment_url, data={
+        "message": comment_text,
+        "access_token": IG_ACCESS_TOKEN
+    }, timeout=30)
+
+    if res.ok:
+        print("Instagram otomatik ilk yorum başarıyla atıldı! Comment ID:", res.json().get("id"))
+    else:
+        print("UYARI: İlk yorum atılamadı (Token izni kontrol edilebilir):", res.status_code, res.text)
+
 def publish_reels_to_instagram():
     with open("ig_caption.txt", "r", encoding="utf-8") as f:
         caption = f.read().strip()
@@ -569,7 +582,13 @@ def publish_reels_to_instagram():
     if not r2.ok:
         raise RuntimeError("Instagram Reels yayınlama hatası: " + r2.text)
 
-    print("Instagram Yüksek İzlenmeli Loop Reels yayınlandı!")
+    published_media_id = r2.json().get("id")
+    print("Instagram Loop Reels yayınlandı! Media ID:", published_media_id)
+
+    # Gönderi yayınlandıktan 4 saniye sonra otomatik ilk yorumu bırak
+    if published_media_id:
+        time.sleep(4)
+        post_first_comment_on_instagram(published_media_id)
 
 def publish_story_to_instagram():
     graph_base = "https://graph.facebook.com"
@@ -603,7 +622,7 @@ def publish_story_to_instagram():
     print("Instagram Otomatik Story yayınlandı!")
 
 if __name__ == "__main__":
-    print("Bot başlatıldı (Yüksek İzlenme Loop V4 + Otomatik Story) -> Slot:", slot, "Mod:", mode)
+    print("Bot başlatıldı (Loop V4 + Otomatik İlk Yorum + Story) -> Slot:", slot, "Mod:", mode)
     if mode == "prepare":
         item, _ = peek_queue(slot)
         topic_title = item.get("topic", slot + "_yayini")
@@ -624,10 +643,18 @@ if __name__ == "__main__":
         with open("ig_caption.txt", "w", encoding="utf-8") as f:
             f.write(full_caption)
 
+        first_comment = (
+            "📌 " + topic_title + " sitesinin doğrudan tıklanabilir linkini ve hazır komut şablonunu "
+            "profildeki Telegram kanalımıza (t.me/aikisayol) sabitledik! "
+            "İstersen yoruma 'LİNK' yaz, sana da DM'den gönderelim 👇"
+        )
+        with open("ig_first_comment.txt", "w", encoding="utf-8") as f:
+            f.write(first_comment)
+
         send_telegram_message(item["tg_text"])
         commit_queue_pop(slot)
         save_to_history(topic_title)
-        print(slot.upper() + " Loop Reels & Story hazırlandı: " + topic_title)
+        print(slot.upper() + " Loop Reels, Story ve İlk Yorum hazırlandı: " + topic_title)
 
     elif mode == "publish_ig":
         if os.path.exists("reels_post.mp4"):
