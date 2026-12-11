@@ -58,3 +58,4 @@ Gamma AI
 15 Dakikalık Mikro-Adım Promptu
 Kling AI
 Upscayl 4K
+Taskade
