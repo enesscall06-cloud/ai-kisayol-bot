@@ -35,13 +35,6 @@
   ],
   "ogle": [
     {
-      "topic": "Metin Keskinleştirici Editör Promptu",
-      "hook": "Uzun ve sıkıcı metinleri 10 saniyede %40 daha vurucu hale getiren komut!",
-      "solution": "Editör promptunu yapıştır; gereksiz kelimeleri temizleyip yüksek etkileşimli 2 versiyon üretsin.",
-      "reels_cap": "Yazdığın e-posta, ilan ve sosyal medya metinlerini saniyeler içinde jilet gibi keskinleştiren komut!",
-      "tg_text": "🧠 <b>ÖĞLE KISAYOLU: METİNLERİ %40 DAHA VURUCU YAPAN EDİTÖR PROMPTU</b>\n\nYazdığın teklif veya sosyal medya metni çok uzunsa şu şablonu kullan:\n\n📋 <b>Kopyala & Yapıştır Prompt:</b>\n<code>Aşağıdaki metni ana mesajını bozmadan %40 daha kısa, akıcı ve vurucu hale getir. Dolgu kelimelerini temizle; bana 1) Profesyonel ve net, 2) Merak uyandıran yüksek etkileşimli 2 farklı versiyon yaz: [METNİNİ BURAYA YAPIŞTIR]</code>\n\n🔖 <i>Paylaşım yapmadan önce mutlaka kullan!</i>"
-    },
-    {
       "topic": "30 Günlük Kişisel Koç Promptu",
       "hook": "İstediğin herhangi bir beceriyi 30 günde sıfırdan öğreten müfredat komutu!",
       "solution": "Kişisel Koç şablonuna günde ayırabileceğin süreyi yaz; sana özel 4 haftalık uygulamalı plan çıkarsın.",
