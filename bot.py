@@ -140,7 +140,9 @@ def send_admin_alert(message: str, reply_markup: dict = None):
     if reply_markup:
         payload["reply_markup"] = reply_markup
     try:
-        HTTP.post(url, json=payload, timeout=30)
+        res = HTTP.post(url, json=payload, timeout=30)
+        if not res.ok:
+            print("Yönetici bildirimi hatası:", res.status_code, res.text)
     except Exception as e:
         print("Yönetici bildirimi gönderilemedi:", e)
 
@@ -151,53 +153,64 @@ def load_history_list(filepath: str = HISTORY_FILE) -> list:
         return [line.strip() for line in f if line.strip()]
 
 def run_daily_s4s_hunter(target_count: int = 3):
-    """TGStat Türk teknoloji/yazılım/girişimcilik dizinlerini tarayıp her gün 3 yeni S4S adayı kanalı yöneticiye DM atar."""
+    """Birden fazla Telegram dizinini tarayıp her gün 3 yeni S4S adayı kanalı yöneticiye DM atar."""
     if not ADMIN_CHAT_ID:
-        print("Bilgi: ADMIN_CHAT_ID tanımlı olmadığı için S4S avcısı atlandı.")
+        print("UYARI: ADMIN_CHAT_ID secret değeri boş! DM atılamıyor.")
         return
 
-    print("Günlük S4S Hedef Avcısı çalıştırılıyor...")
+    print("Günlük S4S Hedef Avcısı (Çok Kaynaklı) çalıştırılıyor...")
     seen_channels = set(c.lower() for c in load_history_list(S4S_HISTORY_FILE))
     own_handle = CHANNEL_ID.lstrip("@").lower()
-    seen_channels.add(own_handle)
-    seen_channels.add("aikisayol")
+    seen_channels.update([own_handle, "aikisayol", "telegram", "durov"])
 
-    category_urls = [
-        "https://tr.tgstat.com/ratings/channels/tech?sort=members",
-        "https://tr.tgstat.com/ratings/channels/software?sort=members",
-        "https://tr.tgstat.com/ratings/channels/business?sort=members",
-        "https://tr.tgstat.com/ratings/channels/education?sort=members",
-        "https://tr.tgstat.com/ratings/channels/marketing?sort=members"
+    directory_sources = [
+        ("https://tr.tgstat.com/ratings/channels/tech?sort=members", r"tr\.tgstat\.com/channel/@([a-zA-Z0-9_]{5,32})"),
+        ("https://tr.tgstat.com/ratings/channels/software?sort=members", r"tr\.tgstat\.com/channel/@([a-zA-Z0-9_]{5,32})"),
+        ("https://tr.tgstat.com/ratings/channels/business?sort=members", r"tr\.tgstat\.com/channel/@([a-zA-Z0-9_]{5,32})"),
+        ("https://tr.tgstat.com/ratings/channels/education?sort=members", r"tr\.tgstat\.com/channel/@([a-zA-Z0-9_]{5,32})"),
+        ("https://telemetr.io/tr/channels?category=technology", r"telemetr\.io/tr/channels/([a-zA-Z0-9_]{5,32})"),
+        ("https://telemetr.io/tr/channels?category=business", r"telemetr\.io/tr/channels/([a-zA-Z0-9_]{5,32})"),
     ]
-    random.shuffle(category_urls)
+    random.shuffle(directory_sources)
 
     headers = {
-        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/127.0.0.0 Safari/537.36",
+        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
         "Accept-Language": "tr-TR,tr;q=0.9,en-US;q=0.8"
     }
 
     discovered = []
-    for url in category_urls:
+    checked_count = 0
+
+    for url, pattern in directory_sources:
         if len(discovered) >= target_count:
             break
         try:
             r = HTTP.get(url, headers=headers, timeout=20)
+            print("Kaynak tarandı:", url, "Durum:", r.status_code, "Boyut:", len(r.text))
             if not r.ok:
                 continue
-            handles = re.findall(r"tr\.tgstat\.com/channel/@([a-zA-Z0-9_]{5,32})", r.text)
+
+            handles = re.findall(pattern, r.text)
+            if not handles:
+                handles = re.findall(r"@([a-zA-Z0-9_]{5,32})", r.text)
+
             unique_handles = list(dict.fromkeys(handles))
             random.shuffle(unique_handles)
 
             for h in unique_handles:
                 hl = h.lower()
-                if hl in seen_channels or "bot" in hl or "tgstat" in hl:
+                if hl in seen_channels or hl.endswith("bot") or "tgstat" in hl or "telemetr" in hl:
                     continue
 
-                # Telegram API üzerinden kanalın güncel varlığını ve abone sayısını doğrula
+                checked_count += 1
+                if checked_count > 35:
+                    break
+
                 chat_res = HTTP.get(
                     f"https://api.telegram.org/bot{BOT_TOKEN}/getChat",
                     params={"chat_id": f"@{h}"},
-                    timeout=15
+                    timeout=12
                 )
                 if not chat_res.ok:
                     seen_channels.add(hl)
@@ -211,12 +224,11 @@ def run_daily_s4s_hunter(target_count: int = 3):
                 count_res = HTTP.get(
                     f"https://api.telegram.org/bot{BOT_TOKEN}/getChatMemberCount",
                     params={"chat_id": f"@{h}"},
-                    timeout=15
+                    timeout=12
                 )
                 members = count_res.json().get("result", 0) if count_res.ok else 0
 
-                # 150 ile 4.500 abone arası S4S teklifini en yüksek oranda kabul eden ideal aralıktır
-                if 150 <= members <= 4500:
+                if 100 <= members <= 8000:
                     title = strip_unsupported_chars(chat_info.get("title", h))
                     desc = chat_info.get("description", "")
                     admin_match = re.findall(r"@([a-zA-Z0-9_]{5,32})", desc)
@@ -239,10 +251,13 @@ def run_daily_s4s_hunter(target_count: int = 3):
                 if len(discovered) >= target_count:
                     break
         except Exception as e:
-            print("S4S dizin tarama uyarısı:", e)
+            print("S4S dizin tarama hatası:", url, e)
 
     if not discovered:
-        print("Bu turda yeni uygun S4S adayı bulunamadı.")
+        send_admin_alert(
+            "ℹ️ <b>S4S Avcısı Raporu:</b> Dizin siteleri bu çalıştırmada veri merkezi IP'sini sınırladığı için yeni kanal çekilemedi. "
+            "Bir sonraki çalıştırmada otomatik tekrar denenecek."
+        )
         return
 
     pitch_text = (
@@ -420,7 +435,7 @@ def fetch_real_website_screenshot(target_url: str, box_w: int, box_h: int) -> Im
     if not target_url:
         return None
     shot_url = f"https://s0.wp.com/mshots/v1/{quote(target_url, safe='')}?w=1280&h=800"
-    headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AIKisayolBot/5.3"}
+    headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AIKisayolBot/5.4"}
 
     for attempt in range(2):
         try:
@@ -670,7 +685,7 @@ def render_high_retention_frame(
 def fetch_automatic_background_track(duration_sec: float, scene_transitions: list) -> AudioFileClip:
     candidates = AUTO_MUSIC_URLS[:]
     random.shuffle(candidates)
-    headers = {"User-Agent": "AIKisayolBot/5.3 (https://t.me/aikisayol)"}
+    headers = {"User-Agent": "AIKisayolBot/5.4 (https://t.me/aikisayol)"}
 
     for url in candidates:
         try:
@@ -1001,7 +1016,7 @@ def publish_story_to_instagram():
     print("Instagram Otomatik Story yayınlandı!")
 
 if __name__ == "__main__":
-    print("Bot başlatıldı (Canlı Screenshot + Sonsuz Kuyruk + S4S Avcısı V5.3) -> Slot:", slot, "Mod:", mode)
+    print("Bot başlatıldı (Canlı Screenshot + Sonsuz Kuyruk + S4S Avcısı V5.4) -> Slot:", slot, "Mod:", mode)
     if mode == "prepare":
         item, _ = peek_queue(slot)
         topic_title = item.get("topic", slot + "_yayini")
