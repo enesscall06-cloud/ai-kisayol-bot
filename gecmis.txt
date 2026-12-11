@@ -53,3 +53,4 @@ Hedra AI
 Felo AI
 Wispr Flow
 Google Whisk
+Exa AI Websets
