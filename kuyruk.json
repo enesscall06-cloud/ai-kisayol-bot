@@ -35,13 +35,6 @@
   ],
   "ogle": [
     {
-      "topic": "30 Günlük Kişisel Koç Promptu",
-      "hook": "İstediğin herhangi bir beceriyi 30 günde sıfırdan öğreten müfredat komutu!",
-      "solution": "Kişisel Koç şablonuna günde ayırabileceğin süreyi yaz; sana özel 4 haftalık uygulamalı plan çıkarsın.",
-      "reels_cap": "Günde sadece 45 dakikanı ayırarak yeni bir beceriyi 30 günde öğrenmeni sağlayan kişisel koç komutu!",
-      "tg_text": "🧠 <b>ÖĞLE KISAYOLU: 30 GÜNLÜK KİŞİSEL KOÇ PROMPTU</b>\n\nYeni bir beceri öğrenirken bilgi kirliliğinde kaybolmamak için bu komutu yapıştır:\n\n📋 <b>Kopyala & Yapıştır Prompt:</b>\n<code>Bana [KONU] konusunu sıfırdan ileri seviyeye 30 günde öğretecek pratik bir plan hazırla. Günde 45 dakikam var. Planı 4 haftaya böl; her gün için 15 dakikalık temel özet ve 30 dakikalık gerçek uygulamalı görev ver.</code>\n\n💡 <i>Kendi gelişim programını saniyeler içinde kur!</i>"
-    },
-    {
       "topic": "Acımasız İş Ortağı (Kör Nokta) Promptu",
       "hook": "İş fikrindeki gizli hataları yayınlamadan önce yakalayan tersine komut!",
       "solution": "Yapay zekaya övgü yağdırmayı yasakla; planındaki en kritik 3 zayıf noktayı ve çözümünü çıkarsın.",

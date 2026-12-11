@@ -61,3 +61,4 @@ Upscayl 4K
 Taskade
 Otomasyon Mimarı Promptu
 Metin Keskinleştirici Editör Promptu
+30 Günlük Kişisel Koç Promptu
