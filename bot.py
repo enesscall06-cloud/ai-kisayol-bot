@@ -178,7 +178,7 @@ DAHA ÖNCE PAYLAŞILANLAR (BUNLARI KESİNLİKLE TEKRAR ETME):
 GÖREV:
 Aşağıdaki JSON şemasına birebir uyan, Türkçe yazılmış, merak uyandıran kancalara (hook) sahip yeni içerikler üret:
 - "sabah": 5 adet ücretsiz verimlilik/tasarım/araştırma AI aracı (gerçek çalışan web sitesi URL'si ile).
-- "ogle": 5 adet iş, satış, otomasyon veya öğrenme hızlandıran kopyala-yapıştır prompt şablonu (url alanı boş "" olabilir).
+- "ogle": 5 adet iş, satış, otomasyon veya öğrenme hızlandıran kopyala-yapıştır prompt şablonu (url alanı boş "" olabilir, ayrıca "poll_q" ve "poll_opts" anket alanlarını doldur).
 - "aksam": 5 adet viral video, ses, 3D, kodlama veya görsel üreten ücretsiz AI aracı (gerçek çalışan web sitesi URL'si ile).
 
 KURALLAR:
@@ -206,6 +206,8 @@ JSON FORMATI:
       "hook": "Merak uyandıran kısa kanca cümlesi",
       "solution": "Promptun ne kazandırdığını anlatan 1 net cümle.",
       "reels_cap": "Instagram açıklaması için 1 cümlelik özet.",
+      "poll_q": "Kısa etkileşim anketi sorusu?",
+      "poll_opts": ["Seçenek 1", "Seçenek 2", "Seçenek 3", "Seçenek 4"],
       "tg_text": "🧠 <b>ÖĞLE KISAYOLU: Prompt Başlığı</b>\\n\\n📋 <b>Kopyala & Yapıştır Prompt:</b>\\n<code>Prompt metni...</code>"
     }}
   ],
@@ -297,7 +299,7 @@ def fetch_real_website_screenshot(target_url: str, box_w: int, box_h: int) -> Im
     if not target_url:
         return None
     shot_url = f"https://s0.wp.com/mshots/v1/{quote(target_url, safe='')}?w=1280&h=800"
-    headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AIKisayolBot/5.1"}
+    headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AIKisayolBot/5.2"}
 
     for attempt in range(2):
         try:
@@ -547,7 +549,7 @@ def render_high_retention_frame(
 def fetch_automatic_background_track(duration_sec: float, scene_transitions: list) -> AudioFileClip:
     candidates = AUTO_MUSIC_URLS[:]
     random.shuffle(candidates)
-    headers = {"User-Agent": "AIKisayolBot/5.1 (https://t.me/aikisayol)"}
+    headers = {"User-Agent": "AIKisayolBot/5.2 (https://t.me/aikisayol)"}
 
     for url in candidates:
         try:
@@ -707,22 +709,57 @@ def create_autonomous_story_image(item: dict, output_path: str, slot_name: str):
 
     canvas.convert("RGB").save(output_path, "JPEG", quality=95)
 
-def send_telegram_message(text: str):
+def send_telegram_poll(question: str, options: list):
+    """Telegram kanalına tek tıkla etkileşim toplayan anket gönderir."""
+    base = "https://api.telegram.org"
+    url = base + "/bot" + BOT_TOKEN + "/sendPoll"
+    try:
+        payload = {
+            "chat_id": CHANNEL_ID,
+            "question": question[:255],
+            "options": json.dumps(options[:6], ensure_ascii=False),
+            "is_anonymous": True
+        }
+        HTTP.post(url, json=payload, timeout=30)
+    except Exception as e:
+        print("Telegram anket gönderilemedi:", e)
+
+def send_telegram_message(text: str, tool_url: str = "", pin_this: bool = False):
+    """Telegram kanalına tıklanabilir aksiyon butonlu mesaj gönderir ve istenirse otomatik sabitler."""
     base = "https://api.telegram.org"
     url = base + "/bot" + BOT_TOKEN + "/sendMessage"
+
+    buttons = []
+    if tool_url and tool_url.startswith("http"):
+        buttons.append([{"text": "🚀 ARACI ŞİMDİ ÜCRETSİZ AÇ", "url": tool_url}])
+    share_text = quote("Her gün ücretsiz yapay zeka araçları ve hazır komutlar paylaşan efsane kanal 👇")
+    buttons.append([{"text": "📲 ARKADAŞINA PAYLAŞ", "url": f"https://t.me/share/url?url=https://t.me/aikisayol&text={share_text}"}])
+
+    reply_markup = {"inline_keyboard": buttons}
+
     for attempt in range(1, 5):
         try:
             payload = {
                 "chat_id": CHANNEL_ID,
                 "text": text,
                 "parse_mode": "HTML",
-                "disable_web_page_preview": False
+                "disable_web_page_preview": True,
+                "reply_markup": reply_markup
             }
             res = HTTP.post(url, json=payload, timeout=30)
             if not res.ok:
-                payload.pop("parse_mode")
+                payload.pop("parse_mode", None)
                 res = HTTP.post(url, json=payload, timeout=30)
             res.raise_for_status()
+
+            msg_id = res.json().get("result", {}).get("message_id")
+            if pin_this and msg_id:
+                pin_url = base + "/bot" + BOT_TOKEN + "/pinChatMessage"
+                HTTP.post(pin_url, json={
+                    "chat_id": CHANNEL_ID,
+                    "message_id": msg_id,
+                    "disable_notification": True
+                }, timeout=20)
             return
         except Exception as e:
             print("Telegram gönderim denemesi", attempt, "başarısız:", e)
@@ -845,10 +882,11 @@ def publish_story_to_instagram():
     print("Instagram Otomatik Story yayınlandı!")
 
 if __name__ == "__main__":
-    print("Bot başlatıldı (Canlı Web Screenshot + Sonsuz Kuyruk V5.1) -> Slot:", slot, "Mod:", mode)
+    print("Bot başlatıldı (Canlı Web Screenshot + Sonsuz Kuyruk V5.2) -> Slot:", slot, "Mod:", mode)
     if mode == "prepare":
         item, _ = peek_queue(slot)
         topic_title = item.get("topic", slot + "_yayini")
+        extracted_url = extract_tool_url(item)
 
         create_high_retention_loop_reels(item, "reels_post.mp4", slot_name=slot)
         create_autonomous_story_image(item, "story_post.jpg", slot_name=slot)
@@ -874,10 +912,16 @@ if __name__ == "__main__":
         with open("ig_first_comment.txt", "w", encoding="utf-8") as f:
             f.write(first_comment)
 
-        send_telegram_message(item["tg_text"])
+        send_telegram_message(item["tg_text"], tool_url=extracted_url, pin_this=False)
+
+        if slot == "ogle":
+            poll_q = item.get("poll_q", "Bu yapay zeka kısayolunu ilk nerede deneyeceksin?")
+            poll_opts = item.get("poll_opts", ["İş / Para Kazanma", "Sosyal Medya / İçerik", "Okul / Araştırma", "Sadece Merak Ettim"])
+            send_telegram_poll(poll_q, poll_opts)
+
         commit_queue_pop(slot)
         save_to_history(topic_title)
-        print(slot.upper() + " Canlı Screenshot Reels, Story ve İlk Yorum hazırlandı: " + topic_title)
+        print(slot.upper() + " Canlı Screenshot Reels, Story ve Etkileşimli Telegram gönderisi hazırlandı: " + topic_title)
 
     elif mode == "publish_ig":
         if os.path.exists("reels_post.mp4"):
