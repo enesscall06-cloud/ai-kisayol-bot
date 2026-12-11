@@ -40,13 +40,14 @@ jobs:
           sudo apt-get install -y ffmpeg fonts-dejavu-core
           pip install requests pillow moviepy==1.0.3
 
-      - name: Icerik, Reels ve Story Uret
+      - name: Icerik, Reels, Story ve Ilk Yorum Uret
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID }}
           ADMIN_CHAT_ID: ${{ secrets.ADMIN_CHAT_ID }}
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
           if [ "${{ github.event_name }}" == "workflow_dispatch" ]; then
             python bot.py "${{ github.event.inputs.slot }}" prepare
@@ -62,16 +63,16 @@ jobs:
             python bot.py "$SLOT" prepare
           fi
 
-      - name: Videoyu, Storyyi ve Kuyrugu Depoya Kaydet
+      - name: Dosyalari ve Kuyrugu Depoya Kaydet
         run: |
           git config --local user.email "bot@aikisayol.app"
           git config --local user.name "AI Kisayol Bot"
-          git add kuyruk.json gecmis.txt reels_post.mp4 story_post.jpg ig_caption.txt
-          git diff --staged --quiet || git commit -m "Tam Otonom Reels ve Story uretildi"
+          git add kuyruk.json gecmis.txt reels_post.mp4 story_post.jpg ig_caption.txt ig_first_comment.txt
+          git diff --staged --quiet || git commit -m "Tam Otonom Reels, Story ve Ilk Yorum uretildi"
           git pull --rebase origin main
           git push origin main
 
-      - name: Instagram Reels ve Story Otomatik Paylas
+      - name: Instagram Reels, Ilk Yorum ve Story Paylas
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID }}
