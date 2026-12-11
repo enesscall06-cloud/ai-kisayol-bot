@@ -152,111 +152,152 @@ def load_history_list(filepath: str = HISTORY_FILE) -> list:
     with open(filepath, "r", encoding="utf-8") as f:
         return [line.strip() for line in f if line.strip()]
 
+def fetch_ai_s4s_candidates(seen_channels: set) -> list:
+    """Dizin siteleri engellendiğinde Gemini AI üzerinden gerçek Türk teknoloji/yapay zeka/girişimcilik Telegram kanallarını üretir."""
+    if not GEMINI_API_KEY:
+        return []
+
+    seen_sample = ", ".join(list(seen_channels)[-60:])
+    prompt = f"""
+Türkiye'de yayın yapan, Türkçe içerik paylaşan ve orta ölçekli (150 - 8.000 aboneli) gerçek halka açık Telegram kanallarının kullanıcı adlarını (handle) listele.
+Hedef kategoriler: Yapay Zeka (AI), Yazılım, Teknoloji Haberleri, Dijital Pazarlama, E-Ticaret, Girişimcilik, Ücretsiz Kaynaklar, Tasarım.
+
+DAHA ÖNCE KONTROL EDİLENLER (BUNLARI YAZMA):
+{seen_sample}
+
+KURALLAR:
+1. Sadece gerçekte var olan, Türkçe içerikli Telegram kanallarının '@' olmadan kullanıcı adlarını döndür (Örn: "yapayzekaturkiye", "yazilimkaynaklari").
+2. Bot veya kişisel hesap yazma, sadece kanal (channel) kullanıcı adları yaz.
+3. 25 adet farklı kullanıcı adı üret ve SADECE JSON dizisi döndür: ["kanal1", "kanal2", ...]
+"""
+    model_candidates = [
+        "gemini-3-flash-preview",
+        "gemini-2.5-flash-latest",
+        "gemini-2.0-flash",
+        "gemini-1.5-flash-latest"
+    ]
+
+    for model_name in model_candidates:
+        api_url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent?key={GEMINI_API_KEY}"
+        try:
+            res = HTTP.post(
+                api_url,
+                json={
+                    "contents": [{"parts": [{"text": prompt}]}],
+                    "generationConfig": {"responseMimeType": "application/json", "temperature": 0.8}
+                },
+                timeout=45
+            )
+            if not res.ok:
+                continue
+            raw_text = res.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
+            raw_text = re.sub(r"^```json\s*|\s*```$", "", raw_text, flags=re.MULTILINE).strip()
+            arr = json.loads(raw_text)
+            if isinstance(arr, list):
+                cleaned = [re.sub(r"[^a-zA-Z0-9_]", "", str(x).lstrip("@")) for x in arr]
+                return [c for c in cleaned if len(c) >= 5]
+        except Exception as e:
+            print("Gemini S4S aday üretme uyarısı:", model_name, e)
+    return []
+
 def run_daily_s4s_hunter(target_count: int = 3):
-    """Birden fazla Telegram dizinini tarayıp her gün 3 yeni S4S adayı kanalı yöneticiye DM atar."""
+    """Dizin siteleri + Gemini AI aday havuzunu birleştirip Telegram API ile doğrular ve yöneticiye 3 S4S hedefi DM atar."""
     if not ADMIN_CHAT_ID:
         print("UYARI: ADMIN_CHAT_ID secret değeri boş! DM atılamıyor.")
         return
 
-    print("Günlük S4S Hedef Avcısı (Çok Kaynaklı) çalıştırılıyor...")
+    print("Günlük S4S Hedef Avcısı (Hibrit AI + Telegram API Doğrulamalı) çalıştırılıyor...")
     seen_channels = set(c.lower() for c in load_history_list(S4S_HISTORY_FILE))
     own_handle = CHANNEL_ID.lstrip("@").lower()
     seen_channels.update([own_handle, "aikisayol", "telegram", "durov"])
 
+    candidate_handles = []
+
+    # 1. Aşama: Açık dizinlerden hızlı tarama dene
     directory_sources = [
         ("https://tr.tgstat.com/ratings/channels/tech?sort=members", r"tr\.tgstat\.com/channel/@([a-zA-Z0-9_]{5,32})"),
         ("https://tr.tgstat.com/ratings/channels/software?sort=members", r"tr\.tgstat\.com/channel/@([a-zA-Z0-9_]{5,32})"),
-        ("https://tr.tgstat.com/ratings/channels/business?sort=members", r"tr\.tgstat\.com/channel/@([a-zA-Z0-9_]{5,32})"),
-        ("https://tr.tgstat.com/ratings/channels/education?sort=members", r"tr\.tgstat\.com/channel/@([a-zA-Z0-9_]{5,32})"),
         ("https://telemetr.io/tr/channels?category=technology", r"telemetr\.io/tr/channels/([a-zA-Z0-9_]{5,32})"),
-        ("https://telemetr.io/tr/channels?category=business", r"telemetr\.io/tr/channels/([a-zA-Z0-9_]{5,32})"),
     ]
-    random.shuffle(directory_sources)
-
     headers = {
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/127.0.0.0 Safari/537.36",
-        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
         "Accept-Language": "tr-TR,tr;q=0.9,en-US;q=0.8"
     }
+    for url, pattern in directory_sources:
+        try:
+            r = HTTP.get(url, headers=headers, timeout=12)
+            if r.ok:
+                found = re.findall(pattern, r.text)
+                candidate_handles.extend(found)
+        except Exception:
+            pass
+
+    # 2. Aşama: Dizinler IP engeli verdiyse veya yeterli aday çıkmadıysa Gemini AI havuzunu devreye al
+    if len(candidate_handles) < 10:
+        ai_candidates = fetch_ai_s4s_candidates(seen_channels)
+        candidate_handles.extend(ai_candidates)
+
+    unique_handles = list(dict.fromkeys(candidate_handles))
+    random.shuffle(unique_handles)
 
     discovered = []
-    checked_count = 0
+    for h in unique_handles:
+        hl = h.lower()
+        if hl in seen_channels or hl.endswith("bot") or "tgstat" in hl or "telemetr" in hl:
+            continue
 
-    for url, pattern in directory_sources:
-        if len(discovered) >= target_count:
-            break
         try:
-            r = HTTP.get(url, headers=headers, timeout=20)
-            print("Kaynak tarandı:", url, "Durum:", r.status_code, "Boyut:", len(r.text))
-            if not r.ok:
+            chat_res = HTTP.get(
+                f"https://api.telegram.org/bot{BOT_TOKEN}/getChat",
+                params={"chat_id": f"@{h}"},
+                timeout=12
+            )
+            if not chat_res.ok:
+                seen_channels.add(hl)
                 continue
 
-            handles = re.findall(pattern, r.text)
-            if not handles:
-                handles = re.findall(r"@([a-zA-Z0-9_]{5,32})", r.text)
+            chat_info = chat_res.json().get("result", {})
+            if chat_info.get("type") != "channel":
+                seen_channels.add(hl)
+                continue
 
-            unique_handles = list(dict.fromkeys(handles))
-            random.shuffle(unique_handles)
+            count_res = HTTP.get(
+                f"https://api.telegram.org/bot{BOT_TOKEN}/getChatMemberCount",
+                params={"chat_id": f"@{h}"},
+                timeout=12
+            )
+            members = count_res.json().get("result", 0) if count_res.ok else 0
 
-            for h in unique_handles:
-                hl = h.lower()
-                if hl in seen_channels or hl.endswith("bot") or "tgstat" in hl or "telemetr" in hl:
-                    continue
+            # 80 ile 15.000 abone aralığındaki gerçek aktif kanalları kabul et
+            if 80 <= members <= 15000:
+                title = strip_unsupported_chars(chat_info.get("title", h))
+                desc = chat_info.get("description", "")
+                admin_match = re.findall(r"@([a-zA-Z0-9_]{5,32})", desc)
+                admin_contact = ""
+                for cand in admin_match:
+                    if cand.lower() != hl and not cand.lower().endswith("bot"):
+                        admin_contact = "@" + cand
+                        break
 
-                checked_count += 1
-                if checked_count > 35:
-                    break
+                discovered.append({
+                    "handle": "@" + h,
+                    "title": title,
+                    "members": members,
+                    "admin": admin_contact
+                })
+                seen_channels.add(hl)
+                with open(S4S_HISTORY_FILE, "a", encoding="utf-8") as sf:
+                    sf.write(hl + "\n")
 
-                chat_res = HTTP.get(
-                    f"https://api.telegram.org/bot{BOT_TOKEN}/getChat",
-                    params={"chat_id": f"@{h}"},
-                    timeout=12
-                )
-                if not chat_res.ok:
-                    seen_channels.add(hl)
-                    continue
-
-                chat_info = chat_res.json().get("result", {})
-                if chat_info.get("type") != "channel":
-                    seen_channels.add(hl)
-                    continue
-
-                count_res = HTTP.get(
-                    f"https://api.telegram.org/bot{BOT_TOKEN}/getChatMemberCount",
-                    params={"chat_id": f"@{h}"},
-                    timeout=12
-                )
-                members = count_res.json().get("result", 0) if count_res.ok else 0
-
-                if 100 <= members <= 8000:
-                    title = strip_unsupported_chars(chat_info.get("title", h))
-                    desc = chat_info.get("description", "")
-                    admin_match = re.findall(r"@([a-zA-Z0-9_]{5,32})", desc)
-                    admin_contact = ""
-                    for cand in admin_match:
-                        if cand.lower() != hl and not cand.lower().endswith("bot"):
-                            admin_contact = "@" + cand
-                            break
-
-                    discovered.append({
-                        "handle": "@" + h,
-                        "title": title,
-                        "members": members,
-                        "admin": admin_contact
-                    })
-                    seen_channels.add(hl)
-                    with open(S4S_HISTORY_FILE, "a", encoding="utf-8") as sf:
-                        sf.write(hl + "\n")
-
-                if len(discovered) >= target_count:
-                    break
-        except Exception as e:
-            print("S4S dizin tarama hatası:", url, e)
+            if len(discovered) >= target_count:
+                break
+        except Exception:
+            continue
 
     if not discovered:
         send_admin_alert(
-            "ℹ️ <b>S4S Avcısı Raporu:</b> Dizin siteleri bu çalıştırmada veri merkezi IP'sini sınırladığı için yeni kanal çekilemedi. "
-            "Bir sonraki çalıştırmada otomatik tekrar denenecek."
+            "ℹ️ <b>S4S Avcısı Raporu:</b> Bu turda Telegram API doğrulamasından geçen yeni uygun kanal bulunamadı. "
+            "Bir sonraki çalıştırmada yeni aday havuzuyla tekrar denenecek."
         )
         return
 
@@ -267,7 +308,7 @@ def run_daily_s4s_hunter(target_count: int = 3):
 
     lines = [
         "🤝 <b>GÜNLÜK S4S (KARŞILIKLI TANITIM) HEDEFLERİ HAZIR!</b>",
-        "<i>Aşağıdaki kanalların kitleleri seninle örtüşüyor. Butonlara dokunup kopyalayacağın mesajı göndermen yeterli:</i>\n"
+        "<i>Telegram API üzerinden canlı doğrulanan aktif hedef kanallar aşağıda. Butonlara dokunup teklifi iletebilirsin:</i>\n"
     ]
     buttons = []
 
@@ -281,10 +322,9 @@ def run_daily_s4s_hunter(target_count: int = 3):
     lines.append(f"\n📋 <b>Tek Tıkla Kopyala & Gönder Mesajı:</b>\n<code>{pitch_text}</code>")
 
     send_admin_alert("\n".join(lines), reply_markup={"inline_keyboard": buttons})
-    print(f"S4S Avcısı tamamlandı: {len(discovered)} yeni hedef yöneticiye gönderildi.")
+    print(f"S4S Avcısı tamamlandı: {len(discovered)} doğrulanmış hedef yöneticiye gönderildi.")
 
 def auto_refill_queue_if_low(min_threshold: int = 3):
-    """Kuyruktaki herhangi bir slot 3'ün altına düştüğünde güncel Gemini modelleriyle otomatik yeni içerik üretip kuyruğa ekler."""
     if not GEMINI_API_KEY:
         print("Bilgi: GEMINI_API_KEY tanımlı olmadığı için otomatik kuyruk doldurma atlandı.")
         return
@@ -435,7 +475,7 @@ def fetch_real_website_screenshot(target_url: str, box_w: int, box_h: int) -> Im
     if not target_url:
         return None
     shot_url = f"https://s0.wp.com/mshots/v1/{quote(target_url, safe='')}?w=1280&h=800"
-    headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AIKisayolBot/5.4"}
+    headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AIKisayolBot/5.5"}
 
     for attempt in range(2):
         try:
@@ -685,7 +725,7 @@ def render_high_retention_frame(
 def fetch_automatic_background_track(duration_sec: float, scene_transitions: list) -> AudioFileClip:
     candidates = AUTO_MUSIC_URLS[:]
     random.shuffle(candidates)
-    headers = {"User-Agent": "AIKisayolBot/5.4 (https://t.me/aikisayol)"}
+    headers = {"User-Agent": "AIKisayolBot/5.5 (https://t.me/aikisayol)"}
 
     for url in candidates:
         try:
@@ -1016,7 +1056,7 @@ def publish_story_to_instagram():
     print("Instagram Otomatik Story yayınlandı!")
 
 if __name__ == "__main__":
-    print("Bot başlatıldı (Canlı Screenshot + Sonsuz Kuyruk + S4S Avcısı V5.4) -> Slot:", slot, "Mod:", mode)
+    print("Bot başlatıldı (Canlı Screenshot + Sonsuz Kuyruk + Hibrit S4S Avcısı V5.5) -> Slot:", slot, "Mod:", mode)
     if mode == "prepare":
         item, _ = peek_queue(slot)
         topic_title = item.get("topic", slot + "_yayini")
