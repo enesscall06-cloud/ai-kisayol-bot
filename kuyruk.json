@@ -35,13 +35,6 @@
   ],
   "ogle": [
     {
-      "topic": "Otomasyon Mimarı Promptu",
-      "hook": "Her gün tekrarladığın sıkıcı işleri ücretsiz otomasyona bağlayan komut!",
-      "solution": "Otomasyon Mimarı şablonuyla tekrarlayan görevlerini kod yazmadan otomatikleştirecek akışı kur.",
-      "reels_cap": "Günlük rutin işlerini ücretsiz yapay zeka ve kodsuz araçlarla otomasyona bağlayan sistem komutu!",
-      "tg_text": "🧠 <b>ÖĞLE KISAYOLU: TEKRARLAYAN İŞLERİ OTOMATİZE EDEN PROMPT</b>\n\nHer gün aynı mesajları yazıyor veya aynı tabloları güncelliyorsan şu komutu çalıştır:\n\n📋 <b>Kopyala & Yapıştır Prompt:</b>\n<code>Günlük işimde çok vakit alan şu görevi otomatikleştirmek istiyorum: [TEKRARLAYAN İŞİNİ YAZ]. Ücretsiz AI ve kodsuz (no-code) araçlarla kurabileceğim en pratik 2 otomasyon akışını, kullanılacak araçları ve adım adım kurulumunu yaz.</code>\n\n💡 <i>Haftada saatler kazanmak için kaydet!</i>"
-    },
-    {
       "topic": "Metin Keskinleştirici Editör Promptu",
       "hook": "Uzun ve sıkıcı metinleri 10 saniyede %40 daha vurucu hale getiren komut!",
       "solution": "Editör promptunu yapıştır; gereksiz kelimeleri temizleyip yüksek etkileşimli 2 versiyon üretsin.",

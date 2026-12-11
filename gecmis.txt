@@ -59,3 +59,4 @@ Gamma AI
 Kling AI
 Upscayl 4K
 Taskade
+Otomasyon Mimarı Promptu
