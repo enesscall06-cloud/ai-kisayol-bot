@@ -1,18 +1,51 @@
 {
   "sabah": [
     {
-      "topic": "Gamma AI",
-      "hook": "PowerPoint ile saatlerce uğraşmayı bıraktıran ücretsiz sunum yapay zekası!",
-      "solution": "Gamma.app sitesine konunu Türkçe yaz; 30 saniyede grafikleri ve metinleri hazır sunum oluştur.",
-      "reels_cap": "Sadece konunu Türkçe yazarak 30 saniyede görselli ve modern sunum slaytları hazırlayan ücretsiz AI!",
-      "tg_text": "☀️ <b>GÜNÜN ÜCRETSİZ AI ARACI: Gamma AI</b>\n\nSlayt düzenlemekle saatlerini harcama! <b>Gamma AI</b> ekranına sunum konunu Türkçe yaz; başlıkları, grafikleri ve modern tasarımı 30 saniyede hazırlasın. 📊⚡\n\n• Tek tıkla PowerPoint ve PDF olarak dışa aktarma\n• Sunumun yanında tek sayfalı web sitesi oluşturma\n• Ücretsiz başlangıç kredisi\n\n🔗 <b>Hemen Ücretsiz Dene:</b> https://gamma.app\n\n🔖 <i>Sunum hazırlarken zaman kazanmak için kaydet!</i>"
-    },
-    {
       "topic": "Upscayl 4K",
       "hook": "Bulanık ve düşük kaliteli fotoğrafları ücretsiz ve limitsiz 4K yapan araç!",
       "solution": "Açık kaynaklı Upscayl ile kredi sınırı olmadan tüm görsellerini saniyeler içinde 4K netleştir.",
       "reels_cap": "Kredi sınırı veya abonelik olmadan bulanık fotoğrafları kristal netliğinde 4K kalitesine çıkaran AI!",
       "tg_text": "☀️ <b>GÜNÜN ÜCRETSİZ AI ARACI: Upscayl 4K</b>\n\nKredi sınırı yok, abonelik ücreti yok! Tamamen ücretsiz olan <b>Upscayl</b>, pikselleşmiş ve bulanık görselleri yapay zeka modelleriyle <b>4K çözünürlüğe</b> yükseltiyor. 🖼️⚡\n\n• %100 ücretsiz ve sınırsız kullanım\n• Gizlilik odaklı yerel çalışma yapısı\n• Windows, Mac ve Linux desteği\n\n🔗 <b>Hemen Ücretsiz İndir:</b> https://upscayl.org\n\n🔖 <i>Görsellerini netleştirmek için kaydet!</i>"
+    },
+    {
+      "topic": "Taskade",
+      "url": "https://www.taskade.com",
+      "hook": "Kendi yapay zeka ekibinizi saniyeler içinde ücretsiz kurun!",
+      "solution": "Birden fazla AI ajanı oluşturarak karmaşık iş akışlarını otomatikleştirmenizi sağlar.",
+      "reels_cap": "Taskade ile kendi AI çalışanlarınızı oluşturun ve işlerinizi otomatiğe bağlayın.",
+      "tg_text": "☀️ <b>GÜNÜN ÜCRETSİZ AI ARACI: Taskade</b>\n\nEkip yönetimi ve otomasyonu tek bir yerde toplayan, kendi AI ajanlarınızı eğitmenize olanak tanıyan devrimsel bir platform.\n\n🔗 <b>Hemen Ücretsiz Dene:</b> https://www.taskade.com"
+    },
+    {
+      "topic": "SciSpace",
+      "url": "https://typeset.io",
+      "hook": "Akademik makaleleri saniyeler içinde anlamanızı sağlayan dahi asistan!",
+      "solution": "Karmaşık bilimsel metinleri basitçe açıklar ve PDF üzerinden sorularınızı yanıtlar.",
+      "reels_cap": "Zorlu makaleleri anlamak için saatlerinizi harcamayın, SciSpace ile saniyeler içinde özetleyin.",
+      "tg_text": "☀️ <b>GÜNÜN ÜCRETSİZ AI ARACI: SciSpace</b>\n\nAraştırma yaparken PDF'lerdeki en zorlu tabloları ve matematiksel formülleri bile sizin için açıklayan akademik yol arkadaşınız.\n\n🔗 <b>Hemen Ücretsiz Dene:</b> https://typeset.io"
+    },
+    {
+      "topic": "Monica",
+      "url": "https://monica.im",
+      "hook": "Tüm yapay zekaları tek bir tarayıcı eklentisinde toplayın!",
+      "solution": "GPT-4, Claude 3 ve Gemini'yi tek bir panel üzerinden kullanmanızı sağlar.",
+      "reels_cap": "Tüm popüler AI modellerine tek bir yerden ulaşarak verimliliğinizi 10 katına çıkarın.",
+      "tg_text": "☀️ <b>GÜNÜN ÜCRETSİZ AI ARACI: Monica</b>\n\nTarayıcınızın yan panelinde her an yardıma hazır; çeviri, özetleme ve görsel oluşturma yapabilen hepsi bir arada asistan.\n\n🔗 <b>Hemen Ücretsiz Dene:</b> https://monica.im"
+    },
+    {
+      "topic": "Fireflies.ai",
+      "url": "https://fireflies.ai",
+      "hook": "Toplantılarda not tutma devrini sonsuza dek kapatan araç!",
+      "solution": "Görüntülü görüşmeleri otomatik olarak kaydeder, yazıya döker ve analiz eder.",
+      "reels_cap": "Online toplantılarınıza sizin yerinize katılıp profesyonel notlar çıkaran asistanınız.",
+      "tg_text": "☀️ <b>GÜNÜN ÜCRETSİZ AI ARACI: Fireflies.ai</b>\n\nZoom, Meet ve Teams toplantılarınızı anlık olarak analiz edip önemli kararları ve eylem planlarını raporlar.\n\n🔗 <b>Hemen Ücretsiz Dene:</b> https://fireflies.ai"
+    },
+    {
+      "topic": "Elicit",
+      "url": "https://elicit.com",
+      "hook": "Milyonlarca bilimsel veriyi sizin için süzüp özetleyen site!",
+      "solution": "Araştırma sorularınıza doğrudan bilimsel yayınlardan kanıta dayalı yanıtlar bulur.",
+      "reels_cap": "Bilgi kirliliğinden kurtulun, Elicit ile sadece kanıtlanmış bilimsel verilere ulaşın.",
+      "tg_text": "☀️ <b>GÜNÜN ÜCRETSİZ AI ARACI: Elicit</b>\n\nBir konu hakkında literatür taraması yaparken en güvenilir kaynakları bulup karşılaştırmalı tablolar oluşturur.\n\n🔗 <b>Hemen Ücretsiz Dene:</b> https://elicit.com"
     }
   ],
   "ogle": [
@@ -57,6 +90,46 @@
       "solution": "Meta-Prompt şablonuna sadece hedefini yaz; tüm kuralları eksiksiz profesyonel promptu kendisi üretsin.",
       "reels_cap": "Nasıl komut yazacağını düşünmene son veren ve yapay zekaya en iyi promptunu yazdıran şablon!",
       "tg_text": "🧠 <b>ÖĞLE KISAYOLU: EN İYİ KOMUTU KENDİNE YAZDIRAN META-PROMPT</b>\n\nNasıl komut yazacağını düşünmek yerine şu şablonu yapıştır:\n\n📋 <b>Kopyala & Yapıştır Prompt:</b>\n<code>Sen uzman bir Prompt Mühendisisin. Amacım: [HEDEFİNİ YAZ]. Bu hedefe en yüksek kalitede ulaşmam için ChatGPT, Claude veya Gemini'de kullanabileceğim; rol tanımı, bağlam, kurallar ve çıktı formatı eksiksiz kurgulanmış profesyonel bir prompt şablonu oluştur.</code>\n\n🔖 <i>Favorilerine mutlaka kaydet!</i>"
+    },
+    {
+      "topic": "Zihin Modeli Çarpanı",
+      "url": "",
+      "hook": "Kararlarınızı 5 farklı zihin modeliyle test ederek kusursuzlaştırın!",
+      "solution": "Bir fikri Pareto, İlk İlkeler ve İkinci Derece Etkiler gibi modellerle analiz eder.",
+      "reels_cap": "Hatalı karar vermeyi imkansız hale getiren 5 aşamalı analiz promptu.",
+      "tg_text": "🧠 <b>ÖĞLE KISAYOLU: Zihin Modeli Çarpanı</b>\n\n📋 <b>Kopyala & Yapıştır Prompt:</b>\n<code>Aşağıdaki [FİKİR/KARAR] konusunu şu 5 zihin modeli perspektifinden analiz et: 1. İlk İlkeler (Temel gerçekler), 2. İkinci Derece Etkiler (Uzun vade), 3. Pareto İlkesi (80/20), 4. Tersine Mühendislik, 5. Fırsat Maliyeti. Sonuçları bir tablo olarak sun.</code>"
+    },
+    {
+      "topic": "Viral Thread Mimarisi",
+      "url": "",
+      "hook": "Sosyal medyada etkileşim rekorları kıran içerik dizileri oluşturun!",
+      "solution": "Okuyucuyu içine çeken ve paylaşım yaptıran X/LinkedIn threadleri kurgular.",
+      "reels_cap": "Viral olma garantili içerik yapılarını saniyeler içinde oluşturun.",
+      "tg_text": "🧠 <b>ÖĞLE KISAYOLU: Viral Thread Mimarisi</b>\n\n📋 <b>Kopyala & Yapıştır Prompt:</b>\n<code>[KONU] hakkında 7 tweetlik bir thread oluştur. İlk tweet merak uyandıran bir 'hook' içermeli. Sonraki tweetler 'problem-çözüm-kanıt' yapısında olmalı. Son tweet ise bir CTA (Eylem Çağrısı) içermeli. Ton: Otoriter ama samimi.</code>"
+    },
+    {
+      "topic": "Erteleme Karşıtı Koç",
+      "url": "",
+      "hook": "Ertelemeyi bırakıp işe başlamanızı sağlayan psikolojik tetikleyici prompt!",
+      "solution": "Direnç gösterdiğiniz görevleri dopamin odaklı mikro parçalara böler.",
+      "reels_cap": "Beyninizin çalışma direncini kıran özel mikro-görev yöntemi.",
+      "tg_text": "🧠 <b>ÖĞLE KISAYOLU: Erteleme Karşıtı Koç</b>\n\n📋 <b>Kopyala & Yapıştır Prompt:</b>\n<code>Şu an [GÖREV] üzerinde çalışmakta zorlanıyorum. Beynimdeki direnci kırmak için bu işi 5 dakikadan az sürecek 10 adet mikro-adıma böl. Her adım bittiğinde hissedeceğim küçük başarı hissini vurgula ve ilk adıma hemen başlamam için beni motive et.</code>"
+    },
+    {
+      "topic": "İtiraz İmha Stratejisi",
+      "url": "",
+      "hook": "Müşterilerinizin 'hayır'larını 'evet'e dönüştüren gizli satış stratejisi!",
+      "solution": "Satış sürecindeki en zorlu itirazlara karşı ikna edici yanıtlar üretir.",
+      "reels_cap": "Satış görüşmelerinde köşeye sıkışmaya son, her itirazı bir fırsata çevirin.",
+      "tg_text": "🧠 <b>ÖĞLE KISAYOLU: İtiraz İmha Stratejisi</b>\n\n📋 <b>Kopyala & Yapıştır Prompt:</b>\n<code>Müşterim [İTİRAZ - Örn: Çok pahalı] diyor. Bu itirazı 'Hissediyorum-Hissettiler-Buldular' (Feel-Felt-Found) tekniğini kullanarak, ürünümün [DEĞER] avantajını öne çıkaracak şekilde yanıtla.</code>"
+    },
+    {
+      "topic": "Elon Musk Problem Çözücü",
+      "url": "",
+      "hook": "En karmaşık sorunları kökünden çözen İlk İlkeler yöntemi!",
+      "solution": "Varsayımları yıkarak bir problemi en temel bileşenlerine indirger.",
+      "reels_cap": "Karmaşık sorunları çözmek için varsayımları çöpe atın ve temel gerçeklere odaklanın.",
+      "tg_text": "🧠 <b>ÖĞLE KISAYOLU: Elon Musk Problem Çözücü</b>\n\n📋 <b>Kopyala & Yapıştır Prompt:</b>\n<code>[PROBLEM] konusunu 'İlk İlkeler Düşüncesi' ile analiz et. Önce bu konuyla ilgili tüm varsayımları listele, sonra bu varsayımları temel fiziksel veya mantıksal gerçeklerle çürüt ve en baştan yeni bir çözüm inşa et.</code>"
     }
   ],
   "aksam": [
@@ -101,6 +174,46 @@
       "solution": "Perplexity Deep Research ile sorduğun her konuda onlarca kaynağı taratıp kaynakçalı rapor al.",
       "reels_cap": "Senin yerine onlarca web sitesini tarayıp kaynakçalı ve doğrulanmış araştırma raporu hazırlayan AI!",
       "tg_text": "🔥 <b>AKŞAM VİRALİ: PERPLEXITY DEEP RESEARCH</b>\n\nGoogle'da on sekiz farklı sekme açıp makale okuyarak vakit kaybetme! <b>Perplexity AI</b>'ın ücretsiz <b>Deep Research</b> modu, onlarca güncel kaynağı tarıyor ve kaynakçalı rapor hazırlıyor. 🔍⚡\n\n• Sektör ve rakip analizlerini 30 saniyede raporlama\n• Kaynak linkleriyle birlikte %100 doğrulanabilir yanıtlar\n• Günlük ücretsiz Deep Research kullanım hakkı\n\n🔗 <b>Hemen Ücretsiz Dene:</b> https://www.perplexity.ai\n\n🔖 <i>Araştırma yaparken elinin altında olması için kaydet!</i>"
+    },
+    {
+      "topic": "Flux.1",
+      "url": "https://fal.ai/models/fal-ai/flux/schnell",
+      "hook": "Midjourney'i tahtından eden, metinleri kusursuz yazan görsel devi!",
+      "solution": "Görsel içindeki metinleri hatasız yazabilen en gelişmiş açık kaynak görsel motoru.",
+      "reels_cap": "Görsellerin içine yazı yazamayan AI devri bitti, Flux ile tanışın.",
+      "tg_text": "🔥 <b>AKŞAM VİRALİ: Flux.1</b>\n\nGerçekçilikte çığır açan ve görsellerin içine istediğiniz yazıyı kusursuzca yerleştiren yeni nesil görsel oluşturucu.\n\n🔗 <b>Hemen Ücretsiz Dene:</b> https://fal.ai/models/fal-ai/flux/schnell"
+    },
+    {
+      "topic": "Vidu AI",
+      "url": "https://www.vidu.studio",
+      "hook": "Gerçekçilikte sınır tanımayan, saniyeler içinde viral videolar üreten AI!",
+      "solution": "Metinden videoya veya görselden videoya yüksek kaliteli dönüşüm sağlar.",
+      "reels_cap": "Saniyeler içinde sinematik videolar oluşturup sosyal medyayı sallayın.",
+      "tg_text": "🔥 <b>AKŞAM VİRALİ: Vidu AI</b>\n\nFizik kurallarına uyumu ve görsel tutarlılığı ile dikkat çeken, video üretiminde yeni standartları belirleyen araç.\n\n🔗 <b>Hemen Ücretsiz Dene:</b> https://www.vidu.studio"
+    },
+    {
+      "topic": "Rask AI",
+      "url": "https://www.rask.ai",
+      "hook": "Videolarınızı sesinizi bozmadan anında 130'dan fazla dile çevirin!",
+      "solution": "Dudak senkronizasyonu (lip-sync) ile videoları profesyonelce dublajlar.",
+      "reels_cap": "Kendi sesinizle dünyadaki tüm dillerde konuşun, global kitlelere ulaşın.",
+      "tg_text": "🔥 <b>AKŞAM VİRALİ: Rask AI</b>\n\nYouTube veya Instagram videolarınızı tek tıkla farklı dillere çevirip, dudak hareketlerinizi dile göre uyarlayan büyüleyici teknoloji.\n\n🔗 <b>Hemen Ücretsiz Dene:</b> https://www.rask.ai"
+    },
+    {
+      "topic": "MusicFX",
+      "url": "https://aitestkitchen.withgoogle.com/tools/music-fx",
+      "hook": "Google'ın sadece kelimelerle profesyonel müzik üreten yeni mucizesi!",
+      "solution": "Yazdığınız her türlü tarifi anında yüksek kaliteli bir ses dosyasına dönüştürür.",
+      "reels_cap": "Kendi müziklerinizi bestelemek için enstrüman çalmanıza gerek yok, sadece tarif edin.",
+      "tg_text": "🔥 <b>AKŞAM VİRALİ: MusicFX</b>\n\nGoogle'ın yapay zeka mutfağından çıkan, DJ'likten orkestra şefliğine kadar her türde müzik üretebilen ücretsiz platform.\n\n🔗 <b>Hemen Ücretsiz Dene:</b> https://aitestkitchen.withgoogle.com/tools/music-fx"
+    },
+    {
+      "topic": "Spline AI",
+      "url": "https://spline.design/ai",
+      "hook": "Kod yazmadan sadece konuşarak 3D dünyalar tasarlayın!",
+      "solution": "Metin komutlarıyla 3D nesneler ve interaktif sahneler oluşturmanıza imkan tanır.",
+      "reels_cap": "3D tasarımı herkes için kolaylaştıran yapay zeka ile hayalinizdeki dünyayı kurun.",
+      "tg_text": "🔥 <b>AKŞAM VİRALİ: Spline AI</b>\n\nKarmaşık 3D tasarım programlarını öğrenmekle vakit kaybetmeyin, AI ile 3D modelleme devrimine katılın.\n\n🔗 <b>Hemen Ücretsiz Dene:</b> https://spline.design/ai"
     }
   ]
 }
