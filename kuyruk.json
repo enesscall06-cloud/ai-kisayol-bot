@@ -35,13 +35,6 @@
   ],
   "ogle": [
     {
-      "topic": "Acımasız İş Ortağı (Kör Nokta) Promptu",
-      "hook": "İş fikrindeki gizli hataları yayınlamadan önce yakalayan tersine komut!",
-      "solution": "Yapay zekaya övgü yağdırmayı yasakla; planındaki en kritik 3 zayıf noktayı ve çözümünü çıkarsın.",
-      "reels_cap": "İş fikrindeki veya reklam metnindeki kör noktaları yayınlamadan önce ortaya çıkaran tersine komut!",
-      "tg_text": "🧠 <b>ÖĞLE KISAYOLU: KÖR NOKTALARI YAKALAYAN TERSİNE PROMPT</b>\n\nFikrini piyasaya sürmeden önce zayıf yönlerini görmek için şu şablonu yapıştır:\n\n📋 <b>Kopyala & Yapıştır Prompt:</b>\n<code>Bana övgü yağdırma; en acımasız ama yapıcı iş ortağım gibi davran. Paylaştığım [FİKİR / PLAN] taslağının başarısız olmasına yol açabilecek en kritik 3 zayıf noktayı, müşterinin itiraz edeceği 2 detayı ve bunları çözecek 3 somut adımı yaz.</code>\n\n🔖 <i>Hata payını sıfıra indirmek için kaydet!</i>"
-    },
-    {
       "topic": "Meta-Prompt Mühendisi",
       "hook": "Yapay zekaya kendi kullanacağı en kusursuz komutu yazdıran gizli şablon!",
       "solution": "Meta-Prompt şablonuna sadece hedefini yaz; tüm kuralları eksiksiz profesyonel promptu kendisi üretsin.",

@@ -62,3 +62,4 @@ Taskade
 Otomasyon Mimarı Promptu
 Metin Keskinleştirici Editör Promptu
 30 Günlük Kişisel Koç Promptu
+Acımasız İş Ortağı (Kör Nokta) Promptu
