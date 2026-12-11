@@ -1,4 +1,5 @@
 import os
+import re
 import sys
 import json
 import math
@@ -7,6 +8,8 @@ import wave
 import random
 import struct
 import textwrap
+from io import BytesIO
+from urllib.parse import quote
 import requests
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
@@ -42,6 +45,7 @@ def get_secret(name: str, required: bool = True) -> str:
 BOT_TOKEN = get_secret("TELEGRAM_BOT_TOKEN")
 CHANNEL_ID = get_secret("TELEGRAM_CHANNEL_ID")
 ADMIN_CHAT_ID = get_secret("ADMIN_CHAT_ID", required=False)
+GEMINI_API_KEY = get_secret("GEMINI_API_KEY", required=False)
 
 IG_USER_ID = get_secret("IG_USER_ID", required=True)
 IG_ACCESS_TOKEN = get_secret("IG_ACCESS_TOKEN", required=True)
@@ -135,7 +139,157 @@ def send_admin_alert(message: str):
     except Exception as e:
         print("Yönetici bildirimi gönderilemedi:", e)
 
+def load_history_list() -> list:
+    if not os.path.exists(HISTORY_FILE):
+        return []
+    with open(HISTORY_FILE, "r", encoding="utf-8") as f:
+        return [line.strip() for line in f if line.strip()]
+
+def auto_refill_queue_if_low(min_threshold: int = 3):
+    """Kuyruktaki herhangi bir slot 3'ün altına düştüğünde Gemini AI ile otomatik yeni içerik üretip kuyruğa ekler."""
+    if not GEMINI_API_KEY:
+        print("Bilgi: GEMINI_API_KEY tanımlı olmadığı için otomatik kuyruk doldurma atlandı.")
+        return
+
+    if os.path.exists(QUEUE_FILE):
+        with open(QUEUE_FILE, "r", encoding="utf-8") as f:
+            data = json.load(f)
+    else:
+        data = {"sabah": [], "ogle": [], "aksam": []}
+
+    needs_refill = any(len(data.get(s, [])) < min_threshold for s in ["sabah", "ogle", "aksam"])
+    if not needs_refill:
+        return
+
+    print("Kuyruk seviyesi kritik eşiğin altında! Sonsuz Kuyruk Motoru çalıştırılıyor...")
+    past_topics = load_history_list()
+    for s in ["sabah", "ogle", "aksam"]:
+        for it in data.get(s, []):
+            past_topics.append(it.get("topic", ""))
+    past_str = ", ".join(list(dict.fromkeys([p for p in past_topics if p]))[-80:])
+
+    prompt = f"""
+Sen Türkiye'nin en popüler 'Yapay Zeka Araçları ve Pratik Otomasyon İpuçları' kanalı olan 'AI Kısayol'un baş içerik stratejistisin.
+Kuyruktaki içerikler azaldığı için yeni, gerçek, güncel ve ücretsiz planı olan yapay zeka araçları ile yüksek dönüşümlü prompt şablonları üreteceksin.
+
+DAHA ÖNCE PAYLAŞILANLAR (BUNLARI KESİNLİKLE TEKRAR ETME):
+{past_str}
+
+GÖREV:
+Aşağıdaki JSON şemasına birebir uyan, Türkçe yazılmış, merak uyandıran kancalara (hook) sahip yeni içerikler üret:
+- "sabah": 5 adet ücretsiz verimlilik/tasarım/araştırma AI aracı (gerçek çalışan web sitesi URL'si ile).
+- "ogle": 5 adet iş, satış, otomasyon veya öğrenme hızlandıran kopyala-yapıştır prompt şablonu (url alanı boş "" olabilir).
+- "aksam": 5 adet viral video, ses, 3D, kodlama veya görsel üreten ücretsiz AI aracı (gerçek çalışan web sitesi URL'si ile).
+
+KURALLAR:
+1. Sadece gerçekte var olan ve ücretsiz deneme/kullanım sunan güncel AI sitelerini yaz (uydurma URL kesinlikle yazma).
+2. "hook" alanı maksimum 10 kelime olsun ve site adını gizleyerek merak uyandırsın (Örn: "Tasarımcılara binlerce lira ödemeyi bıraktıran ücretsiz site!").
+3. "tg_text" alanı Telegram HTML etiketleri (<b>, <code>, <i>) içersin ve sonunda link bulunsun.
+4. Yanıt olarak SADECE geçerli bir JSON nesnesi döndür, markdown veya açıklama ekleme.
+
+JSON FORMATI:
+{{
+  "sabah": [
+    {{
+      "topic": "Araç Adı",
+      "url": "https://gerceksite.com",
+      "hook": "Merak uyandıran kısa kanca cümlesi",
+      "solution": "Aracın ne işe yaradığını anlatan 1 net cümle.",
+      "reels_cap": "Instagram açıklaması için 1 cümlelik özet.",
+      "tg_text": "☀️ <b>GÜNÜN ÜCRETSİZ AI ARACI: Araç Adı</b>\\n\\nAçıklama...\\n\\n🔗 <b>Hemen Ücretsiz Dene:</b> https://gerceksite.com"
+    }}
+  ],
+  "ogle": [
+    {{
+      "topic": "Prompt Başlığı",
+      "url": "",
+      "hook": "Merak uyandıran kısa kanca cümlesi",
+      "solution": "Promptun ne kazandırdığını anlatan 1 net cümle.",
+      "reels_cap": "Instagram açıklaması için 1 cümlelik özet.",
+      "tg_text": "🧠 <b>ÖĞLE KISAYOLU: Prompt Başlığı</b>\\n\\n📋 <b>Kopyala & Yapıştır Prompt:</b>\\n<code>Prompt metni...</code>"
+    }}
+  ],
+  "aksam": [
+    {{
+      "topic": "Viral Araç Adı",
+      "url": "https://gerceksite.com",
+      "hook": "Merak uyandıran kısa kanca cümlesi",
+      "solution": "Aracın ne işe yaradığını anlatan 1 net cümle.",
+      "reels_cap": "Instagram açıklaması için 1 cümlelik özet.",
+      "tg_text": "🔥 <b>AKŞAM VİRALİ: Viral Araç Adı</b>\\n\\nAçıklama...\\n\\n🔗 <b>Hemen Ücretsiz Dene:</b> https://gerceksite.com"
+    }}
+  ]
+}}
+"""
+    api_url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={GEMINI_API_KEY}"
+    try:
+        res = HTTP.post(
+            api_url,
+            json={
+                "contents": [{"parts": [{"text": prompt}]}],
+                "generationConfig": {"responseMimeType": "application/json", "temperature": 0.7}
+            },
+            timeout=60
+        )
+        res.raise_for_status()
+        raw_text = res.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
+        raw_text = re.sub(r"^```json\s*|\s*```$", "", raw_text, flags=re.MULTILINE).strip()
+        generated = json.loads(raw_text)
+
+        added_counts = []
+        for s in ["sabah", "ogle", "aksam"]:
+            new_items = generated.get(s, [])
+            if isinstance(new_items, list) and new_items:
+                data.setdefault(s, []).extend(new_items)
+                added_counts.append(f"{s.upper()}: +{len(new_items)}")
+
+        with open(QUEUE_FILE, "w", encoding="utf-8") as f:
+            json.dump(data, f, ensure_ascii=False, indent=2)
+
+        msg = "♾️ <b>Sonsuz Kuyruk Motoru Devrede!</b> Kuyruk azaldığı için yeni içerikler otomatik üretilip eklendi (" + ", ".join(added_counts) + ")."
+        print(msg)
+        send_admin_alert(msg)
+    except Exception as e:
+        print("UYARI: Sonsuz kuyruk doldurma sırasında hata oluştu:", e)
+        send_admin_alert("⚠️ <b>Sonsuz Kuyruk Uyarısı:</b> Otomatik içerik üretimi sırasında hata oluştu -> " + str(e)[:120])
+
+def extract_tool_url(item: dict) -> str:
+    """Önce item['url'] alanına bakar, yoksa tg_text içindeki gerçek web adresini otomatik çeker."""
+    direct_url = str(item.get("url", "")).strip()
+    if direct_url.startswith("http"):
+        return direct_url
+    tg_text = str(item.get("tg_text", ""))
+    urls = re.findall(r"https?://[^\s<>\"']+", tg_text)
+    for u in urls:
+        clean_u = u.rstrip(".,;:!?)")
+        if "t.me/" not in clean_u and "telegram" not in clean_u:
+            return clean_u
+    return ""
+
+def fetch_real_website_screenshot(target_url: str, box_w: int, box_h: int) -> Image.Image | None:
+    """Hedef web sitesinin gerçek ana sayfa ekran görüntüsünü ücretsiz mShots servisinden çeker."""
+    if not target_url:
+        return None
+    shot_url = f"https://s0.wp.com/mshots/v1/{quote(target_url, safe='')}?w=1280&h=800"
+    headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AIKisayolBot/5.0"}
+
+    for attempt in range(2):
+        try:
+            r = HTTP.get(shot_url, headers=headers, timeout=18)
+            # WordPress mShots ilk oluşturmada küçük 'Generating...' placeholder döndürebilir (<18KB), 2. denemede gerçek resim gelir
+            if r.ok and len(r.content) > 22000:
+                img = Image.open(BytesIO(r.content)).convert("RGB")
+                img = img.resize((box_w, box_h), Image.Resampling.LANCZOS)
+                return img
+            time.sleep(3)
+        except Exception as e:
+            print("Canlı site ekran görüntüsü alınamadı (yedek arayüz kullanılacak):", e)
+            break
+    return None
+
 def peek_queue(slot_name: str) -> tuple:
+    auto_refill_queue_if_low(min_threshold=3)
+
     if not os.path.exists(QUEUE_FILE):
         send_admin_alert("⚠️ <b>AI Kısayol Bot:</b> kuyruk.json dosyası bulunamadı!")
         raise RuntimeError("HATA: kuyruk.json bulunamadı")
@@ -158,17 +312,14 @@ def commit_queue_pop(slot_name: str):
     if not items:
         return
 
-    item = items.pop(0)
+    items.pop(0)
     data[slot_name] = items
 
     with open(QUEUE_FILE, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
 
-    remaining = len(items)
-    if remaining == 1:
-        send_admin_alert("⏳ <b>Son 1 Gün Kaldı!</b> " + slot_name.upper() + " kuyruğunda 1 içerik kaldı.")
-    elif remaining == 0:
-        send_admin_alert("🏁 <b>Kuyruk Sıfırlandı!</b> " + slot_name.upper() + " kuyruğu bitti.")
+    # Kuyruk azaldıysa bir sonraki turu beklemeden hemen şimdi yedekleri üret
+    auto_refill_queue_if_low(min_threshold=3)
 
 def save_to_history(topic_summary: str):
     with open(HISTORY_FILE, "a", encoding="utf-8") as f:
@@ -184,11 +335,22 @@ def split_dynamic_chunks(text: str, words_per_chunk: int = 3) -> list:
         chunks.pop()
     return chunks[:4]
 
-def draw_dynamic_browser_card(draw: ImageDraw.Draw, x1: int, y1: int, x2: int, y2: int, step_num: int, sub_idx: int, total_subs: int, tool_name: str, theme: dict):
+def draw_dynamic_browser_card(
+    canvas: Image.Image,
+    draw: ImageDraw.Draw,
+    x1: int, y1: int, x2: int, y2: int,
+    step_num: int,
+    sub_idx: int,
+    total_subs: int,
+    tool_name: str,
+    tool_url: str,
+    site_screenshot: Image.Image | None,
+    theme: dict
+):
     accent = theme["accent"]
     secondary = theme["secondary"]
 
-    draw.rounded_rectangle([x1, y1, x2, y2], radius=24, fill=(12, 15, 22), outline=(255, 255, 255, 55), width=2)
+    draw.rounded_rectangle([x1, y1, x2, y2], radius=24, fill=(12, 15, 22), outline=(255, 255, 255, 65), width=2)
     draw.rounded_rectangle([x1, y1, x2, y1 + 48], radius=24, fill=(24, 29, 40))
     draw.rectangle([x1, y1 + 24, x2, y1 + 48], fill=(24, 29, 40))
 
@@ -200,23 +362,52 @@ def draw_dynamic_browser_card(draw: ImageDraw.Draw, x1: int, y1: int, x2: int, y
     font_ui_bold = load_font(24, bold=True)
     font_ui_sm = load_font(20, bold=False)
 
+    clean_display_url = tool_url.replace("https://", "").replace("http://", "").rstrip("/") if tool_url else (tool_name.lower().replace(" ", "") + ".ai")
     if step_num == 1:
         url_text = "https://[SİTE ADI SONRAKİ SANİYEDE]"
         url_col = accent
     else:
-        url_text = "https://" + tool_name.lower().replace(" ", "") + ".ai  (ÜCRETSİZ)"
+        url_text = "https://" + clean_display_url + "  (ÜCRETSİZ)"
         url_col = secondary
 
     draw.rounded_rectangle([x1 + 110, y1 + 10, x2 - 24, y1 + 38], radius=10, fill=(10, 13, 19))
-    draw.text((x1 + 126, y1 + 13), url_text, fill=url_col, font=font_url)
+    draw.text((x1 + 126, y1 + 13), url_text[:46], fill=url_col, font=font_url)
 
-    body_y = y1 + 66
+    body_y = y1 + 60
     prog_ratio = min(1.0, (sub_idx + 1) / max(1, total_subs))
     bar_w = int((x2 - x1 - 44) * prog_ratio)
-    draw.rounded_rectangle([x1 + 22, body_y, x2 - 22, body_y + 12], radius=6, fill=(28, 34, 48))
-    draw.rounded_rectangle([x1 + 22, body_y, x1 + 22 + bar_w, body_y + 12], radius=6, fill=accent)
+    draw.rounded_rectangle([x1 + 22, body_y, x2 - 22, body_y + 10], radius=5, fill=(28, 34, 48))
+    draw.rounded_rectangle([x1 + 22, body_y, x1 + 22 + bar_w, body_y + 10], radius=5, fill=accent)
 
-    content_y = body_y + 28
+    content_y = body_y + 20
+    inner_x1, inner_y1, inner_x2, inner_y2 = x1 + 18, content_y, x2 - 18, y2 - 16
+    inner_w = inner_x2 - inner_x1
+    inner_h = inner_y2 - inner_y1
+
+    # Gerçek web sitesi ekran görüntüsü varsa Sahne 1'de bulanık (merak), Sahne 2'de kristal netliğinde göster
+    if site_screenshot is not None and step_num in (1, 2):
+        shot_resized = site_screenshot.resize((inner_w, inner_h), Image.Resampling.LANCZOS)
+        if step_num == 1:
+            # Merak kancası için sansürlü/bulanık canlı site önizlemesi + kilit rozeti
+            blurred = shot_resized.filter(ImageFilter.GaussianBlur(14))
+            canvas.paste(blurred, (inner_x1, inner_y1))
+            overlay = Image.new("RGBA", (inner_w, inner_h), (8, 10, 16, 135))
+            canvas.alpha_composite(overlay, (inner_x1, inner_y1))
+            badge_w, badge_h = 460, 64
+            bx = inner_x1 + (inner_w - badge_w) // 2
+            by = inner_y1 + (inner_h - badge_h) // 2
+            draw.rounded_rectangle([bx, by, bx + badge_w, by + badge_h], radius=16, fill=accent)
+            draw.text((bx + 36, by + 18), "CANLI SİTE AÇILIYOR... >>>", fill=theme["accent_text"], font=font_ui_bold)
+        else:
+            # Sahne 2: Gerçek web sitesinin net arayüzü + alt bilgi şeridi
+            canvas.paste(shot_resized, (inner_x1, inner_y1))
+            strip_h = 46
+            strip = Image.new("RGBA", (inner_w, strip_h), (8, 11, 18, 220))
+            canvas.alpha_composite(strip, (inner_x1, inner_y2 - strip_h))
+            draw.text((inner_x1 + 18, inner_y2 - strip_h + 11), "CANLI ARAYÜZ: " + tr_upper(tool_name) + " (ÜCRETSİZ ERİŞİM)", fill=secondary, font=font_url)
+        return
+
+    # Yedek arayüz kartları (Prompt paylaşımları veya screenshot yanıt vermeyen siteler için)
     if step_num == 1:
         mid = (x1 + x2) // 2
         draw.rounded_rectangle([x1 + 22, content_y, mid - 10, y2 - 20], radius=16, fill=(30, 20, 24), outline=(255, 56, 76, 110), width=2)
@@ -247,6 +438,8 @@ def render_high_retention_frame(
     active_chunk_idx: int,
     subtext: str,
     tool_name: str,
+    tool_url: str,
+    site_screenshot: Image.Image | None,
     img_path: str,
     theme: dict
 ):
@@ -277,9 +470,9 @@ def render_high_retention_frame(
     draw.text((94, 206), tag_text, fill=theme["accent_text"], font=font_tag)
     draw.text((width - 275, 206), "@aikisayol.ai", fill=(175, 185, 205), font=font_tag)
 
-    font_active = load_font(68, bold=True)
-    font_inactive = load_font(56, bold=True)
-    cur_y = 285
+    font_active = load_font(66, bold=True)
+    font_inactive = load_font(54, bold=True)
+    cur_y = 280
 
     for c_idx, ch_text in enumerate(chunks):
         is_active = (c_idx == active_chunk_idx)
@@ -289,7 +482,7 @@ def render_high_retention_frame(
 
         bbox = draw.multiline_textbbox((0, 0), wrapped, font=fnt, spacing=14)
         th = bbox[3] - bbox[1]
-        pad_v = 18 if is_active else 6
+        pad_v = 16 if is_active else 6
         bh = th + pad_v * 2
 
         if is_active:
@@ -298,39 +491,44 @@ def render_high_retention_frame(
         else:
             draw.multiline_text((94, cur_y + pad_v), wrapped, fill=(140, 150, 172), font=fnt, spacing=12)
 
-        cur_y += bh + 12
+        cur_y += bh + 10
 
     clean_sub = strip_unsupported_chars(subtext)
-    font_sub = load_font(34, bold=False)
-    wrapped_sub = textwrap.fill(clean_sub, width=35)
-    draw.multiline_text((74, max(cur_y + 18, 765)), wrapped_sub, fill=(205, 215, 232), font=font_sub, spacing=12)
+    font_sub = load_font(33, bold=False)
+    wrapped_sub = textwrap.fill(clean_sub, width=36)
+    draw.multiline_text((74, max(cur_y + 14, 735)), wrapped_sub, fill=(205, 215, 232), font=font_sub, spacing=12)
 
+    # Gerçek Web Sitesi Ekran Görüntülü Geniş Tarayıcı Kartı
     draw_dynamic_browser_card(
-        draw, 70, 965, width - 70, 1255,
+        canvas=canvas,
+        draw=draw,
+        x1=70, y1=915, x2=width - 70, y2=1275,
         step_num=step_num,
         sub_idx=active_chunk_idx,
         total_subs=len(chunks),
         tool_name=strip_unsupported_chars(tool_name),
+        tool_url=tool_url,
+        site_screenshot=site_screenshot,
         theme=theme
     )
 
-    draw.rounded_rectangle([70, 1305, width - 70, 1440], radius=22, fill=theme["surface"], outline=accent, width=2)
+    draw.rounded_rectangle([70, 1315, width - 70, 1445], radius=22, fill=theme["surface"], outline=accent, width=2)
     font_cta_big = load_font(29, bold=True)
     font_cta_sm = load_font(23, bold=False)
 
     if step_num < 3:
-        draw.text((100, 1332), "SİTENİN ADINI SONRAKİ SANİYEDE VERİYORUM  >>>", fill=accent, font=font_cta_big)
-        draw.text((100, 1382), "Kaybolmaması için sağ alttan Kaydetmeyi unutma", fill=(190, 200, 218), font=font_cta_sm)
+        draw.text((100, 1340), "SİTENİN ADINI SONRAKİ SANİYEDE VERİYORUM  >>>", fill=accent, font=font_cta_big)
+        draw.text((100, 1390), "Kaybolmaması için sağ alttan Kaydetmeyi unutma", fill=(190, 200, 218), font=font_cta_sm)
     else:
-        draw.text((100, 1332), "YORUMA 'LİNK' YAZ  >>>  DM'DEN HEMEN ATAYIM!", fill=accent, font=font_cta_big)
-        draw.text((100, 1382), "Tüm linkler aynı anda t.me/aikisayol kanalında paylaşıldı", fill=(235, 240, 250), font=font_cta_sm)
+        draw.text((100, 1340), "YORUMA 'LİNK' YAZ  >>>  DM'DEN HEMEN ATAYIM!", fill=accent, font=font_cta_big)
+        draw.text((100, 1390), "Tüm linkler aynı anda t.me/aikisayol kanalında paylaşıldı", fill=(235, 240, 250), font=font_cta_sm)
 
     canvas.convert("RGB").save(img_path, "JPEG", quality=95)
 
 def fetch_automatic_background_track(duration_sec: float, scene_transitions: list) -> AudioFileClip:
     candidates = AUTO_MUSIC_URLS[:]
     random.shuffle(candidates)
-    headers = {"User-Agent": "AIKisayolBot/4.1 (https://t.me/aikisayol)"}
+    headers = {"User-Agent": "AIKisayolBot/5.0 (https://t.me/aikisayol)"}
 
     for url in candidates:
         try:
@@ -376,6 +574,12 @@ def create_high_retention_loop_reels(item: dict, output_video: str, slot_name: s
     topic = item.get("topic", "AI Kısayol")
     hook = item.get("hook", item.get("s1", "Bu ücretsiz yapay zeka saatlerini kurtaracak!"))
     solution = item.get("solution", item.get("s2", topic + " ile işlemlerini saniyeler içinde tamamla."))
+    tool_url = extract_tool_url(item)
+
+    print("Hedef Web Sitesi URL:", tool_url if tool_url else "Prompt İçeriği (URL Yok)")
+    site_screenshot = fetch_real_website_screenshot(tool_url, 904, 260) if tool_url else None
+    if site_screenshot:
+        print("Canlı web sitesi ekran görüntüsü başarıyla videoya eklendi!")
 
     scenes_data = [
         {
@@ -386,7 +590,7 @@ def create_high_retention_loop_reels(item: dict, output_video: str, slot_name: s
         {
             "headline": "SİTENİN ADI: " + topic,
             "subtext": solution,
-            "chunk_dur": 0.78
+            "chunk_dur": 0.80
         },
         {
             "headline": "YORUMA LİNK YAZ HEMEN ATAYIM",
@@ -415,6 +619,8 @@ def create_high_retention_loop_reels(item: dict, output_video: str, slot_name: s
                 active_chunk_idx=c_idx,
                 subtext=sc["subtext"],
                 tool_name=topic,
+                tool_url=tool_url,
+                site_screenshot=site_screenshot,
                 img_path=frame_file,
                 theme=theme
             )
@@ -526,7 +732,6 @@ def wait_for_media_ready(creation_id: str, max_attempts: int = 18):
     return False
 
 def post_first_comment_on_instagram(media_id: str):
-    """Yayınlanan Reels gönderisinin altına otomatik ilk yorumu bırakır."""
     if os.path.exists("ig_first_comment.txt"):
         with open("ig_first_comment.txt", "r", encoding="utf-8") as f:
             comment_text = f.read().strip()
@@ -546,7 +751,7 @@ def post_first_comment_on_instagram(media_id: str):
     if res.ok:
         print("Instagram otomatik ilk yorum başarıyla atıldı! Comment ID:", res.json().get("id"))
     else:
-        print("UYARI: İlk yorum atılamadı (Token izni kontrol edilebilir):", res.status_code, res.text)
+        print("UYARI: İlk yorum atılamadı:", res.status_code, res.text)
 
 def publish_reels_to_instagram():
     with open("ig_caption.txt", "r", encoding="utf-8") as f:
@@ -585,7 +790,6 @@ def publish_reels_to_instagram():
     published_media_id = r2.json().get("id")
     print("Instagram Loop Reels yayınlandı! Media ID:", published_media_id)
 
-    # Gönderi yayınlandıktan 4 saniye sonra otomatik ilk yorumu bırak
     if published_media_id:
         time.sleep(4)
         post_first_comment_on_instagram(published_media_id)
@@ -622,7 +826,7 @@ def publish_story_to_instagram():
     print("Instagram Otomatik Story yayınlandı!")
 
 if __name__ == "__main__":
-    print("Bot başlatıldı (Loop V4 + Otomatik İlk Yorum + Story) -> Slot:", slot, "Mod:", mode)
+    print("Bot başlatıldı (Canlı Web Screenshot + Sonsuz Kuyruk V5) -> Slot:", slot, "Mod:", mode)
     if mode == "prepare":
         item, _ = peek_queue(slot)
         topic_title = item.get("topic", slot + "_yayini")
@@ -654,7 +858,7 @@ if __name__ == "__main__":
         send_telegram_message(item["tg_text"])
         commit_queue_pop(slot)
         save_to_history(topic_title)
-        print(slot.upper() + " Loop Reels, Story ve İlk Yorum hazırlandı: " + topic_title)
+        print(slot.upper() + " Canlı Screenshot Reels, Story ve İlk Yorum hazırlandı: " + topic_title)
 
     elif mode == "publish_ig":
         if os.path.exists("reels_post.mp4"):
