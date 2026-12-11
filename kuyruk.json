@@ -1,13 +1,6 @@
 {
   "sabah": [
     {
-      "topic": "Google Whisk",
-      "hook": "Komut yazmadan 3 fotoğrafı birleştirip stüdyo çekimi yapan ücretsiz Google aracı!",
-      "solution": "Google Whisk ekranına özneyi, sahneyi ve stili sürükle; saniyeler içinde profesyonel tasarım çıksın.",
-      "reels_cap": "İngilizce komut yazmadan görselleri sürükle-bırak yöntemiyle birleştirip stüdyo tasarımı üreten Google AI!",
-      "tg_text": "☀️ <b>GÜNÜN ÜCRETSİZ AI ARACI: Google Whisk</b>\n\nKarmaşık komutlar yazmadan görselleri birleştir! <b>Google Whisk</b> ekranına istediğin objeyi, arka plan sahnesini ve stili sürükle; yapay zeka hepsini tek bir stüdyo görselinde birleştirsin. 🎨⚡\n\n• Sürükle-bırak ile ürün çekimi ve kapak tasarımı\n• Prompt yazma zahmetini ortadan kaldıran görsel sentez\n• Google hesabı ile ücretsiz kullanım\n\n🔗 <b>Hemen Ücretsiz Dene:</b> https://labs.google/whisk\n\n🔖 <i>Tasarım işlerinde kullanmak için kaydet!</i>"
-    },
-    {
       "topic": "Exa AI Websets",
       "hook": "Saniyeler içinde hedefli müşteri ve şirket listesi çıkaran gizli yapay zeka!",
       "solution": "Exa AI Websets ile aradığın kriteri yaz; doğrulamalı şirket ve web sitesi tablosunu otomatik indir.",
