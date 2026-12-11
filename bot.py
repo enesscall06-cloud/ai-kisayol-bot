@@ -59,6 +59,7 @@ mode = sys.argv[2] if len(sys.argv) > 2 else "prepare"
 
 QUEUE_FILE = "kuyruk.json"
 HISTORY_FILE = "gecmis.txt"
+S4S_HISTORY_FILE = "s4s_gecmis.txt"
 
 AUTO_MUSIC_URLS = [
     "https://upload.wikimedia.org/wikipedia/commons/4/4e/Broke_For_Free_-_Night_Owl.mp3",
@@ -125,25 +126,147 @@ def load_font(size: int, bold: bool = False) -> ImageFont.FreeTypeFont:
             return ImageFont.truetype(path, size)
     return ImageFont.load_default()
 
-def send_admin_alert(message: str):
+def send_admin_alert(message: str, reply_markup: dict = None):
     if not ADMIN_CHAT_ID:
         return
     base = "https://api.telegram.org"
     url = base + "/bot" + BOT_TOKEN + "/sendMessage"
+    payload = {
+        "chat_id": ADMIN_CHAT_ID,
+        "text": message,
+        "parse_mode": "HTML",
+        "disable_web_page_preview": True
+    }
+    if reply_markup:
+        payload["reply_markup"] = reply_markup
     try:
-        HTTP.post(url, json={
-            "chat_id": ADMIN_CHAT_ID,
-            "text": message,
-            "parse_mode": "HTML"
-        }, timeout=30)
+        HTTP.post(url, json=payload, timeout=30)
     except Exception as e:
         print("Yönetici bildirimi gönderilemedi:", e)
 
-def load_history_list() -> list:
-    if not os.path.exists(HISTORY_FILE):
+def load_history_list(filepath: str = HISTORY_FILE) -> list:
+    if not os.path.exists(filepath):
         return []
-    with open(HISTORY_FILE, "r", encoding="utf-8") as f:
+    with open(filepath, "r", encoding="utf-8") as f:
         return [line.strip() for line in f if line.strip()]
+
+def run_daily_s4s_hunter(target_count: int = 3):
+    """TGStat Türk teknoloji/yazılım/girişimcilik dizinlerini tarayıp her gün 3 yeni S4S adayı kanalı yöneticiye DM atar."""
+    if not ADMIN_CHAT_ID:
+        print("Bilgi: ADMIN_CHAT_ID tanımlı olmadığı için S4S avcısı atlandı.")
+        return
+
+    print("Günlük S4S Hedef Avcısı çalıştırılıyor...")
+    seen_channels = set(c.lower() for c in load_history_list(S4S_HISTORY_FILE))
+    own_handle = CHANNEL_ID.lstrip("@").lower()
+    seen_channels.add(own_handle)
+    seen_channels.add("aikisayol")
+
+    category_urls = [
+        "https://tr.tgstat.com/ratings/channels/tech?sort=members",
+        "https://tr.tgstat.com/ratings/channels/software?sort=members",
+        "https://tr.tgstat.com/ratings/channels/business?sort=members",
+        "https://tr.tgstat.com/ratings/channels/education?sort=members",
+        "https://tr.tgstat.com/ratings/channels/marketing?sort=members"
+    ]
+    random.shuffle(category_urls)
+
+    headers = {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+        "Accept-Language": "tr-TR,tr;q=0.9,en-US;q=0.8"
+    }
+
+    discovered = []
+    for url in category_urls:
+        if len(discovered) >= target_count:
+            break
+        try:
+            r = HTTP.get(url, headers=headers, timeout=20)
+            if not r.ok:
+                continue
+            handles = re.findall(r"tr\.tgstat\.com/channel/@([a-zA-Z0-9_]{5,32})", r.text)
+            unique_handles = list(dict.fromkeys(handles))
+            random.shuffle(unique_handles)
+
+            for h in unique_handles:
+                hl = h.lower()
+                if hl in seen_channels or "bot" in hl or "tgstat" in hl:
+                    continue
+
+                # Telegram API üzerinden kanalın güncel varlığını ve abone sayısını doğrula
+                chat_res = HTTP.get(
+                    f"https://api.telegram.org/bot{BOT_TOKEN}/getChat",
+                    params={"chat_id": f"@{h}"},
+                    timeout=15
+                )
+                if not chat_res.ok:
+                    seen_channels.add(hl)
+                    continue
+
+                chat_info = chat_res.json().get("result", {})
+                if chat_info.get("type") != "channel":
+                    seen_channels.add(hl)
+                    continue
+
+                count_res = HTTP.get(
+                    f"https://api.telegram.org/bot{BOT_TOKEN}/getChatMemberCount",
+                    params={"chat_id": f"@{h}"},
+                    timeout=15
+                )
+                members = count_res.json().get("result", 0) if count_res.ok else 0
+
+                # 150 ile 4.500 abone arası S4S teklifini en yüksek oranda kabul eden ideal aralıktır
+                if 150 <= members <= 4500:
+                    title = strip_unsupported_chars(chat_info.get("title", h))
+                    desc = chat_info.get("description", "")
+                    admin_match = re.findall(r"@([a-zA-Z0-9_]{5,32})", desc)
+                    admin_contact = ""
+                    for cand in admin_match:
+                        if cand.lower() != hl and not cand.lower().endswith("bot"):
+                            admin_contact = "@" + cand
+                            break
+
+                    discovered.append({
+                        "handle": "@" + h,
+                        "title": title,
+                        "members": members,
+                        "admin": admin_contact
+                    })
+                    seen_channels.add(hl)
+                    with open(S4S_HISTORY_FILE, "a", encoding="utf-8") as sf:
+                        sf.write(hl + "\n")
+
+                if len(discovered) >= target_count:
+                    break
+        except Exception as e:
+            print("S4S dizin tarama uyarısı:", e)
+
+    if not discovered:
+        print("Bu turda yeni uygun S4S adayı bulunamadı.")
+        return
+
+    pitch_text = (
+        "Selam dostum, @aikisayol kanalının yöneticisiyim. Kitlelerimiz birebir örtüşüyor. "
+        "Karşılıklı olarak 24 saatlik kanal tanıtımı (S4S) yapalım mı? İkimiz de sıfır maliyetle organik abone kazanmış oluruz."
+    )
+
+    lines = [
+        "🤝 <b>GÜNLÜK S4S (KARŞILIKLI TANITIM) HEDEFLERİ HAZIR!</b>",
+        "<i>Aşağıdaki kanalların kitleleri seninle örtüşüyor. Butonlara dokunup kopyalayacağın mesajı göndermen yeterli:</i>\n"
+    ]
+    buttons = []
+
+    for idx, ch in enumerate(discovered, 1):
+        admin_info = f" | Admin: {ch['admin']}" if ch["admin"] else " | <i>(Admin kanal açıklamasında/profilinde)</i>"
+        lines.append(f"{idx}️⃣ <b>{ch['title']}</b> ({ch['handle']}) — <b>{ch['members']} Abone</b>{admin_info}")
+        target_link = f"https://t.me/{ch['admin'].lstrip('@')}" if ch["admin"] else f"https://t.me/{ch['handle'].lstrip('@')}"
+        btn_label = f"📩 {idx}. {ch['handle']} ({ch['members']} Abone)"
+        buttons.append([{"text": btn_label, "url": target_link}])
+
+    lines.append(f"\n📋 <b>Tek Tıkla Kopyala & Gönder Mesajı:</b>\n<code>{pitch_text}</code>")
+
+    send_admin_alert("\n".join(lines), reply_markup={"inline_keyboard": buttons})
+    print(f"S4S Avcısı tamamlandı: {len(discovered)} yeni hedef yöneticiye gönderildi.")
 
 def auto_refill_queue_if_low(min_threshold: int = 3):
     """Kuyruktaki herhangi bir slot 3'ün altına düştüğünde güncel Gemini modelleriyle otomatik yeni içerik üretip kuyruğa ekler."""
@@ -162,7 +285,7 @@ def auto_refill_queue_if_low(min_threshold: int = 3):
         return
 
     print("Kuyruk seviyesi kritik eşiğin altında! Sonsuz Kuyruk Motoru çalıştırılıyor...")
-    past_topics = load_history_list()
+    past_topics = load_history_list(HISTORY_FILE)
     for s in ["sabah", "ogle", "aksam"]:
         for it in data.get(s, []):
             past_topics.append(it.get("topic", ""))
@@ -282,7 +405,6 @@ JSON FORMATI:
         send_admin_alert("⚠️ <b>Sonsuz Kuyruk Uyarısı:</b> JSON işleme hatası -> " + str(e)[:120])
 
 def extract_tool_url(item: dict) -> str:
-    """Önce item['url'] alanına bakar, yoksa tg_text içindeki gerçek web adresini otomatik çeker."""
     direct_url = str(item.get("url", "")).strip()
     if direct_url.startswith("http"):
         return direct_url
@@ -295,11 +417,10 @@ def extract_tool_url(item: dict) -> str:
     return ""
 
 def fetch_real_website_screenshot(target_url: str, box_w: int, box_h: int) -> Image.Image | None:
-    """Hedef web sitesinin gerçek ana sayfa ekran görüntüsünü ücretsiz mShots servisinden çeker."""
     if not target_url:
         return None
     shot_url = f"https://s0.wp.com/mshots/v1/{quote(target_url, safe='')}?w=1280&h=800"
-    headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AIKisayolBot/5.2"}
+    headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AIKisayolBot/5.3"}
 
     for attempt in range(2):
         try:
@@ -549,7 +670,7 @@ def render_high_retention_frame(
 def fetch_automatic_background_track(duration_sec: float, scene_transitions: list) -> AudioFileClip:
     candidates = AUTO_MUSIC_URLS[:]
     random.shuffle(candidates)
-    headers = {"User-Agent": "AIKisayolBot/5.2 (https://t.me/aikisayol)"}
+    headers = {"User-Agent": "AIKisayolBot/5.3 (https://t.me/aikisayol)"}
 
     for url in candidates:
         try:
@@ -710,7 +831,6 @@ def create_autonomous_story_image(item: dict, output_path: str, slot_name: str):
     canvas.convert("RGB").save(output_path, "JPEG", quality=95)
 
 def send_telegram_poll(question: str, options: list):
-    """Telegram kanalına tek tıkla etkileşim toplayan anket gönderir."""
     base = "https://api.telegram.org"
     url = base + "/bot" + BOT_TOKEN + "/sendPoll"
     try:
@@ -725,7 +845,6 @@ def send_telegram_poll(question: str, options: list):
         print("Telegram anket gönderilemedi:", e)
 
 def send_telegram_message(text: str, tool_url: str = "", pin_this: bool = False):
-    """Telegram kanalına tıklanabilir aksiyon butonlu mesaj gönderir ve istenirse otomatik sabitler."""
     base = "https://api.telegram.org"
     url = base + "/bot" + BOT_TOKEN + "/sendMessage"
 
@@ -882,7 +1001,7 @@ def publish_story_to_instagram():
     print("Instagram Otomatik Story yayınlandı!")
 
 if __name__ == "__main__":
-    print("Bot başlatıldı (Canlı Web Screenshot + Sonsuz Kuyruk V5.2) -> Slot:", slot, "Mod:", mode)
+    print("Bot başlatıldı (Canlı Screenshot + Sonsuz Kuyruk + S4S Avcısı V5.3) -> Slot:", slot, "Mod:", mode)
     if mode == "prepare":
         item, _ = peek_queue(slot)
         topic_title = item.get("topic", slot + "_yayini")
@@ -918,10 +1037,14 @@ if __name__ == "__main__":
             poll_q = item.get("poll_q", "Bu yapay zeka kısayolunu ilk nerede deneyeceksin?")
             poll_opts = item.get("poll_opts", ["İş / Para Kazanma", "Sosyal Medya / İçerik", "Okul / Araştırma", "Sadece Merak Ettim"])
             send_telegram_poll(poll_q, poll_opts)
+            run_daily_s4s_hunter(target_count=3)
 
         commit_queue_pop(slot)
         save_to_history(topic_title)
-        print(slot.upper() + " Canlı Screenshot Reels, Story ve Etkileşimli Telegram gönderisi hazırlandı: " + topic_title)
+        print(slot.upper() + " yayını hazırlandı: " + topic_title)
+
+    elif mode == "s4s_only":
+        run_daily_s4s_hunter(target_count=3)
 
     elif mode == "publish_ig":
         if os.path.exists("reels_post.mp4"):
