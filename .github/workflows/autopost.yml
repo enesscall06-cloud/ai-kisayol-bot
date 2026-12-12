@@ -36,29 +36,13 @@ permissions:
 jobs:
   run-bot:
     runs-on: ubuntu-latest
+    timeout-minutes: 8
 
     steps:
       - name: Depoyu İndir (Checkout)
         uses: actions/checkout@v4
         with:
           ref: main
-
-      - name: Python Ortamını Kur
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
-          cache: 'pip'
-
-      - name: Sistem Fontları ve Kütüphaneleri Yükle
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq fonts-montserrat fonts-dejavu-core
-          pip install --upgrade pip
-          if [ -f requirements.txt ]; then
-            pip install -r requirements.txt
-          else
-            pip install requests Pillow moviepy==1.0.3
-          fi
 
       - name: Slotu ve Modu Belirle
         id: config
@@ -77,6 +61,23 @@ jobs:
             fi
           fi
 
+      - name: Python Ortamını Kur
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Hızlı Kurulum (Sadece S4S Modu)
+        if: steps.config.outputs.mode == 's4s_only'
+        run: |
+          pip install -q requests
+
+      - name: Tam Kurulum (Yayın Modları)
+        if: steps.config.outputs.mode != 's4s_only'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-montserrat fonts-dejavu-core
+          pip install -q requests Pillow moviepy==1.0.3
+
       - name: Sadece S4S Hedef Avcısını Çalıştır (s4s_only)
         if: steps.config.outputs.mode == 's4s_only'
         env:
@@ -88,7 +89,7 @@ jobs:
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
           GITHUB_REPO: ${{ github.repository }}
         run: |
-          python bot.py "${{ steps.config.outputs.slot }}" s4s_only
+          python -u bot.py "${{ steps.config.outputs.slot }}" s4s_only
 
       - name: İçerik Hazırla ve Telegram'da Yayınla (prepare)
         if: steps.config.outputs.mode != 's4s_only'
@@ -101,7 +102,7 @@ jobs:
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
           GITHUB_REPO: ${{ github.repository }}
         run: |
-          python bot.py "${{ steps.config.outputs.slot }}" prepare
+          python -u bot.py "${{ steps.config.outputs.slot }}" prepare
 
       - name: Üretilen Medyaları ve Geçmiş Dosyalarını GitHub'a Kaydet
         run: |
@@ -125,4 +126,4 @@ jobs:
           GITHUB_REPO: ${{ github.repository }}
         run: |
           sleep 10
-          python bot.py "${{ steps.config.outputs.slot }}" publish_ig
+          python -u bot.py "${{ steps.config.outputs.slot }}" publish_ig
