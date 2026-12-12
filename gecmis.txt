@@ -64,3 +64,4 @@ Metin Keskinleştirici Editör Promptu
 30 Günlük Kişisel Koç Promptu
 Acımasız İş Ortağı (Kör Nokta) Promptu
 SciSpace
+Meta-Prompt Mühendisi

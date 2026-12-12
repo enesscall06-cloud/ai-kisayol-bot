@@ -1,8 +1,8 @@
-⚡ Akademik makaleleri saniyeler içinde anlamanızı sağlayan dahi asistan!
+⚡ Yapay zekaya kendi kullanacağı en kusursuz komutu yazdıran gizli şablon!
 
 💬 Sitenin doğrudan tıklanabilir linkini ve hazır komutunu DM'den atmam için yoruma 'LİNK' yaz! 👇
 
-✅ Araç: SciSpace — Zorlu makaleleri anlamak için saatlerinizi harcamayın, SciSpace ile saniyeler içinde özetleyin.
+✅ Araç: Meta-Prompt Mühendisi — Nasıl komut yazacağını düşünmene son veren ve yapay zekaya en iyi promptunu yazdıran şablon!
 📥 Tüm ücretsiz yapay zeka arşivi profildeki Telegram kanalımızda (t.me/aikisayol)!
 🔖 Kaybolmaması için sağ alttan kaydetmeyi unutma.
 

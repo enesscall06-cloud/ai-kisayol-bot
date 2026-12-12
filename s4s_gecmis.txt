@@ -2,3 +2,6 @@ siberbulten
 kodluyoruz
 startupteknoloji
 webtekno
+teknoblog
+ingilizcekitap
+ingilizce_kelime

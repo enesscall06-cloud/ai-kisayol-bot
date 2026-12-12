@@ -27,13 +27,6 @@
   ],
   "ogle": [
     {
-      "topic": "Meta-Prompt Mühendisi",
-      "hook": "Yapay zekaya kendi kullanacağı en kusursuz komutu yazdıran gizli şablon!",
-      "solution": "Meta-Prompt şablonuna sadece hedefini yaz; tüm kuralları eksiksiz profesyonel promptu kendisi üretsin.",
-      "reels_cap": "Nasıl komut yazacağını düşünmene son veren ve yapay zekaya en iyi promptunu yazdıran şablon!",
-      "tg_text": "🧠 <b>ÖĞLE KISAYOLU: EN İYİ KOMUTU KENDİNE YAZDIRAN META-PROMPT</b>\n\nNasıl komut yazacağını düşünmek yerine şu şablonu yapıştır:\n\n📋 <b>Kopyala & Yapıştır Prompt:</b>\n<code>Sen uzman bir Prompt Mühendisisin. Amacım: [HEDEFİNİ YAZ]. Bu hedefe en yüksek kalitede ulaşmam için ChatGPT, Claude veya Gemini'de kullanabileceğim; rol tanımı, bağlam, kurallar ve çıktı formatı eksiksiz kurgulanmış profesyonel bir prompt şablonu oluştur.</code>\n\n🔖 <i>Favorilerine mutlaka kaydet!</i>"
-    },
-    {
       "topic": "Zihin Modeli Çarpanı",
       "url": "",
       "hook": "Kararlarınızı 5 farklı zihin modeliyle test ederek kusursuzlaştırın!",
