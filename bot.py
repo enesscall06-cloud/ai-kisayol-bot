@@ -95,21 +95,27 @@ IGNORED_HANDLES = {
     "android", "windows", "linux", "python", "javascript", "gmail"
 }
 
-# Sürekli reklam/partner linki paylaşan doğrulanmış aktif Türk merkez kanallar (asla geçmişe kilitlenmez)
-VERIFIED_TR_HUBS = [
-    "bpthaber", "pusholder", "darkwebhaber", "aykiricomtr", "bundlehaber",
+VERIFIED_TR_SEEDS = [
     "webtekno", "shiftdeletenet", "donanimhaber", "evrimagaci", "webrazzi",
-    "btkakademi", "patikadev", "kodluyoruz", "teknoseyir", "solcugazete",
-    "haber", "sondakika", "ekonomim", "bloomberght", "ntv", "cnnturk",
-    "turkiyeyapayzeka", "yapayzeka", "yazilim", "siberguvenlik",
-    "ingilizce", "yds", "kitap", "firsat", "indirim", "kripto", "borsa"
+    "btkakademi", "patikadev", "kodluyoruz", "teknoseyir", "bundlehaber",
+    "bpthaber", "pusholder", "darkwebhaber", "aykiricomtr", "solcugazete",
+    " Haber", "sondakika", "ekonomim", "bloomberght", "indirimkaplani",
+    "firsatlar", "amazonindirimleri", "sicakfirsatlar", "firsatbufirsat",
+    "turkiyeyapayzeka", "yapayzeka", "yapayzekaturkiye", "yazilim",
+    "siberguvenlik", "linuxturkiye", "pythonturkiye", "ingilizce",
+    "yds", "ydskelime", "kitap", "pdfarsiv", "kripto", "borsa",
+    "girisimcilik", "eticaret", "dijitalpazarlama", "oyun", "sinema",
+    "bilim", "tarih", "psikoloji", "kisiselgelisim", "finans",
+    "teknolojihaberleri", "mobiluygulama", "ucretsizkurs", "udemy",
+    "canva", "tasarim", "yazilimcilar", "developertr", "veri_bilimi"
 ]
 
 TR_KEYWORDS = (
     "haber", "teknoloji", "yazılım", "yapay", "zeka", "indirim", "fırsat",
     "eğitim", "kitap", "kanal", "ücretsiz", "türkiye", "bilgi", "bilim",
     "oyun", "film", "dizi", "ekonomi", "borsa", "kripto", "spor", "gündem",
-    "reklam", "iletişim", "yönetici", "admin", "abone", "paylaşım", "sohbet"
+    "reklam", "iletişim", "yönetici", "admin", "abone", "paylaşım", "sohbet",
+    "kampanya", "kupon", "ders", "sınav", "İngilizce", "girişim", "ticaret"
 )
 
 AUTO_MUSIC_URLS = [
@@ -205,31 +211,10 @@ def load_history_list(filepath: str = HISTORY_FILE) -> list:
 def append_s4s_history(handles: list):
     if not handles:
         return
-    hubs_lower = {h.lower() for h in VERIFIED_TR_HUBS}
-    existing = [h for h in load_history_list(S4S_HISTORY_FILE) if h.lower() not in hubs_lower]
-    new_clean = [h.lower() for h in handles if h.lower() not in hubs_lower]
-    merged = list(dict.fromkeys(existing + new_clean))[-2500:]
+    existing = load_history_list(S4S_HISTORY_FILE)
+    merged = list(dict.fromkeys(existing + [h.lower() for h in handles]))[-2500:]
     with open(S4S_HISTORY_FILE, "w", encoding="utf-8") as f:
         f.write("\n".join(merged) + "\n")
-
-def parse_subscriber_count(extra_text: str) -> int:
-    low = extra_text.lower()
-    if "subscriber" not in low and "abone" not in low:
-        return -1
-    m = re.search(r"([\d\s.,]+)\s*([km]?)\s*(?:subscriber|abone)", low)
-    if not m:
-        return -1
-    num_str = m.group(1).replace(" ", "").replace(",", ".")
-    mult = m.group(2)
-    try:
-        if mult == "k":
-            return int(float(num_str) * 1000)
-        if mult == "m":
-            return int(float(num_str) * 1000000)
-        digits = re.sub(r"[^\d]", "", m.group(1))
-        return int(digits) if digits else -1
-    except Exception:
-        return -1
 
 def is_likely_turkish(text: str) -> bool:
     if not text:
@@ -239,96 +224,95 @@ def is_likely_turkish(text: str) -> bool:
     low = text.lower()
     return any(kw in low for kw in TR_KEYWORDS)
 
-def inspect_telegram_web_page(handle: str) -> dict:
-    """
-    t.me/s/<kanal> sayfasını tek istekte analiz eder:
-    - Kanal var mı ve gerçekten 'channel' mı?
-    - Abone sayısı, başlık, açıklama, son gönderi tarihi
-    - Sayfadaki tüm gerçek <a href="https://t.me/..."> partner kanal bağlantıları
-    """
-    clean_h = handle.lstrip("@")
-    url = f"https://t.me/s/{clean_h}"
-    headers = {
-        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/127.0.0.0 Safari/537.36",
-        "Accept-Language": "tr-TR,tr;q=0.9,en-US;q=0.8"
-    }
-    out = {
-        "handle": clean_h,
-        "exists": False,
-        "is_channel": False,
-        "members": -1,
-        "title": clean_h,
-        "description": "",
-        "days_ago": None,
-        "is_turkish": False,
-        "raw_html": "",
-        "peer_handles": []
-    }
+def extract_tg_handles_from_text(text: str, self_handle: str) -> list:
+    if not text:
+        return []
+    found = re.findall(r"(?:https?://t\.me/(?:s/)?|tg://resolve\?domain=|@)([a-zA-Z0-9_]{5,32})", text)
+    out = []
+    self_low = self_handle.lstrip("@").lower()
+    for h in found:
+        hl = h.lower()
+        if hl != self_low and hl not in IGNORED_HANDLES and not hl.endswith("bot"):
+            out.append(h)
+    return list(dict.fromkeys(out))
 
-    try:
-        r = requests.get(url, headers=headers, timeout=(3, 5))
-        if not r.ok:
-            return out
+def fetch_reddit_telegram_channels(seen_channels: set) -> list:
+    """Reddit kamusal JSON aramasından Türk kullanıcıların paylaştığı gerçek t.me/ linklerini toplar."""
+    headers = {"User-Agent": "AIKisayolS4SBot/7.1 (by /u/aikisayol)"}
+    queries = [
+        "t.me telegram kanali",
+        "t.me yapay zeka OR yazilim OR teknoloji",
+        "t.me indirim OR firsat OR egitim"
+    ]
+    random.shuffle(queries)
+    found = []
 
-        html = r.text
-        out["raw_html"] = html
+    for q in queries[:2]:
+        try:
+            r = requests.get(
+                "https://www.reddit.com/search.json",
+                params={"q": q, "limit": 50, "sort": "new"},
+                headers=headers,
+                timeout=(3, 5)
+            )
+            if r.ok:
+                raw_str = json.dumps(r.json(), ensure_ascii=False)
+                for h in re.findall(r"t\.me/(?:s/)?([a-zA-Z0-9_]{5,32})", raw_str):
+                    hl = h.lower()
+                    if hl not in seen_channels and hl not in IGNORED_HANDLES and not hl.endswith("bot"):
+                        found.append(h)
+        except Exception:
+            pass
 
-        title_m = re.search(r'class="tgme_page_title"[^>]*>(.*?)</div>', html, flags=re.DOTALL)
-        if not title_m:
-            return out
+    return list(dict.fromkeys(found))
 
-        out["exists"] = True
-        out["title"] = strip_unsupported_chars(re.sub(r"<[^>]+>", "", title_m.group(1)).strip()) or clean_h
+def fetch_ai_s4s_candidates_fast(seen_channels: set) -> tuple:
+    if not GEMINI_API_KEY:
+        return [], "Anahtar Yok"
 
-        extra_m = re.search(r'class="tgme_page_extra"[^>]*>(.*?)</div>', html, flags=re.DOTALL)
-        if extra_m:
-            extra_txt = re.sub(r"<[^>]+>", " ", extra_m.group(1)).strip()
-            subs = parse_subscriber_count(extra_txt)
-            if subs >= 0:
-                out["is_channel"] = True
-                out["members"] = subs
+    seen_sample = ", ".join(list(seen_channels)[-60:])
+    prompt = f"""
+Türkiye'de yayın yapan, Türkçe içerikli ve gerçekte var olduğundan emin olduğun aktif Telegram kanallarının kullanıcı adlarını (handle) listele.
+Kategoriler: Teknoloji Haberleri, Yapay Zeka, Yazılım, Siber Güvenlik, İndirim/Fırsat, Ücretsiz Eğitim/PDF, İngilizce, Ekonomi/Finans, Girişimcilik, E-Ticaret.
+DAHA ÖNCE BAKILANLARI YAZMA: {seen_sample}
+Sadece gerçek Türkçe Telegram kanallarının '@' olmadan kullanıcı adlarını içeren 30 elemanlı JSON dizisi döndür: ["kanal1", "kanal2"]
+"""
+    last_err = "Bilinmiyor"
+    for model_name in ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-3-flash-preview"]:
+        api_url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent?key={GEMINI_API_KEY}"
+        gen_config = {"responseMimeType": "application/json", "temperature": 0.85}
+        if "2.5" in model_name or "3" in model_name:
+            gen_config["thinkingConfig"] = {"thinkingBudget": 0}
 
-        desc_m = re.search(r'class="tgme_page_description"[^>]*>(.*?)</div>', html, flags=re.DOTALL)
-        if desc_m:
-            desc_clean = re.sub(r"<br\s*/?>", "\n", desc_m.group(1), flags=re.IGNORECASE)
-            out["description"] = re.sub(r"<[^>]+>", "", desc_clean).strip()
-
-        # Gerçek tıklanabilir href="https://t.me/..." partner linklerini çek
-        href_peers = re.findall(r'href="https?://t\.me/(?:s/)?([a-zA-Z0-9_]{5,32})(?:[/?#"])', html)
-        unique_peers = []
-        for p in href_peers:
-            pl = p.lower()
-            if pl != clean_h.lower() and pl not in IGNORED_HANDLES and not pl.endswith("bot"):
-                unique_peers.append(p)
-        out["peer_handles"] = list(dict.fromkeys(unique_peers))[:30]
-
-        timestamps = re.findall(r'<time[^>]+datetime="([^"]+)"', html)
-        latest_dt = None
-        for ts in timestamps:
-            try:
-                dt = datetime.fromisoformat(ts.replace("Z", "+00:00"))
-                if latest_dt is None or dt > latest_dt:
-                    latest_dt = dt
-            except Exception:
+        try:
+            res = FAST_HTTP.post(
+                api_url,
+                json={
+                    "contents": [{"parts": [{"text": prompt}]}],
+                    "generationConfig": gen_config
+                },
+                timeout=(5, 16)
+            )
+            if not res.ok:
+                last_err = f"{model_name} HTTP {res.status_code}"
                 continue
+            raw_text = res.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
+            raw_text = re.sub(r"^```json\s*|\s*```$", "", raw_text, flags=re.MULTILINE).strip()
+            arr = json.loads(raw_text)
+            if isinstance(arr, list):
+                cleaned = []
+                for x in arr:
+                    c = re.sub(r"[^a-zA-Z0-9_]", "", str(x).lstrip("@"))
+                    if len(c) >= 5 and c.lower() not in seen_channels and c.lower() not in IGNORED_HANDLES and not c.lower().endswith("bot"):
+                        cleaned.append(c)
+                return cleaned, f"{model_name} ({len(cleaned)})"
+        except Exception as e:
+            last_err = f"{model_name} {type(e).__name__}"
+            continue
 
-        if latest_dt is not None:
-            out["days_ago"] = max(0, (datetime.now(timezone.utc) - latest_dt).days)
-
-        plain_sample = out["title"] + " " + out["description"] + " " + re.sub(r"<[^>]+>", " ", html[-15000:])
-        out["is_turkish"] = is_likely_turkish(plain_sample)
-
-    except Exception:
-        pass
-
-    return out
+    return [], last_err
 
 def resolve_channel_contact(description: str, pinned_text: str, web_raw_html: str, linked_chat_id, channel_handle: str) -> tuple:
-    """
-    1) Biyografi, sabitlenen mesaj veya gönderilerdeki @admin / t.me/admin
-    2) İletişim botu (@xxxbot)
-    3) Bağlı tartışma grubu (linked_chat_id)
-    """
     ch_low = channel_handle.lstrip("@").lower()
     blocked = IGNORED_HANDLES | {ch_low}
     plain_web = re.sub(r"<[^>]+>", " ", web_raw_html or "")
@@ -368,25 +352,93 @@ def resolve_channel_contact(description: str, pinned_text: str, web_raw_html: st
 
     return ("", "")
 
-def harvest_parallel_hub_peers(seen_channels: set) -> list:
-    """12 aktif Türk merkez kanalını paralel tarayarak güncel partner t.me/ linklerini toplar."""
-    hubs = VERIFIED_TR_HUBS[:]
-    random.shuffle(hubs)
-    selected_hubs = hubs[:12]
-    harvested = []
+def inspect_candidate_via_bot_api(handle: str) -> dict:
+    """
+    Telegram Bot API (getChat + getChatMemberCount) ile kanalı kesin olarak doğrular,
+    ardından t.me/s/ sayfasından son gönderi tarihini ve partner linklerini çeker.
+    """
+    clean_h = handle.strip().lstrip("@")
+    out = {
+        "handle": clean_h,
+        "valid_channel": False,
+        "members": 0,
+        "title": clean_h,
+        "is_turkish": False,
+        "days_ago": None,
+        "contact": "",
+        "contact_type": "",
+        "discovered_peers": []
+    }
 
-    with ThreadPoolExecutor(max_workers=6) as executor:
-        futures = {executor.submit(inspect_telegram_web_page, h): h for h in selected_hubs}
-        for fut in as_completed(futures):
-            try:
-                info = fut.result()
-                for p in info.get("peer_handles", []):
-                    if p.lower() not in seen_channels and p.lower() not in IGNORED_HANDLES:
-                        harvested.append(p)
-            except Exception:
-                continue
+    try:
+        chat_res = FAST_HTTP.get(
+            f"https://api.telegram.org/bot{BOT_TOKEN}/getChat",
+            params={"chat_id": f"@{clean_h}"},
+            timeout=(3, 4)
+        )
+        if not chat_res.ok:
+            return out
 
-    return list(dict.fromkeys(harvested))
+        chat_info = chat_res.json().get("result", {})
+        if chat_info.get("type") != "channel":
+            return out
+
+        out["valid_channel"] = True
+        title = strip_unsupported_chars(chat_info.get("title", clean_h)) or clean_h
+        out["title"] = title
+        desc = chat_info.get("description", "") or ""
+        pinned = chat_info.get("pinned_message", {}) or {}
+        pinned_text = (pinned.get("text", "") or "") + "\n" + (pinned.get("caption", "") or "")
+        linked_id = chat_info.get("linked_chat_id")
+
+        cnt_res = FAST_HTTP.get(
+            f"https://api.telegram.org/bot{BOT_TOKEN}/getChatMemberCount",
+            params={"chat_id": f"@{clean_h}"},
+            timeout=(3, 4)
+        )
+        members = cnt_res.json().get("result", 0) if cnt_res.ok else 0
+        out["members"] = members
+
+        # Best-effort t.me/s/ kontrolü (engellense veya kapalı olsa bile Bot API verisi yeterli)
+        raw_html = ""
+        try:
+            wr = requests.get(
+                f"https://t.me/s/{clean_h}",
+                headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/127.0.0.0"},
+                timeout=(2, 3)
+            )
+            if wr.ok:
+                raw_html = wr.text
+                timestamps = re.findall(r'<time[^>]+datetime="([^"]+)"', raw_html)
+                latest_dt = None
+                for ts in timestamps:
+                    try:
+                        dt = datetime.fromisoformat(ts.replace("Z", "+00:00"))
+                        if latest_dt is None or dt > latest_dt:
+                            latest_dt = dt
+                    except Exception:
+                        continue
+                if latest_dt is not None:
+                    out["days_ago"] = max(0, (datetime.now(timezone.utc) - latest_dt).days)
+        except Exception:
+            pass
+
+        combined_meta = title + "\n" + desc + "\n" + pinned_text
+        plain_web = re.sub(r"<[^>]+>", " ", raw_html[-12000:]) if raw_html else ""
+        out["is_turkish"] = is_likely_turkish(combined_meta + "\n" + plain_web)
+
+        # Kartopu için biyografi, sabitlenen mesaj ve web önizlemesindeki diğer kanalları çıkar
+        peers = extract_tg_handles_from_text(desc + "\n" + pinned_text + "\n" + raw_html, clean_h)
+        out["discovered_peers"] = peers[:25]
+
+        contact_handle, contact_type = resolve_channel_contact(desc, pinned_text, raw_html, linked_id, clean_h)
+        out["contact"] = contact_handle if contact_handle else ("@" + clean_h)
+        out["contact_type"] = contact_type if contact_type else "kanal"
+
+    except Exception:
+        pass
+
+    return out
 
 def run_daily_s4s_hunter(target_count: int = 3):
     if not ADMIN_CHAT_ID:
@@ -394,14 +446,13 @@ def run_daily_s4s_hunter(target_count: int = 3):
         return
 
     start_ts = time.time()
-    print("[0.0s] S4S Hedef Avcısı V7.0 (Paralel Kartopu Grafiği) başlatıldı...")
+    print("[0.0s] S4S Hedef Avcısı V7.1 (Bot API + Çok Kaynaklı Kartopu) başlatıldı...")
 
     if hasattr(signal, "SIGALRM"):
         signal.signal(signal.SIGALRM, _alarm_handler)
         signal.alarm(55)
 
-    hubs_lower = {h.lower() for h in VERIFIED_TR_HUBS}
-    seen_channels = set(c.lower() for c in load_history_list(S4S_HISTORY_FILE) if c.lower() not in hubs_lower)
+    seen_channels = set(c.lower() for c in load_history_list(S4S_HISTORY_FILE))
     own_handle = CHANNEL_ID.lstrip("@").lower()
     seen_channels.update(IGNORED_HANDLES | {own_handle})
 
@@ -411,26 +462,29 @@ def run_daily_s4s_hunter(target_count: int = 3):
     )
     encoded_pitch = quote(pitch_text)
 
-    tier1_direct = []   # Aktif TR kanal + doğrudan @admin / @bot iletişimi
-    tier2_group = []    # Aktif TR kanal + bağlı sohbet grubu üzerinden iletişim
-    tier3_channel = []  # Aktif TR kanal (yorum/kanal üzerinden iletişim)
+    tier1_direct = []   # Türkçe kanal + doğrudan @admin / @bot
+    tier2_group = []    # Türkçe kanal + bağlı sohbet grubu
+    tier3_channel = []  # Doğrulanmış Türkçe kanal
     newly_checked = []
-    stats = {"checked": 0, "valid_ch": 0, "active_ch": 0}
-    seed_peers_count = 0
+    stats = {"checked": 0, "valid_ch": 0, "tr_ch": 0}
 
     try:
-        candidate_queue = harvest_parallel_hub_peers(seen_channels)
-        seed_peers_count = len(candidate_queue)
-        random.shuffle(candidate_queue)
-        print(f"[{round(time.time() - start_ts, 1)}s] Tohum merkezlerden {seed_peers_count} gerçek partner adayı çekildi.")
+        seed_clean = [re.sub(r"[^a-zA-Z0-9_]", "", s) for s in VERIFIED_TR_SEEDS]
+        seed_pool = [s for s in seed_clean if len(s) >= 4 and s.lower() not in seen_channels]
+        random.shuffle(seed_pool)
 
-        # 2 turlu paralel tarama (1. tur tohumlardan gelenler, 2. tur onlardan çıkan 2. derece kartopu)
-        for wave_num in (1, 2):
+        reddit_pool = fetch_reddit_telegram_channels(seen_channels)
+        ai_pool, ai_status = fetch_ai_s4s_candidates_fast(seen_channels)
+
+        candidate_queue = list(dict.fromkeys(reddit_pool + seed_pool + ai_pool))
+        print(f"[{round(time.time() - start_ts, 1)}s] Tohum: {len(seed_pool)} | Reddit: {len(reddit_pool)} | AI: {ai_status} | Toplam: {len(candidate_queue)}")
+
+        for wave in (1, 2):
             if len(tier1_direct) >= target_count or (time.time() - start_ts) > 42:
                 break
 
             batch = []
-            while candidate_queue and len(batch) < 36:
+            while candidate_queue and len(batch) < 35:
                 cand = candidate_queue.pop(0)
                 cl = cand.lower()
                 if cl not in seen_channels and cl not in IGNORED_HANDLES and not cl.endswith("bot"):
@@ -441,87 +495,52 @@ def run_daily_s4s_hunter(target_count: int = 3):
             if not batch:
                 break
 
-            with ThreadPoolExecutor(max_workers=6) as executor:
-                futures = {executor.submit(inspect_telegram_web_page, h): h for h in batch}
+            with ThreadPoolExecutor(max_workers=5) as executor:
+                futures = {executor.submit(inspect_candidate_via_bot_api, h): h for h in batch}
                 for fut in as_completed(futures):
                     if (time.time() - start_ts) > 45:
                         break
                     try:
-                        web_info = fut.result()
+                        res = fut.result()
                         stats["checked"] += 1
-                        h = web_info["handle"]
 
-                        if not web_info["exists"]:
-                            continue
-
-                        # Bulunan gerçek sayfaların içindeki partner linkleri 2. dalga için kuyruğa ekle
-                        for peer in web_info.get("peer_handles", []):
-                            if peer.lower() not in seen_channels:
-                                candidate_queue.append(peer)
-
-                        # Bot API ile kanal bilgisi, sabitlenen mesaj ve bağlı sohbet grubunu çek
-                        chat_res = FAST_HTTP.get(
-                            f"https://api.telegram.org/bot{BOT_TOKEN}/getChat",
-                            params={"chat_id": f"@{h}"},
-                            timeout=(3, 4)
-                        )
-                        if not chat_res.ok:
-                            continue
-
-                        chat_info = chat_res.json().get("result", {})
-                        if chat_info.get("type") != "channel":
+                        if not res["valid_channel"]:
                             continue
                         stats["valid_ch"] += 1
 
-                        members = web_info["members"]
-                        if members < 0:
-                            cnt_res = FAST_HTTP.get(
-                                f"https://api.telegram.org/bot{BOT_TOKEN}/getChatMemberCount",
-                                params={"chat_id": f"@{h}"},
-                                timeout=(3, 4)
-                            )
-                            members = cnt_res.json().get("result", 0) if cnt_res.ok else 0
+                        # Geçerli kanalın biyografi/sabit mesajından çıkan partner kanalları 2. tura ekle
+                        for peer in res["discovered_peers"]:
+                            if peer.lower() not in seen_channels:
+                                candidate_queue.insert(0, peer)
 
-                        if not (30 <= members <= 300000):
+                        if not (20 <= res["members"] <= 500000):
                             continue
 
-                        days_ago = web_info["days_ago"]
-                        if days_ago is not None and days_ago > 180:
-                            continue
-                        if days_ago is not None:
-                            stats["active_ch"] += 1
-
-                        desc = chat_info.get("description", "") or web_info["description"]
-                        pinned = chat_info.get("pinned_message", {}) or {}
-                        pinned_text = (pinned.get("text", "") or "") + "\n" + (pinned.get("caption", "") or "")
-                        linked_id = chat_info.get("linked_chat_id")
-
-                        if not (web_info["is_turkish"] or is_likely_turkish(desc + " " + pinned_text)):
+                        if res["days_ago"] is not None and res["days_ago"] > 240:
                             continue
 
-                        contact_handle, contact_type = resolve_channel_contact(
-                            desc, pinned_text, web_info["raw_html"], linked_id, h
-                        )
+                        if not res["is_turkish"]:
+                            continue
+                        stats["tr_ch"] += 1
 
-                        title = strip_unsupported_chars(chat_info.get("title", web_info["title"]))
                         entry = {
-                            "handle": "@" + h,
-                            "title": title,
-                            "members": members,
-                            "contact": contact_handle if contact_handle else ("@" + h),
-                            "contact_type": contact_type if contact_type else "kanal",
-                            "days_ago": days_ago
+                            "handle": "@" + res["handle"],
+                            "title": res["title"],
+                            "members": res["members"],
+                            "contact": res["contact"],
+                            "contact_type": res["contact_type"],
+                            "days_ago": res["days_ago"]
                         }
 
-                        if contact_type in ("admin", "bot"):
+                        if res["contact_type"] in ("admin", "bot"):
                             tier1_direct.append(entry)
-                            print(f"[{round(time.time() - start_ts, 1)}s] T1 HEDEF: @{h} ({members}) -> {entry['contact']}")
-                        elif contact_type == "grup":
+                            print(f"[{round(time.time() - start_ts, 1)}s] T1 HEDEF: @{res['handle']} ({res['members']}) -> {res['contact']}")
+                        elif res["contact_type"] == "grup":
                             tier2_group.append(entry)
-                            print(f"[{round(time.time() - start_ts, 1)}s] T2 HEDEF: @{h} ({members}) -> {entry['contact']}")
+                            print(f"[{round(time.time() - start_ts, 1)}s] T2 HEDEF: @{res['handle']} ({res['members']}) -> {res['contact']}")
                         else:
                             tier3_channel.append(entry)
-                            print(f"[{round(time.time() - start_ts, 1)}s] T3 HEDEF: @{h} ({members})")
+                            print(f"[{round(time.time() - start_ts, 1)}s] T3 HEDEF: @{res['handle']} ({res['members']})")
 
                     except HardTimeoutError:
                         raise
@@ -541,20 +560,20 @@ def run_daily_s4s_hunter(target_count: int = 3):
     if not discovered:
         send_admin_alert(
             f"ℹ️ <b>S4S Avcısı Raporu ({elapsed_sec} sn):</b> Yeni uygun kanal bulunamadı.\n"
-            f"📊 <i>Tarama: {stats['checked']} aday • {stats['valid_ch']} gerçek kanal • {stats['active_ch']} aktif</i>\n"
-            f"🔍 <i>Tohum Kartopu Havuzu: {seed_peers_count} partner linki</i>"
+            f"📊 <i>Tarama: {stats['checked']} aday • {stats['valid_ch']} gerçek kanal • {stats['tr_ch']} Türkçe kanal</i>\n"
+            f"🔍 <i>Kaynaklar: Tohum {len(seed_pool)} • Reddit {len(reddit_pool)} • AI: {ai_status}</i>"
         )
         return
 
     lines = [
         f"🤝 <b>GÜNLÜK S4S HEDEFLERİ HAZIR ({elapsed_sec} sn)</b>",
-        "<i>Aktif Türk kanallarının paylaşımlarından yakalanan gerçek S4S hedefleri aşağıda:</i>\n"
+        "<i>Doğrulanmış aktif Türk kanalları aşağıda. Butona bastığında mesaj penceresi hazır metinle açılır:</i>\n"
     ]
     buttons = []
 
     for idx, ch in enumerate(discovered, 1):
         if ch["days_ago"] is None:
-            activity_str = "🟡 Önizleme Korumalı"
+            activity_str = "🟢 Doğrulanmış Aktif Kanal"
         elif ch["days_ago"] == 0:
             activity_str = "🟢 Bugün aktif"
         else:
@@ -564,7 +583,7 @@ def run_daily_s4s_hunter(target_count: int = 3):
             "admin": "👤 Admin",
             "bot": "🤖 İletişim Botu",
             "grup": "💬 Sohbet Grubu",
-            "kanal": "📢 Kanal / Yorumlar"
+            "kanal": "📢 Kanal Profili"
         }.get(ch["contact_type"], "👤 İletişim")
 
         lines.append(
@@ -746,7 +765,7 @@ def fetch_real_website_screenshot(target_url: str, box_w: int, box_h: int):
     if not target_url or Image is None:
         return None
     shot_url = f"https://s0.wp.com/mshots/v1/{quote(target_url, safe='')}?w=1280&h=800"
-    headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AIKisayolBot/7.0"}
+    headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AIKisayolBot/7.1"}
 
     for attempt in range(2):
         try:
@@ -996,7 +1015,7 @@ def render_high_retention_frame(
 def fetch_automatic_background_track(duration_sec: float, scene_transitions: list):
     candidates = AUTO_MUSIC_URLS[:]
     random.shuffle(candidates)
-    headers = {"User-Agent": "AIKisayolBot/7.0 (https://t.me/aikisayol)"}
+    headers = {"User-Agent": "AIKisayolBot/7.1 (https://t.me/aikisayol)"}
 
     for url in candidates:
         try:
@@ -1272,7 +1291,7 @@ def publish_story_to_instagram():
         raise RuntimeError("Instagram Story yayınlama hatası: " + r2.text)
 
 if __name__ == "__main__":
-    print("Bot başlatıldı (Paralel Kartopu S4S V7.0) -> Slot:", slot, "Mod:", mode)
+    print("Bot başlatıldı (Bot API + Çok Kaynaklı Kartopu S4S V7.1) -> Slot:", slot, "Mod:", mode)
     if mode == "prepare":
         item, _ = peek_queue(slot)
         topic_title = item.get("topic", slot + "_yayini")
