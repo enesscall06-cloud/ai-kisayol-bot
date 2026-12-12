@@ -2,17 +2,14 @@ name: AI Kisayol Otonom Bot
 
 on:
   schedule:
-    # 08:30 TSİ (05:30 UTC) -> Sabah Yayını
     - cron: '30 5 * * *'
-    # 12:45 TSİ (09:45 UTC) -> Öğle Yayını + Anket + Günlük S4S Avcısı
     - cron: '45 9 * * *'
-    # 19:30 TSİ (16:30 UTC) -> Akşam Prime Time Yayını
     - cron: '30 16 * * *'
 
   workflow_dispatch:
     inputs:
       mode:
-        description: 'Çalıştırma Modu (Tek tıkla S4S hedefi bulmak için s4s_only seçili gelir)'
+        description: 'Çalıştırma Modu'
         required: true
         default: 's4s_only'
         type: choice
@@ -21,7 +18,7 @@ on:
           - full_publish
           - prepare_only
       slot:
-        description: 'Yayın Slotu (s4s_only modunda değiştirmen gerekmez)'
+        description: 'Yayın Slotu'
         required: true
         default: 'ogle'
         type: choice
@@ -36,10 +33,10 @@ permissions:
 jobs:
   run-bot:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 5
 
     steps:
-      - name: Depoyu İndir (Checkout)
+      - name: Depoyu İndir
         uses: actions/checkout@v4
         with:
           ref: main
@@ -69,14 +66,14 @@ jobs:
       - name: Hızlı Kurulum (Sadece S4S Modu)
         if: steps.config.outputs.mode == 's4s_only'
         run: |
-          pip install -q requests
+          pip install -q --no-cache-dir --disable-pip-version-check requests
 
       - name: Tam Kurulum (Yayın Modları)
         if: steps.config.outputs.mode != 's4s_only'
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq fonts-montserrat fonts-dejavu-core
-          pip install -q requests Pillow moviepy==1.0.3
+          pip install -q --no-cache-dir --disable-pip-version-check requests Pillow moviepy==1.0.3
 
       - name: Sadece S4S Hedef Avcısını Çalıştır (s4s_only)
         if: steps.config.outputs.mode == 's4s_only'
@@ -85,8 +82,6 @@ jobs:
           TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID }}
           ADMIN_CHAT_ID: ${{ secrets.ADMIN_CHAT_ID }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          IG_USER_ID: ${{ secrets.IG_USER_ID }}
-          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
           GITHUB_REPO: ${{ github.repository }}
         run: |
           python -u bot.py "${{ steps.config.outputs.slot }}" s4s_only
@@ -104,7 +99,7 @@ jobs:
         run: |
           python -u bot.py "${{ steps.config.outputs.slot }}" prepare
 
-      - name: Üretilen Medyaları ve Geçmiş Dosyalarını GitHub'a Kaydet
+      - name: Dosyaları GitHub'a Kaydet
         run: |
           git config user.name "AI Kisayol Bot"
           git config user.email "bot@users.noreply.github.com"
