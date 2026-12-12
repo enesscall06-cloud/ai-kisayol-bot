@@ -1,85 +1,128 @@
-name: AI Kisayol Otonom Yayin Botu
+name: AI Kisayol Otonom Bot
 
 on:
   schedule:
-    # Türkiye saatiyle 08:30 (UTC 05:30)
+    # 08:30 TSİ (05:30 UTC) -> Sabah Yayını
     - cron: '30 5 * * *'
-    # Türkiye saatiyle 12:45 (UTC 09:45)
+    # 12:45 TSİ (09:45 UTC) -> Öğle Yayını + Anket + Günlük S4S Avcısı
     - cron: '45 9 * * *'
-    # Türkiye saatiyle 20:30 (UTC 17:30)
-    - cron: '30 17 * * *'
+    # 19:30 TSİ (16:30 UTC) -> Akşam Prime Time Yayını
+    - cron: '30 16 * * *'
+
   workflow_dispatch:
     inputs:
+      mode:
+        description: 'Çalıştırma Modu (Tek tıkla S4S hedefi bulmak için s4s_only seçili gelir)'
+        required: true
+        default: 's4s_only'
+        type: choice
+        options:
+          - s4s_only
+          - full_publish
+          - prepare_only
       slot:
-        description: 'Yayın Zamanı (sabah / ogle / aksam)'
+        description: 'Yayın Slotu (s4s_only modunda değiştirmen gerekmez)'
         required: true
         default: 'ogle'
+        type: choice
+        options:
+          - sabah
+          - ogle
+          - aksam
 
-concurrency:
-  group: ai-kisayol-bot-queue
-  cancel-in-progress: false
+permissions:
+  contents: write
 
 jobs:
   run-bot:
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
 
     steps:
-      - name: Depoyu Cek
+      - name: Depoyu İndir (Checkout)
         uses: actions/checkout@v4
+        with:
+          ref: main
 
-      - name: Python Kur
+      - name: Python Ortamını Kur
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+          cache: 'pip'
 
-      - name: Sistem ve Python Paketlerini Kur
+      - name: Sistem Fontları ve Kütüphaneleri Yükle
         run: |
-          sudo apt-get update
-          sudo apt-get install -y ffmpeg fonts-dejavu-core
-          pip install requests pillow moviepy==1.0.3
-
-      - name: Icerik, Reels, Story, Ilk Yorum ve S4S Avcisi Calistir
-        env:
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID }}
-          ADMIN_CHAT_ID: ${{ secrets.ADMIN_CHAT_ID }}
-          IG_USER_ID: ${{ secrets.IG_USER_ID }}
-          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-        run: |
-          touch s4s_gecmis.txt
-          if [ "${{ github.event_name }}" == "workflow_dispatch" ]; then
-            python bot.py "${{ github.event.inputs.slot }}" prepare
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-montserrat fonts-dejavu-core
+          pip install --upgrade pip
+          if [ -f requirements.txt ]; then
+            pip install -r requirements.txt
           else
-            HOUR=$(date -u +%H)
-            if [ "$HOUR" -lt 8 ]; then
-              SLOT="sabah"
-            elif [ "$HOUR" -lt 14 ]; then
-              SLOT="ogle"
-            else
-              SLOT="aksam"
-            fi
-            python bot.py "$SLOT" prepare
+            pip install requests Pillow moviepy==1.0.3
           fi
 
-      - name: Dosyalari ve Kuyrugu Depoya Kaydet
+      - name: Slotu ve Modu Belirle
+        id: config
         run: |
-          git config --local user.email "bot@aikisayol.app"
-          git config --local user.name "AI Kisayol Bot"
-          git add kuyruk.json gecmis.txt s4s_gecmis.txt reels_post.mp4 story_post.jpg ig_caption.txt ig_first_comment.txt
-          git diff --staged --quiet || git commit -m "Tam Otonom Yayin ve Gunluk S4S Hedefleri guncellendi"
-          git pull --rebase origin main
-          git push origin main
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "slot=${{ github.event.inputs.slot }}" >> $GITHUB_OUTPUT
+            echo "mode=${{ github.event.inputs.mode }}" >> $GITHUB_OUTPUT
+          else
+            echo "mode=full_publish" >> $GITHUB_OUTPUT
+            if [ "${{ github.event.schedule }}" = "30 5 * * *" ]; then
+              echo "slot=sabah" >> $GITHUB_OUTPUT
+            elif [ "${{ github.event.schedule }}" = "45 9 * * *" ]; then
+              echo "slot=ogle" >> $GITHUB_OUTPUT
+            else
+              echo "slot=aksam" >> $GITHUB_OUTPUT
+            fi
+          fi
 
-      - name: Instagram Reels, Ilk Yorum ve Story Paylas
+      - name: Sadece S4S Hedef Avcısını Çalıştır (s4s_only)
+        if: steps.config.outputs.mode == 's4s_only'
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID }}
           ADMIN_CHAT_ID: ${{ secrets.ADMIN_CHAT_ID }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          GITHUB_REPO: ${{ github.repository }}
+        run: |
+          python bot.py "${{ steps.config.outputs.slot }}" s4s_only
+
+      - name: İçerik Hazırla ve Telegram'da Yayınla (prepare)
+        if: steps.config.outputs.mode != 's4s_only'
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID }}
+          ADMIN_CHAT_ID: ${{ secrets.ADMIN_CHAT_ID }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          GITHUB_REPO: ${{ github.repository }}
+        run: |
+          python bot.py "${{ steps.config.outputs.slot }}" prepare
+
+      - name: Üretilen Medyaları ve Geçmiş Dosyalarını GitHub'a Kaydet
+        run: |
+          git config user.name "AI Kisayol Bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add -A
+          if ! git diff --staged --quiet; then
+            git commit -m "Otomatik bot güncellemesi (${{ steps.config.outputs.mode }} - ${{ steps.config.outputs.slot }})"
+            git push
+          fi
+
+      - name: Instagram Reels ve Story Yayınla (publish_ig)
+        if: steps.config.outputs.mode == 'full_publish'
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID }}
+          ADMIN_CHAT_ID: ${{ secrets.ADMIN_CHAT_ID }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          GITHUB_REPO: ${{ github.repository }}
         run: |
           sleep 10
-          python bot.py aksam publish_ig
+          python bot.py "${{ steps.config.outputs.slot }}" publish_ig
