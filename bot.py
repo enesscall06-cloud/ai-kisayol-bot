@@ -10,7 +10,7 @@ import struct
 import textwrap
 from datetime import datetime, timezone
 from io import BytesIO
-from urllib.parse import quote
+from urllib.parse import quote, unquote
 import requests
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
@@ -350,7 +350,7 @@ def fetch_real_website_screenshot(target_url: str, box_w: int, box_h: int):
     if not target_url or Image is None:
         return None
     shot_url = f"https://s0.wp.com/mshots/v1/{quote(target_url, safe='')}?w=1280&h=800"
-    headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AIKisayolBot/12.0"}
+    headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AIKisayolBot/13.0"}
 
     for _ in range(2):
         try:
@@ -595,7 +595,7 @@ def render_high_retention_frame(
 def fetch_automatic_background_track(duration_sec: float, scene_transitions: list):
     candidates = AUTO_MUSIC_URLS[:]
     random.shuffle(candidates)
-    headers = {"User-Agent": "AIKisayolBot/12.0 (https://t.me/aikisayol)"}
+    headers = {"User-Agent": "AIKisayolBot/13.0 (https://t.me/aikisayol)"}
 
     for url in candidates:
         try:
@@ -964,41 +964,91 @@ def parse_sub_count(subs_str: str) -> int:
         return 0
 
 
+def discover_real_telegram_handles_via_web(checked_set: set) -> list:
+    """Arama motorlari uzerinden gercek indekslenmis Telegram kanallarini ceker."""
+    queries = [
+        'site:t.me "abone" "reklam" OR "tanıtım" OR "işbirliği"',
+        'site:t.me "ingilizce" "kelime" OR "pratik" "abone"',
+        'site:t.me "indirim" "fırsat" "kampanya" "abone"',
+        'site:t.me "e-ticaret" OR "girişimcilik" OR "ek gelir" "abone"',
+        'site:t.me "pdf" OR "kitap" OR "ders notları" "abone"',
+        'site:t.me "kişisel gelişim" OR "motivasyon" OR "psikoloji" "abone"',
+        'site:t.me "canva" OR "tasarım" OR "sosyal medya" "abone"',
+        'site:t.me "yapay zeka" OR "chatgpt" OR "yazılım" "abone"',
+        'site:t.me "film" OR "dizi" OR "öneri" "abone"',
+        'site:t.me "finans" OR "borsa" OR "kripto" "iletişim" "abone"'
+    ]
+    selected_queries = random.sample(queries, 4)
+    discovered = []
+    ignore_paths = {
+        "s", "joinchat", "share", "addstickers", "addlist", "boost",
+        "giftcode", "proxy", "socks", "setlanguage", "durov", "telegram",
+        "aikisayol", "iv", "login", "contact", "faq", "apps"
+    }
+    headers = {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+        "Accept-Language": "tr-TR,tr;q=0.9,en-US;q=0.8,en;q=0.7"
+    }
+
+    for q in selected_queries:
+        try:
+            ddg_url = f"https://html.duckduckgo.com/html/?q={quote(q)}"
+            res = FAST_HTTP.get(ddg_url, headers=headers, timeout=12)
+            if res.ok:
+                decoded = unquote(res.text)
+                found = re.findall(r"(?:https?://)?(?:www\.)?t\.me/(?:s/)?([a-zA-Z0-9_]{5,32})", decoded)
+                for h in found:
+                    hl = h.lower()
+                    if hl not in ignore_paths and hl not in checked_set and not hl.endswith("bot"):
+                        if h not in discovered:
+                            discovered.append(h)
+        except Exception as e:
+            print("Web dizin aramasi atlandi:", e)
+        time.sleep(0.7)
+
+    return discovered
+
+
 def fetch_s4s_candidates_from_gemini(checked_set: set) -> list:
     if not GEMINI_API_KEY:
         return []
-    excluded = ", ".join(list(checked_set)[-120:])
+    excluded = ", ".join(list(checked_set)[-140:])
     niches = [
         "İngilizce öğrenme, kelime ezberleme ve yabancı dil pratik kanalları",
-        "Girişimcilik, e-ticaret, dropshipping, Etsy, Amazon ve ek gelir kanalları",
+        "Girişimcilik, e-ticaret, Etsy, Amazon, freelance ve ek gelir kanalları",
         "Üniversite öğrencileri, YKS/KPSS ders notları, PDF kitap ve verimli çalışma kanalları",
         "Kişisel gelişim, kitap özetleri, motivasyon, psikoloji ve alışkanlık kanalları",
         "İndirim, fırsat, bedava kampanya, kupon ve dijital avantaj paylaşım kanalları",
-        "Sosyal medya büyütme, Instagram/TikTok ipuçları, Canva ve dijital pazarlama kanalları"
+        "Sosyal medya büyütme, Instagram/TikTok ipuçları, Canva ve dijital pazarlama kanalları",
+        "Film, dizi, belgesel, müzik ve kültür sanat öneri kanalları",
+        "Teknoloji, yazılım, siber güvenlik, mobil uygulama ve oyun fırsat kanalları",
+        "Finans, borsa, yatırım eğitimi ve ekonomi özet kanalları",
+        "Sağlıklı yaşam, spor, beslenme ve pratik yaşam tüyoları kanalları"
     ]
-    selected_niches = random.sample(niches, 3)
+    selected_niches = random.sample(niches, 4)
 
     prompt = f"""
 Sen Türkiye'deki aktif Telegram topluluklarını ve büyümekte olan kanalları çok iyi bilen bir büyüme uzmanısın.
-Amacımız klasik yapay zeka haber kanalları yerine, FARKLI NİŞLERDEKİ aktif ve yeni büyüyen (500 - 40.000 aboneli) Türkçe Telegram kanallarıyla karşılıklı tanıtım (S4S) yaparak organik takipçi kazanmak.
+Amacımız klasik haber kanalları yerine, FARKLI NİŞLERDEKİ aktif ve büyüyen (200 - 80.000 aboneli) Türkçe Telegram kanallarıyla karşılıklı tanıtım (S4S) yaparak organik takipçi kazanmak.
 
 BUGÜNÜN HEDEF NİŞLERİ:
 1) {selected_niches[0]}
 2) {selected_niches[1]}
 3) {selected_niches[2]}
+4) {selected_niches[3]}
 
 DAHA ÖNCE TARANANLAR (BUNLARI KESİNLİKLE YAZMA):
 {excluded}
 
 GÖREV:
-Bu 3 nişte Türkiye'de aktif paylaşım yapan 25 farklı Telegram kanalının kullanıcı adını (username) üret.
+Bu 4 nişte Türkiye'de aktif paylaşım yapan 35 farklı Telegram kanalının kullanıcı adını (username) listele.
 Kurallar:
-- Dev kurumsal haber markalarını (webtekno, donanimhaber vb.) YAZMA; içerik üreticilerinin yönettiği, S4S yapmaya açık orta/küçük ölçekli Türkçe kanal kullanıcı adlarını yaz.
+- Dev kurumsal haber sitelerini (webtekno, donanimhaber vb.) YAZMA; bireysel yöneticilerin veya toplulukların yönettiği aktif Türkçe kanalları yaz.
 - Başında @ olmadan sadece kullanıcı adlarını JSON dizisi olarak döndür. Örn: ["ingilizcepratik", "eticaretrehberi"]
 """
     for model_name in ["gemini-2.5-flash", "gemini-2.0-flash"]:
         api_url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent?key={GEMINI_API_KEY}"
-        gen_config = {"responseMimeType": "application/json", "temperature": 0.9}
+        gen_config = {"responseMimeType": "application/json", "temperature": 0.95}
         if "2.5" in model_name:
             gen_config["thinkingConfig"] = {"thinkingBudget": 0}
         try:
@@ -1021,27 +1071,31 @@ Kurallar:
 
 def detect_channel_niche(title_and_desc: str) -> str:
     txt = title_and_desc.lower()
-    if any(k in txt for k in ["ingilizce", "english", "kelime", "dil", "ielts", "toefl", "almanca"]):
+    if any(k in txt for k in ["ingilizce", "english", "kelime", "dil", "ielts", "toefl", "almanca", "ispanyolca"]):
         return "Dil & Eğitim"
-    if any(k in txt for k in ["ticaret", "girişim", "para", "kazan", "amazon", "etsy", "shopify", "borsa", "kripto", "finans"]):
+    if any(k in txt for k in ["ticaret", "girişim", "para", "kazan", "amazon", "etsy", "shopify", "borsa", "kripto", "finans", "yatırım"]):
         return "Girişim & Finans"
-    if any(k in txt for k in ["indirim", "fırsat", "kampanya", "kupon", "bedava", "ücretsiz"]):
+    if any(k in txt for k in ["indirim", "fırsat", "kampanya", "kupon", "bedava", "ücretsiz", "aktüel"]):
         return "Fırsat & İndirim"
-    if any(k in txt for k in ["kitap", "pdf", "ders", "yks", "kpss", "sınav", "öğrenci", "not"]):
+    if any(k in txt for k in ["kitap", "pdf", "ders", "yks", "kpss", "sınav", "öğrenci", "not", "üniversite"]):
         return "Öğrenci & Kitap"
-    if any(k in txt for k in ["gelişim", "psikoloji", "motivasyon", "verimlilik", "alışkanlık"]):
+    if any(k in txt for k in ["gelişim", "psikoloji", "motivasyon", "verimlilik", "alışkanlık", "sözler"]):
         return "Kişisel Gelişim"
-    if any(k in txt for k in ["tasarım", "canva", "instagram", "tiktok", "pazarlama", "sosyal medya"]):
+    if any(k in txt for k in ["tasarım", "canva", "instagram", "tiktok", "pazarlama", "sosyal medya", "reklam"]):
         return "Sosyal Medya & Tasarım"
-    return "Dijital & Yaşam"
+    if any(k in txt for k in ["film", "dizi", "sinema", "müzik", "oyun", "steam", "epic"]):
+        return "Kültür, Oyun & Eğlence"
+    if any(k in txt for k in ["yapay zeka", "ai", "yazılım", "kod", "teknoloji", "uygulama"]):
+        return "Teknoloji & AI"
+    return "Genel & Yaşam"
 
 
 def inspect_telegram_channel(username: str) -> dict:
     clean_user = username.strip().lstrip("@")
     url = f"https://t.me/s/{clean_user}"
-    headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AIKisayolS4S/3.0"}
+    headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AIKisayolS4S/4.0"}
     try:
-        r = HTTP.get(url, headers=headers, timeout=12)
+        r = FAST_HTTP.get(url, headers=headers, timeout=10)
         if not r.ok or "tgme_channel_info" not in r.text:
             return {"valid": False}
 
@@ -1053,34 +1107,43 @@ def inspect_telegram_channel(username: str) -> dict:
         subs = sub_match.group(1).strip() if sub_match else "?"
         sub_num = parse_sub_count(subs)
 
-        # Ulasilamayacak dev kanallari (85K+) ve cok bos kanallari (<80) ele
-        if sub_num > 85000 or (0 < sub_num < 80):
+        # Cok buyuk ulasilamaz kanallari (150K+) ve cok kucuk kanallari (<50) ele
+        if sub_num > 150000 or (0 < sub_num < 50):
             return {"valid": False}
 
         desc_match = re.search(r'class="tgme_channel_info_description"[^>]*>(.*?)</div>', html, flags=re.DOTALL)
         desc_html = desc_match.group(1) if desc_match else ""
         desc_text = re.sub(r"<[^>]+>", " ", desc_html)
 
-        # Son 12 gun icinde aktif paylasim kontrolu
+        # Son 30 gun icinde aktif paylasim kontrolu (en guncel mesaj tarihini al)
         dates = re.findall(r'datetime="(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[^"]*)"', html)
         if not dates:
             return {"valid": False}
-        last_dt = datetime.fromisoformat(dates[-1].replace("Z", "+00:00"))
-        if last_dt.tzinfo is None:
-            last_dt = last_dt.replace(tzinfo=timezone.utc)
-        days_ago = (datetime.now(timezone.utc) - last_dt).days
-        if days_ago > 12:
+        parsed_dates = []
+        for d_str in dates:
+            try:
+                dt = datetime.fromisoformat(d_str.replace("Z", "+00:00"))
+                if dt.tzinfo is None:
+                    dt = dt.replace(tzinfo=timezone.utc)
+                parsed_dates.append(dt)
+            except Exception:
+                pass
+        if not parsed_dates:
+            return {"valid": False}
+        last_dt = max(parsed_dates)
+        days_ago = max(0, (datetime.now(timezone.utc) - last_dt).days)
+        if days_ago > 30:
             return {"valid": False}
 
         # Ham HTML icinden hem @kullanici hem de t.me/kullanici baglantilarini cikar
         handle_pattern = r"(?:@|https?://t\.me/)([a-zA-Z0-9_]{4,32})"
         bio_handles = re.findall(handle_pattern, desc_html)
-        post_handles = re.findall(handle_pattern, html[-35000:])
+        post_handles = re.findall(handle_pattern, html[-45000:])
 
         ignore = {
             clean_user.lower(), "aikisayol", "telegram", "joinchat",
             "share", "addstickers", "addlist", "boost", "giftcode",
-            "proxy", "socks", "setlanguage", "durov"
+            "proxy", "socks", "setlanguage", "durov", "iv", "s"
         }
         admin_handle = ""
         for h in bio_handles + post_handles:
@@ -1104,69 +1167,87 @@ def inspect_telegram_channel(username: str) -> dict:
             "subs": subs,
             "days_ago": days_ago,
             "admin": admin_handle,
-            "snowball": list(dict.fromkeys(snowball_channels))[:8]
+            "snowball": list(dict.fromkeys(snowball_channels))[:12]
         }
     except Exception:
         return {"valid": False}
 
 
-def run_daily_s4s_hunter(max_found: int = 6):
+def run_daily_s4s_hunter(max_found: int = 8):
     if not ADMIN_CHAT_ID:
         raise RuntimeError("HATA: ADMIN_CHAT_ID GitHub Secrets icinde tanimli degil!")
 
     checked = load_s4s_history()
-    candidates = fetch_s4s_candidates_from_gemini(checked)
+    # Havuz cok siser ve eski kanallar tekrar taranabilir hale gelsin diye 1500 kayitta eski yariyi temizle
+    if len(checked) > 1500:
+        checked_list = load_history_list(S4S_HISTORY_FILE)[-750:]
+        with open(S4S_HISTORY_FILE, "w", encoding="utf-8") as f:
+            for item in checked_list:
+                f.write(item + "\n")
+        checked = set(checked_list)
 
-    # Farkli nislerden aktif baslangic kanallari (kartopu tohumlari)
-    cross_niche_seeds = [
-        "ingilizcekelime", "ingilizceogren", "eticaret", "girisimcilik",
-        "kisiselgelisim", "kitapozetleri", "indirimfirsatlari", "firsatkatalogu",
-        "sosyalmedya", "canvatasarim", "kpssnotlari", "yksnotlarim",
-        "verimlilik", "dijitalpazarlama", "uzaktanegitim", "ekgelir"
+    web_candidates = discover_real_telegram_handles_via_web(checked)
+    gemini_candidates = fetch_s4s_candidates_from_gemini(checked)
+
+    # Genisletilmis 12 nisli aktif baslangic havuzu
+    expanded_seeds = [
+        "ingilizcekelime", "ingilizceogren", "ingilizcepratik", "ydskelime",
+        "eticaret", "girisimcilik", "ekgelir", "etsytr", "amazontr",
+        "kisiselgelisim", "kitapozetleri", "pdfkitaplar", "psikolojinotlari",
+        "indirimfirsatlari", "firsatkatalogu", "bedavaurun", "kampanyahaber",
+        "sosyalmedya", "canvatasarim", "dijitalpazarlama", "icerikureticisi",
+        "kpssnotlari", "yksnotlarim", "dersnotlari", "ogrencikulubu",
+        "filmvekitap", "dizioneri", "oyunfirsatlari", "uygulamalar",
+        "finansokuryazarligi", "borsaegitim", "verimlilik", "uzaktanegitim"
     ]
-    random.shuffle(cross_niche_seeds)
-    for sc in cross_niche_seeds:
-        if sc not in candidates:
-            candidates.append(sc)
+    random.shuffle(expanded_seeds)
+
+    queue_pool = []
+    for c in web_candidates + gemini_candidates + expanded_seeds:
+        cl = c.lower().lstrip("@")
+        if cl and cl not in checked and cl not in [q.lower() for q in queue_pool]:
+            queue_pool.append(c.lstrip("@"))
 
     verified = []
     newly_checked = []
-    snowball_queue = []
+    max_inspections = 65
+    inspections = 0
+    idx_ptr = 0
 
-    for cand in candidates:
+    while idx_ptr < len(queue_pool) and inspections < max_inspections and len(verified) < max_found:
+        cand = queue_pool[idx_ptr]
+        idx_ptr += 1
         cl = cand.lower()
         if cl in checked or cl in newly_checked:
             continue
+
         newly_checked.append(cl)
+        inspections += 1
         info = inspect_telegram_channel(cand)
+
         if info.get("valid"):
             verified.append(info)
-            snowball_queue.extend(info.get("snowball", []))
-        if len(verified) >= max_found:
-            break
-        time.sleep(0.6)
+            # Kartopu: Bulunan aktif kanalin icinden cikan kanallari aninda havuzun onune ekle
+            for sb in info.get("snowball", []):
+                sbl = sb.lower()
+                if sbl not in checked and sbl not in newly_checked and sbl not in [q.lower() for q in queue_pool]:
+                    queue_pool.insert(idx_ptr, sb)
 
-    # Kartopu: Bulunan kanallarin gonderilerindeki diger aktif kanallari tara
-    if len(verified) < max_found and snowball_queue:
-        for sb in snowball_queue:
-            sbl = sb.lower()
-            if sbl in checked or sbl in newly_checked:
-                continue
-            newly_checked.append(sbl)
-            info = inspect_telegram_channel(sb)
-            if info.get("valid"):
-                verified.append(info)
-            if len(verified) >= max_found:
-                break
-            time.sleep(0.6)
+        time.sleep(0.35)
 
     save_s4s_history(newly_checked)
 
     if not verified:
-        ok = send_admin_alert("🔍 <b>S4S Kanal Avcısı:</b> Bu turda kriterlere uyan yeni kanal çıkmadı, bir sonraki çalıştırmada yeni havuz taranacak.")
+        ok = send_admin_alert(
+            f"🔍 <b>S4S Kanal Avcısı:</b> {inspections} aday tarandı ancak aktif yeni kanal çıkmadı. "
+            f"Bir sonraki çalıştırmada yeni web & kartopu havuzu taranacak."
+        )
         if not ok:
             raise RuntimeError("Telegram yonetici mesaji gonderilemedi. ADMIN_CHAT_ID degerini ve bota /start verdigini kontrol et.")
         return
+
+    # Acik admin iletisimi olan kanallari ust siraya al
+    verified.sort(key=lambda x: (0 if x.get("admin") else 1, x.get("days_ago", 99)))
 
     pitch = quote(
         "Selam! @aikisayol (Günlük Ücretsiz Dijital Araçlar & Pratik Kısayollar) kanalının yöneticisiyim. "
@@ -1174,7 +1255,7 @@ def run_daily_s4s_hunter(max_found: int = 6):
         "karşılıklı tanıtım (S4S) yaparak birbirimize aktif takipçi kazandırabiliriz ⚡"
     )
 
-    lines = ["🚀 <b>YENİ NİŞ S4S TAKİPÇİ KASMA RAPORU</b>\n"]
+    lines = [f"🚀 <b>GENİŞLETİLMİŞ S4S HAVUZ RAPORU</b> ({len(verified)} Aktif Kanal / {inspections} Tarama)\n"]
     for idx, v in enumerate(verified, 1):
         ch_link = f"https://t.me/{v['channel']}"
         if v["admin"]:
@@ -1267,7 +1348,7 @@ def run_publish(slot_name: str):
     send_admin_alert(report)
 
     if slot_name == "aksam":
-        run_daily_s4s_hunter(max_found=6)
+        run_daily_s4s_hunter(max_found=8)
 
 
 if __name__ == "__main__":
@@ -1276,7 +1357,7 @@ if __name__ == "__main__":
     elif mode == "publish":
         run_publish(slot)
     elif mode == "s4s":
-        run_daily_s4s_hunter(max_found=6)
+        run_daily_s4s_hunter(max_found=8)
     else:
         run_prepare(slot)
         run_publish(slot)
