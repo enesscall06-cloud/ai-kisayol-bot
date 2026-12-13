@@ -1,14 +1,13 @@
 {
-  "slot": "ogle",
+  "slot": "aksam",
   "item": {
-    "topic": "Zihin Modeli Çarpanı",
-    "url": "",
-    "hook": "Kararlarınızı 5 farklı zihin modeliyle test ederek kusursuzlaştırın!",
-    "solution": "Bir fikri Pareto, İlk İlkeler ve İkinci Derece Etkiler gibi modellerle analiz eder.",
-    "reels_cap": "Hatalı karar vermeyi imkansız hale getiren 5 aşamalı analiz promptu.",
-    "tg_text": "🧠 <b>ÖĞLE KISAYOLU: Zihin Modeli Çarpanı</b>\n\n📋 <b>Kopyala & Yapıştır Prompt:</b>\n<code>Aşağıdaki [FİKİR/KARAR] konusunu şu 5 zihin modeli perspektifinden analiz et: 1. İlk İlkeler (Temel gerçekler), 2. İkinci Derece Etkiler (Uzun vade), 3. Pareto İlkesi (80/20), 4. Tersine Mühendislik, 5. Fırsat Maliyeti. Sonuçları bir tablo olarak sun.</code>"
+    "topic": "Pika 2.2",
+    "hook": "Mevcut videonun içine sonradan istediğin nesneyi yerleştiren viral yapay zeka!",
+    "solution": "Pika Art ile videonun içine herhangi bir ürün veya karakter fotoğrafını gerçekçi gölgelerle ekle.",
+    "reels_cap": "Çektiğin videonun içine sonradan istediğin ürünü veya karakteri gerçekçi ışıkla yerleştiren yapay zeka!",
+    "tg_text": "🔥 <b>AKŞAM VİRALİ: PIKA 2.2 (VİDEOYA NESNE EKLEME STÜDYOSU)</b>\n\nVideonun içine sonradan istediğin objeyi veya karakteri sanki çekim anında oradaymış gibi yerleştir! <b>Pika Art</b>, yüklediğin fotoğrafı sahneye gerçekçi gölgelerle entegre ediyor. 🎬🔥\n\n• Kendi videona tek tıkla ürün veya karakter yerleştirme\n• Hazır viral animasyon efektleri (Pikaffects)\n• Ücretsiz başlangıç kredisi\n\n🔗 <b>Hemen Ücretsiz Dene:</b> https://pika.art\n\n👇 <i>İlk denemeni yaptıktan sonra yorumda paylaş!</i>"
   },
-  "tool_url": "",
-  "ig_caption": "⚡ Zihin Modeli Çarpanı — Bir fikri Pareto, İlk İlkeler ve İkinci Derece Etkiler gibi modellerle analiz eder.\n\n📌 Kullanım Adımları:\n1) Tarayıcıdan ücretsiz aç\n2) İstediğin çıktıyı Türkçe yaz\n3) Saniyeler içinde sonucu indir\n\n💾 Kaybetmemek için şimdi KAYDET, doğrudan link için yoruma 'AI' yaz!\n#yapayzeka #aiaraçları #teknoloji #verimlilik #aikisayol",
-  "remaining_after": 4
+  "tool_url": "https://pika.art",
+  "ig_caption": "⚡ Pika 2.2 — Pika Art ile videonun içine herhangi bir ürün veya karakter fotoğrafını gerçekçi gölgelerle ekle.\n\n📌 Kullanım Adımları:\n1) Tarayıcıdan ücretsiz aç\n2) İstediğin çıktıyı Türkçe yaz\n3) Saniyeler içinde sonucu indir\n\n💾 Kaybetmemek için şimdi KAYDET, doğrudan link için yoruma 'AI' yaz!\n#yapayzeka #aiaraçları #teknoloji #verimlilik #aikisayol\n\n🔗 Site: pika.art",
+  "remaining_after": 8
 }
