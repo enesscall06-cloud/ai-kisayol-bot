@@ -213,9 +213,10 @@ Aşağıdaki JSON şemasına birebir uyan Türkçe içerikler üret:
 KURALLAR:
 1. Sadece gerçekte var olan ve ücretsiz kullanımı bulunan AI sitelerini yaz (asla uydurma URL yazma).
 2. "hook" alanı maksimum 9 kelime olsun; site adını gizlesin ama SOMUT ÇIKTIYI söylesin (Örn: "Tek cümleyle 15 slaytlık sunum hazırlayan ücretsiz site").
-3. "ig_caption" alanı Instagram açıklaması içindir: Aracın 1 cümlelik özetini, hemen altında kopyalanabilir 3 hazır kullanım komutunu (Prompt 1, Prompt 2, Prompt 3), kaydetme çağrısını ve 5 niş etiketi (#yapayzeka #aiaraçları vb.) içersin.
-4. "tg_text" alanı Telegram HTML etiketleri (<b>, <code>, <i>) içersin; aracın ne yaptığını, ücretsiz limitini ve kopyalanabilir 1 örnek komutu versin.
-5. Yanıt olarak SADECE geçerli bir JSON nesnesi döndür.
+3. "ig_caption" alanı Instagram açıklaması içindir: Aracın 1 cümlelik özetini, hemen altında kopyalanabilir 3 hazır kullanım komutunu (1, 2, 3), kaydetme çağrısını ve 5 niş etiketi (#yapayzeka #aiaraçları vb.) içersin.
+4. "first_comment" alanı Instagram gönderisine atılacak ilk yorumdur: Merak uyandıran, yoruma "AI" yazmaya ve Telegram kanalına yönlendiren kısa bir cümle olsun.
+5. "tg_text" alanı Telegram HTML etiketleri (<b>, <code>, <i>) içersin; aracın ne yaptığını, ücretsiz limitini ve kopyalanabilir 1 örnek komutu versin.
+6. Yanıt olarak SADECE geçerli bir JSON nesnesi döndür.
 
 JSON FORMATI:
 {{
@@ -226,6 +227,7 @@ JSON FORMATI:
       "hook": "Somut çıktı vaat eden 8-9 kelimelik kanca",
       "solution": "Aracın ne işe yaradığını anlatan 1 net cümle.",
       "ig_caption": "Açıklama özeti...\\n\\n📌 3 Hazır Komut:\\n1) ...\\n2) ...\\n3) ...\\n\\n💾 Kaybetmemek için kaydet, link için yoruma AI yaz!\\n#yapayzeka #aiaraçları #verimlilik",
+      "first_comment": "🔗 Doğrudan site linki ve tüm ücretsiz araç arşivimiz profildeki Telegram kanalımızda (t.me/aikisayol) sabitlendi! Linki DM'den almak için yoruma AI yazabilirsin ⚡",
       "poll_q": "Bu aracı hangi işinde kullanırsın?",
       "poll_opts": ["İçerik & Sosyal Medya", "Okul & Araştırma", "İş & Sunum", "Merak ettim deneyeceğim"],
       "tg_text": "☀️ <b>ÜCRETSİZ AI ARACI: Araç Adı</b>\\n\\nNe yapar: ...\\nÜcretsiz plan: ...\\n\\n📋 <b>Örnek Komut:</b>\\n<code>Komut metni</code>"
@@ -238,6 +240,7 @@ JSON FORMATI:
       "hook": "Somut çıktı vaat eden 8-9 kelimelik kanca",
       "solution": "Promptun ne kazandırdığını anlatan 1 net cümle.",
       "ig_caption": "Açıklama özeti...\\n\\n📌 Kopyala-Yapıştır Komutlar:\\n1) ...\\n2) ...\\n\\n💾 Kaybetmemek için kaydet!\\n#yapayzeka #chatgpt #prompt",
+      "first_comment": "📋 Komutları tek tıkla kopyalamak için profildeki Telegram kanalımıza (t.me/aikisayol) göz atabilirsin! Devamı için yoruma AI yaz ⚡",
       "poll_q": "En çok hangi alanda hazır komut gelsin?",
       "poll_opts": ["İçerik Üretimi", "E-Ticaret & Satış", "Ders & Dil Öğrenme", "Kodlama & Otomasyon"],
       "tg_text": "🧠 <b>ÖĞLE KISAYOLU: Prompt Başlığı</b>\\n\\n📋 <b>Kopyala & Yapıştır Prompt:</b>\\n<code>Detaylı prompt metni...</code>"
@@ -250,6 +253,7 @@ JSON FORMATI:
       "hook": "Somut çıktı vaat eden 8-9 kelimelik kanca",
       "solution": "Aracın ne işe yaradığını anlatan 1 net cümle.",
       "ig_caption": "Açıklama özeti...\\n\\n📌 3 Hazır Komut:\\n1) ...\\n2) ...\\n3) ...\\n\\n💾 Kaydetmeyi unutma, link için yoruma AI yaz!\\n#yapayzeka #aitools #teknoloji",
+      "first_comment": "🔥 Bu aracın doğrudan bağlantısı ve kopyalanabilir promptları profildeki Telegram kanalımızda (t.me/aikisayol) sabitlendi! DM için yoruma AI yaz 👇",
       "poll_q": "Bu tarz araçların devamı gelsin mi?",
       "poll_opts": ["Kesinlikle evet 🔥", "Video araçları ağırlıklı olsun", "Görsel/Tasarım ağırlıklı olsun", "Hepsi harika"],
       "tg_text": "🔥 <b>GÜNÜN VİRAL ARACI: Viral Araç Adı</b>\\n\\nNe yapar: ...\\n\\n📋 <b>Örnek Komut:</b>\\n<code>Komut metni</code>"
@@ -336,7 +340,7 @@ def fetch_real_website_screenshot(target_url: str, box_w: int, box_h: int):
     if not target_url or Image is None:
         return None
     shot_url = f"https://s0.wp.com/mshots/v1/{quote(target_url, safe='')}?w=1280&h=800"
-    headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AIKisayolBot/9.0"}
+    headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AIKisayolBot/10.0"}
 
     for _ in range(2):
         try:
@@ -452,7 +456,6 @@ def draw_dynamic_browser_card(
     inner_w = inner_x2 - inner_x1
     inner_h = inner_y2 - inner_y1
 
-    # Sahne 1 ve 2'de gerçek site ekran görüntüsünü BLUR OLMADAN tam net göster
     if site_screenshot is not None and step_num in (1, 2):
         shot_resized = site_screenshot.resize((inner_w, inner_h), Image.Resampling.LANCZOS)
         canvas.paste(shot_resized, (inner_x1, inner_y1))
@@ -465,7 +468,6 @@ def draw_dynamic_browser_card(
             draw.text((inner_x1 + 20, inner_y2 - strip_h + 13), "SİTE: " + tr_upper(tool_name) + "  •  3 HAZIR KOMUT AÇIKLAMADA", fill=secondary, font=font_url)
         return
 
-    # URL olmayan prompt-only gönderiler için canlı terminal görünümü
     if step_num == 1:
         draw.rounded_rectangle([inner_x1, inner_y1, inner_x2, inner_y2], radius=16, fill=(14, 22, 34), outline=accent, width=2)
         draw.text((inner_x1 + 24, inner_y1 + 22), "> KOPYALA & YAPIŞTIR AI KOMUTU HAZIRLANDI", fill=accent, font=font_ui_bold)
@@ -550,7 +552,6 @@ def render_high_retention_frame(
     wrapped_sub = textwrap.fill(clean_sub, width=37)
     draw.multiline_text((74, max(cur_y + 12, 705)), wrapped_sub, fill=(215, 224, 240), font=font_sub, spacing=12)
 
-    # Daha büyük, net ekran görüntüsü kartı (390px yükseklik)
     draw_dynamic_browser_card(
         canvas=canvas,
         draw=draw,
@@ -584,7 +585,7 @@ def render_high_retention_frame(
 def fetch_automatic_background_track(duration_sec: float, scene_transitions: list):
     candidates = AUTO_MUSIC_URLS[:]
     random.shuffle(candidates)
-    headers = {"User-Agent": "AIKisayolBot/9.0 (https://t.me/aikisayol)"}
+    headers = {"User-Agent": "AIKisayolBot/10.0 (https://t.me/aikisayol)"}
 
     for url in candidates:
         try:
@@ -811,10 +812,29 @@ def wait_for_ig_container(creation_id: str, max_wait_sec: int = 120) -> bool:
     return False
 
 
-def publish_instagram_reels(video_public_url: str, caption: str) -> str:
+def post_instagram_first_comment(media_id: str, comment_text: str) -> str:
+    if not media_id or not comment_text or not IG_ACCESS_TOKEN:
+        return ""
+    time.sleep(3)
+    comment_url = f"https://graph.facebook.com/v21.0/{media_id}/comments"
+    try:
+        res = HTTP.post(comment_url, data={
+            "message": comment_text[:2000],
+            "access_token": IG_ACCESS_TOKEN
+        }, timeout=30)
+        if not res.ok:
+            print("IG otomatik ilk yorum hatası:", res.text)
+            return ""
+        return res.json().get("id", "")
+    except Exception as e:
+        print("IG ilk yorum gönderilemedi:", e)
+        return ""
+
+
+def publish_instagram_reels(video_public_url: str, caption: str, first_comment: str = "") -> tuple:
     if not IG_USER_ID or not IG_ACCESS_TOKEN:
         print("Bilgi: Instagram bilgileri eksik, Reels paylaşımı atlandı.")
-        return ""
+        return "", ""
     create_url = f"https://graph.facebook.com/v21.0/{IG_USER_ID}/media"
     res = HTTP.post(create_url, data={
         "media_type": "REELS",
@@ -825,10 +845,10 @@ def publish_instagram_reels(video_public_url: str, caption: str) -> str:
     }, timeout=45)
     if not res.ok:
         print("IG Reels konteyner oluşturma hatası:", res.text)
-        return ""
+        return "", ""
     creation_id = res.json().get("id")
     if not creation_id or not wait_for_ig_container(creation_id):
-        return ""
+        return "", ""
 
     pub_url = f"https://graph.facebook.com/v21.0/{IG_USER_ID}/media_publish"
     pub_res = HTTP.post(pub_url, data={
@@ -837,8 +857,11 @@ def publish_instagram_reels(video_public_url: str, caption: str) -> str:
     }, timeout=45)
     if not pub_res.ok:
         print("IG Reels yayınlama hatası:", pub_res.text)
-        return ""
-    return pub_res.json().get("id", "")
+        return "", ""
+
+    media_id = pub_res.json().get("id", "")
+    comment_id = post_instagram_first_comment(media_id, first_comment) if media_id else ""
+    return media_id, comment_id
 
 
 def publish_instagram_story(image_public_url: str) -> str:
@@ -888,10 +911,20 @@ def build_ig_caption(item: dict, tool_url: str) -> str:
     return cap
 
 
+def build_ig_first_comment(item: dict) -> str:
+    if item.get("first_comment"):
+        return item["first_comment"].strip()
+    return (
+        "🔗 Bu aracın doğrudan tıklanabilir linki ve kopyala-yapıştır komutları profildeki "
+        "Telegram kanalımızda (t.me/aikisayol) sabitlendi! Linki DM'den almak için yoruma AI yazabilirsin ⚡"
+    )
+
+
 def run_prepare(slot_name: str):
     item, remaining = peek_queue(slot_name)
     tool_url = extract_tool_url(item)
     ig_caption = build_ig_caption(item, tool_url)
+    first_comment = build_ig_first_comment(item)
 
     create_high_retention_loop_reels(item, REELS_OUTPUT, slot_name)
     create_autonomous_story_image(item, STORY_OUTPUT, slot_name)
@@ -901,6 +934,7 @@ def run_prepare(slot_name: str):
         "item": item,
         "tool_url": tool_url,
         "ig_caption": ig_caption,
+        "first_comment": first_comment,
         "remaining_after": remaining
     }
     with open(PENDING_FILE, "w", encoding="utf-8") as f:
@@ -916,10 +950,12 @@ def run_publish(slot_name: str):
         item = pending["item"]
         tool_url = pending.get("tool_url", extract_tool_url(item))
         ig_caption = pending.get("ig_caption", build_ig_caption(item, tool_url))
+        first_comment = pending.get("first_comment", build_ig_first_comment(item))
     else:
         item, _ = peek_queue(slot_name)
         tool_url = extract_tool_url(item)
         ig_caption = build_ig_caption(item, tool_url)
+        first_comment = build_ig_first_comment(item)
 
     topic = item.get("topic", "AI Kısayol")
     raw_base = f"https://raw.githubusercontent.com/{GITHUB_REPO}/main"
@@ -927,7 +963,7 @@ def run_publish(slot_name: str):
     video_url = f"{raw_base}/{REELS_OUTPUT}?v={cache_bust}"
     story_url = f"{raw_base}/{STORY_OUTPUT}?v={cache_bust}"
 
-    ig_reels_id = publish_instagram_reels(video_url, ig_caption)
+    ig_reels_id, ig_comment_id = publish_instagram_reels(video_url, ig_caption, first_comment)
     ig_story_id = publish_instagram_story(story_url)
 
     tg_text = item.get("tg_text", f"⚡ <b>{topic}</b>\n\n{item.get('solution', '')}")
@@ -948,6 +984,7 @@ def run_publish(slot_name: str):
         f"✅ <b>Yayın Tamamlandı ({slot_name.upper()})</b>\n"
         f"• <b>Konu:</b> {topic}\n"
         f"• <b>IG Reels:</b> {'Yayında (' + ig_reels_id + ')' if ig_reels_id else 'Atlandı/Hata'}\n"
+        f"• <b>IG İlk Yorum:</b> {'Atıldı (' + ig_comment_id + ')' if ig_comment_id else 'Atlandı/Hata'}\n"
         f"• <b>IG Story:</b> {'Yayında' if ig_story_id else 'Atlandı/Hata'}\n"
         f"• <b>Telegram:</b> {'Gönderildi' if tg_ok else 'Hata'}"
     )
