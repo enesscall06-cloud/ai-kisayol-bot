@@ -169,3 +169,5 @@ investingtr
 startup_teknoloji
 eticaret_gunlugu
 dijital_girisim
+teknoloji
+openai_tr
