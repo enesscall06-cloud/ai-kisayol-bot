@@ -8,6 +8,7 @@ import wave
 import random
 import struct
 import textwrap
+from datetime import datetime, timezone
 from io import BytesIO
 from urllib.parse import quote
 import requests
@@ -942,6 +943,195 @@ def run_prepare(slot_name: str):
 
     print(f"PREPARE TAMAMLANDI -> Slot: {slot_name} | Konu: {item.get('topic')} | Kalan: {remaining}")
 
+S4S_HISTORY_FILE = "s4s_gecmis.txt"
+
+
+def load_s4s_history() -> set:
+    if not os.path.exists(S4S_HISTORY_FILE):
+        return set()
+    with open(S4S_HISTORY_FILE, "r", encoding="utf-8") as f:
+        return {line.strip().lower().lstrip("@") for line in f if line.strip()}
+
+
+def save_s4s_history(usernames: list):
+    if not usernames:
+        return
+    existing = load_s4s_history()
+    with open(S4S_HISTORY_FILE, "a", encoding="utf-8") as f:
+        for u in usernames:
+            clean = u.strip().lower().lstrip("@")
+            if clean and clean not in existing:
+                f.write(clean + "\n")
+                existing.add(clean)
+
+
+def fetch_s4s_candidates_from_gemini(checked_set: set) -> list:
+    if not GEMINI_API_KEY:
+        return []
+    excluded = ", ".join(list(checked_set)[-100:])
+    prompt = f"""
+Sen Telegram büyüme ve S4S (karşılıklı kanal tanıtımı) uzmanısın.
+Türkiye'de veya globalde aktif olan; yapay zeka, teknoloji, yazılım, verimlilik, eğitim, dijital araçlar veya girişimcilik nişindeki 15 adet gerçek Telegram kanalının kullanıcı adını (username) listele.
+
+DAHA ÖNCE TARANANLAR (BUNLARI YAZMA):
+{excluded}
+
+KURALLAR:
+1. Sadece gerçek olabilecek, spam olmayan içerik kanallarını yaz.
+2. Başında @ olmadan sadece kullanıcı adlarını JSON dizisi olarak döndür. Örn: ["kanal1", "kanal2"]
+"""
+    for model_name in ["gemini-2.5-flash", "gemini-2.0-flash"]:
+        api_url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent?key={GEMINI_API_KEY}"
+        gen_config = {"responseMimeType": "application/json", "temperature": 0.8}
+        if "2.5" in model_name:
+            gen_config["thinkingConfig"] = {"thinkingBudget": 0}
+        try:
+            res = HTTP.post(
+                api_url,
+                json={"contents": [{"parts": [{"text": prompt}]}], "generationConfig": gen_config},
+                timeout=35
+            )
+            if not res.ok:
+                continue
+            raw = res.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
+            raw = re.sub(r"^```json\s*|\s*```$", "", raw, flags=re.MULTILINE).strip()
+            items = json.loads(raw)
+            if isinstance(items, list):
+                return [str(x).strip().lstrip("@") for x in items if str(x).strip()]
+        except Exception as e:
+            print("S4S aday üretim hatası:", e)
+    return []
+
+
+def inspect_telegram_channel(username: str) -> dict:
+    clean_user = username.strip().lstrip("@")
+    url = f"https://t.me/s/{clean_user}"
+    headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AIKisayolS4S/2.0"}
+    try:
+        r = HTTP.get(url, headers=headers, timeout=15)
+        if not r.ok or "tgme_channel_info" not in r.text:
+            return {"valid": False}
+
+        html = r.text
+        # Abone sayısı
+        sub_match = re.search(r'class="counter_value">([^<]+)</span>', html)
+        subs = sub_match.group(1).strip() if sub_match else "?"
+
+        # Kanal açıklaması
+        desc_match = re.search(r'class="tgme_channel_info_description"[^>]*>(.*?)</div>', html, flags=re.DOTALL)
+        desc_html = desc_match.group(1) if desc_match else ""
+        desc_text = re.sub(r"<[^>]+>", " ", desc_html)
+
+        # Son paylaşım tarihi (Son 15 gün aktiflik kontrolü)
+        dates = re.findall(r'datetime="(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[^"]*)"', html)
+        if not dates:
+            return {"valid": False}
+        last_dt = datetime.fromisoformat(dates[-1])
+        if last_dt.tzinfo is None:
+            last_dt = last_dt.replace(tzinfo=timezone.utc)
+        days_ago = (datetime.now(timezone.utc) - last_dt).days
+        if days_ago > 15:
+            return {"valid": False}
+
+        # Açıklama ve son mesajlardan Admin / Reklam hesabı & Kartopu kanalları çıkar
+        posts_text = re.sub(r"<[^>]+>", " ", html[-25000:])
+        bio_handles = re.findall(r"@([a-zA-Z0-9_]{4,32})", desc_text)
+        post_handles = re.findall(r"@([a-zA-Z0-9_]{4,32})", posts_text)
+
+        ignore = {clean_user.lower(), "aikisayol", "telegram"}
+        admin_handle = ""
+        for h in bio_handles + post_handles:
+            hl = h.lower()
+            if hl not in ignore and not hl.endswith("bot"):
+                admin_handle = h
+                break
+
+        snowball_channels = [
+            h for h in post_handles
+            if h.lower() not in ignore and not h.lower().endswith("bot") and h.lower() != admin_handle.lower()
+        ]
+
+        return {
+            "valid": True,
+            "channel": clean_user,
+            "subs": subs,
+            "days_ago": days_ago,
+            "admin": admin_handle,
+            "snowball": list(dict.fromkeys(snowball_channels))[:5]
+        }
+    except Exception:
+        return {"valid": False}
+
+
+def run_daily_s4s_hunter(max_found: int = 5):
+    if not ADMIN_CHAT_ID:
+        print("Bilgi: ADMIN_CHAT_ID tanımlı olmadığı için S4S avcısı atlandı.")
+        return
+
+    checked = load_s4s_history()
+    candidates = fetch_s4s_candidates_from_gemini(checked)
+    if not candidates:
+        print("S4S için yeni aday bulunamadı.")
+        return
+
+    verified = []
+    newly_checked = []
+    snowball_queue = []
+
+    for cand in candidates:
+        cl = cand.lower()
+        if cl in checked:
+            continue
+        newly_checked.append(cl)
+        info = inspect_telegram_channel(cand)
+        if info.get("valid"):
+            verified.append(info)
+            snowball_queue.extend(info.get("snowball", []))
+        if len(verified) >= max_found:
+            break
+        time.sleep(1.2)
+
+    # Kartopu: Bulunan kanalların içinden çıkan ek kanalları da tara
+    if len(verified) < max_found and snowball_queue:
+        for sb in snowball_queue:
+            sbl = sb.lower()
+            if sbl in checked or sbl in newly_checked:
+                continue
+            newly_checked.append(sbl)
+            info = inspect_telegram_channel(sb)
+            if info.get("valid"):
+                verified.append(info)
+            if len(verified) >= max_found:
+                break
+            time.sleep(1.2)
+
+    save_s4s_history(newly_checked)
+
+    if not verified:
+        send_admin_alert("🔍 <b>S4S Kanal Avcısı:</b> Bugün taranan adaylarda aktif & açık adminli yeni kanal bulunamadı.")
+        return
+
+    pitch = quote(
+        "Selam! @aikisayol (Yapay Zeka Araçları & Pratik Otomasyon İpuçları) kanalının yöneticisiyim. "
+        "İçeriklerimiz birbirine çok yakın, uygun görürsen karşılıklı tanıtım (S4S) yapabiliriz ⚡"
+    )
+
+    lines = ["🎯 <b>GÜNLÜK S4S TANITIM AVCI RAPORU</b>\n"]
+    for idx, v in enumerate(verified, 1):
+        ch_link = f"https://t.me/{v['channel']}"
+        if v["admin"]:
+            dm_link = f"https://t.me/{v['admin']}?text={pitch}"
+            contact_str = f"👤 Admin: @{v['admin']} -> <a href=\"{dm_link}\">Tek Tıkla S4S Mesajı At</a>"
+        else:
+            contact_str = "👤 Admin: Kanal biyografisinde açık hesap yok (Yorumlardan ulaş)"
+
+        lines.append(
+            f"{idx}. 📢 <a href=\"{ch_link}\">@{v['channel']}</a> ({v['subs']} abone • {v['days_ago']}g önce aktif)\n"
+            f"   {contact_str}"
+        )
+
+    send_admin_alert("\n\n".join(lines))
+    print(f"S4S Avcısı tamamlandı: {len(verified)} aktif kanal raporlandı.")
 
 def run_publish(slot_name: str):
     if os.path.exists(PENDING_FILE):
