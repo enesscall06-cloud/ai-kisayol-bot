@@ -80,6 +80,7 @@ mode = sys.argv[2] if len(sys.argv) > 2 else "prepare"
 
 QUEUE_FILE = "kuyruk.json"
 HISTORY_FILE = "gecmis.txt"
+S4S_HISTORY_FILE = "s4s_gecmis.txt"
 PENDING_FILE = "pending_post.json"
 REELS_OUTPUT = "reels_output.mp4"
 STORY_OUTPUT = "story_output.jpg"
@@ -921,31 +922,6 @@ def build_ig_first_comment(item: dict) -> str:
     )
 
 
-def run_prepare(slot_name: str):
-    item, remaining = peek_queue(slot_name)
-    tool_url = extract_tool_url(item)
-    ig_caption = build_ig_caption(item, tool_url)
-    first_comment = build_ig_first_comment(item)
-
-    create_high_retention_loop_reels(item, REELS_OUTPUT, slot_name)
-    create_autonomous_story_image(item, STORY_OUTPUT, slot_name)
-
-    pending_payload = {
-        "slot": slot_name,
-        "item": item,
-        "tool_url": tool_url,
-        "ig_caption": ig_caption,
-        "first_comment": first_comment,
-        "remaining_after": remaining
-    }
-    with open(PENDING_FILE, "w", encoding="utf-8") as f:
-        json.dump(pending_payload, f, ensure_ascii=False, indent=2)
-
-    print(f"PREPARE TAMAMLANDI -> Slot: {slot_name} | Konu: {item.get('topic')} | Kalan: {remaining}")
-
-S4S_HISTORY_FILE = "s4s_gecmis.txt"
-
-
 def load_s4s_history() -> set:
     if not os.path.exists(S4S_HISTORY_FILE):
         return set()
@@ -1013,27 +989,23 @@ def inspect_telegram_channel(username: str) -> dict:
             return {"valid": False}
 
         html = r.text
-        # Abone sayısı
         sub_match = re.search(r'class="counter_value">([^<]+)</span>', html)
         subs = sub_match.group(1).strip() if sub_match else "?"
 
-        # Kanal açıklaması
         desc_match = re.search(r'class="tgme_channel_info_description"[^>]*>(.*?)</div>', html, flags=re.DOTALL)
         desc_html = desc_match.group(1) if desc_match else ""
         desc_text = re.sub(r"<[^>]+>", " ", desc_html)
 
-        # Son paylaşım tarihi (Son 15 gün aktiflik kontrolü)
         dates = re.findall(r'datetime="(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[^"]*)"', html)
         if not dates:
             return {"valid": False}
-        last_dt = datetime.fromisoformat(dates[-1])
+        last_dt = datetime.fromisoformat(dates[-1].replace("Z", "+00:00"))
         if last_dt.tzinfo is None:
             last_dt = last_dt.replace(tzinfo=timezone.utc)
         days_ago = (datetime.now(timezone.utc) - last_dt).days
         if days_ago > 15:
             return {"valid": False}
 
-        # Açıklama ve son mesajlardan Admin / Reklam hesabı & Kartopu kanalları çıkar
         posts_text = re.sub(r"<[^>]+>", " ", html[-25000:])
         bio_handles = re.findall(r"@([a-zA-Z0-9_]{4,32})", desc_text)
         post_handles = re.findall(r"@([a-zA-Z0-9_]{4,32})", posts_text)
@@ -1091,7 +1063,6 @@ def run_daily_s4s_hunter(max_found: int = 5):
             break
         time.sleep(1.2)
 
-    # Kartopu: Bulunan kanalların içinden çıkan ek kanalları da tara
     if len(verified) < max_found and snowball_queue:
         for sb in snowball_queue:
             sbl = sb.lower()
@@ -1132,6 +1103,30 @@ def run_daily_s4s_hunter(max_found: int = 5):
 
     send_admin_alert("\n\n".join(lines))
     print(f"S4S Avcısı tamamlandı: {len(verified)} aktif kanal raporlandı.")
+
+
+def run_prepare(slot_name: str):
+    item, remaining = peek_queue(slot_name)
+    tool_url = extract_tool_url(item)
+    ig_caption = build_ig_caption(item, tool_url)
+    first_comment = build_ig_first_comment(item)
+
+    create_high_retention_loop_reels(item, REELS_OUTPUT, slot_name)
+    create_autonomous_story_image(item, STORY_OUTPUT, slot_name)
+
+    pending_payload = {
+        "slot": slot_name,
+        "item": item,
+        "tool_url": tool_url,
+        "ig_caption": ig_caption,
+        "first_comment": first_comment,
+        "remaining_after": remaining
+    }
+    with open(PENDING_FILE, "w", encoding="utf-8") as f:
+        json.dump(pending_payload, f, ensure_ascii=False, indent=2)
+
+    print(f"PREPARE TAMAMLANDI -> Slot: {slot_name} | Konu: {item.get('topic')} | Kalan: {remaining}")
+
 
 def run_publish(slot_name: str):
     if os.path.exists(PENDING_FILE):
@@ -1181,12 +1176,17 @@ def run_publish(slot_name: str):
     print(report)
     send_admin_alert(report)
 
+    if slot_name == "aksam":
+        run_daily_s4s_hunter(max_found=5)
+
 
 if __name__ == "__main__":
     if mode == "prepare":
         run_prepare(slot)
     elif mode == "publish":
         run_publish(slot)
+    elif mode == "s4s":
+        run_daily_s4s_hunter(max_found=6)
     else:
         run_prepare(slot)
         run_publish(slot)
