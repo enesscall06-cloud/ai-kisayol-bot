@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       slot:
-        description: 'Yayın Zamanı (sabah / ogle / aksam)'
+        description: 'Calisma Modu (sabah / ogle / aksam / s4s)'
         required: true
         default: 'aksam'
         type: choice
@@ -12,8 +12,9 @@ on:
           - sabah
           - ogle
           - aksam
+          - s4s
   schedule:
-    # Türkiye saatiyle 08:30 (UTC 05:30), 12:45 (UTC 09:45), 20:30 (UTC 17:30)
+    # Turkiye saatiyle 08:30 (UTC 05:30), 12:45 (UTC 09:45), 20:30 (UTC 17:30)
     - cron: '30 5 * * *'
     - cron: '45 9 * * *'
     - cron: '30 17 * * *'
@@ -68,7 +69,9 @@ jobs:
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
           GITHUB_REPO: ${{ github.repository }}
         run: |
-          python bot.py ${{ steps.set_slot.outputs.slot }} prepare
+          if [ "${{ steps.set_slot.outputs.slot }}" != "s4s" ]; then
+            python bot.py ${{ steps.set_slot.outputs.slot }} prepare
+          fi
 
       - name: Uretilen Medyalari Repoya Kaydet
         run: |
@@ -78,7 +81,7 @@ jobs:
           git commit -m "Medya hazirlandi (${{ steps.set_slot.outputs.slot }})" || true
           git push
 
-      - name: 2. Asama - Instagram ve Telegram Yayinla (Publish)
+      - name: 2. Asama - Yayinla veya S4S Avcisini Calistir
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID }}
@@ -88,12 +91,16 @@ jobs:
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
           GITHUB_REPO: ${{ github.repository }}
         run: |
-          python bot.py ${{ steps.set_slot.outputs.slot }} publish
+          if [ "${{ steps.set_slot.outputs.slot }}" == "s4s" ]; then
+            python bot.py aksam s4s
+          else
+            python bot.py ${{ steps.set_slot.outputs.slot }} publish
+          fi
 
       - name: Kuyruk ve Gecmis Guncellemesini Kaydet
         run: |
           git config user.name "AI Kisayol Bot"
           git config user.email "bot@aikisayol.ai"
           git add -A
-          git commit -m "Yayin tamamlandi ve kuyruk guncellendi (${{ steps.set_slot.outputs.slot }})" || true
+          git commit -m "Islem tamamlandi (${{ steps.set_slot.outputs.slot }})" || true
           git push
