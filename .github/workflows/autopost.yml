@@ -1,31 +1,22 @@
-name: AI Kisayol Otonom Bot
+name: AI Kisayol Otonom Yayin
 
 on:
-  schedule:
-    - cron: '30 5 * * *'
-    - cron: '45 9 * * *'
-    - cron: '30 16 * * *'
-
   workflow_dispatch:
     inputs:
-      mode:
-        description: 'Çalıştırma Modu'
-        required: true
-        default: 's4s_only'
-        type: choice
-        options:
-          - s4s_only
-          - full_publish
-          - prepare_only
       slot:
-        description: 'Yayın Slotu'
+        description: 'Yayın Zamanı (sabah / ogle / aksam)'
         required: true
-        default: 'ogle'
+        default: 'aksam'
         type: choice
         options:
           - sabah
           - ogle
           - aksam
+  schedule:
+    # Türkiye saatiyle 08:30 (UTC 05:30), 12:45 (UTC 09:45), 20:30 (UTC 17:30)
+    - cron: '30 5 * * *'
+    - cron: '45 9 * * *'
+    - cron: '30 17 * * *'
 
 permissions:
   contents: write
@@ -33,61 +24,41 @@ permissions:
 jobs:
   run-bot:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
-
     steps:
-      - name: Depoyu İndir
+      - name: Depoyu Cek
         uses: actions/checkout@v4
-        with:
-          ref: main
 
-      - name: Slotu ve Modu Belirle
-        id: config
+      - name: Python Kur
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Sistem Paketleri ve Fontlari Kur
         run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-dejavu-core
+
+      - name: Kutuphaneleri Yukle
+        run: |
+          pip install requests pillow moviepy==1.0.3
+
+      - name: Slotu Belirle
+        id: set_slot
+        run: |
+          if [ "${{ github.event_name }}" == "workflow_dispatch" ]; then
             echo "slot=${{ github.event.inputs.slot }}" >> $GITHUB_OUTPUT
-            echo "mode=${{ github.event.inputs.mode }}" >> $GITHUB_OUTPUT
           else
-            echo "mode=full_publish" >> $GITHUB_OUTPUT
-            if [ "${{ github.event.schedule }}" = "30 5 * * *" ]; then
+            HOUR=$(date -u +%H)
+            if [ "$HOUR" == "05" ]; then
               echo "slot=sabah" >> $GITHUB_OUTPUT
-            elif [ "${{ github.event.schedule }}" = "45 9 * * *" ]; then
+            elif [ "$HOUR" == "09" ]; then
               echo "slot=ogle" >> $GITHUB_OUTPUT
             else
               echo "slot=aksam" >> $GITHUB_OUTPUT
             fi
           fi
 
-      - name: Python Ortamını Kur
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
-
-      - name: Hızlı Kurulum (Sadece S4S Modu)
-        if: steps.config.outputs.mode == 's4s_only'
-        run: |
-          pip install -q --no-cache-dir --disable-pip-version-check requests
-
-      - name: Tam Kurulum (Yayın Modları)
-        if: steps.config.outputs.mode != 's4s_only'
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq fonts-montserrat fonts-dejavu-core
-          pip install -q --no-cache-dir --disable-pip-version-check requests Pillow moviepy==1.0.3
-
-      - name: Sadece S4S Hedef Avcısını Çalıştır (s4s_only)
-        if: steps.config.outputs.mode == 's4s_only'
-        env:
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID }}
-          ADMIN_CHAT_ID: ${{ secrets.ADMIN_CHAT_ID }}
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          GITHUB_REPO: ${{ github.repository }}
-        run: |
-          python -u bot.py "${{ steps.config.outputs.slot }}" s4s_only
-
-      - name: İçerik Hazırla ve Telegram'da Yayınla (prepare)
-        if: steps.config.outputs.mode != 's4s_only'
+      - name: 1. Asama - Video ve Hikaye Hazirla (Prepare)
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID }}
@@ -97,20 +68,17 @@ jobs:
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
           GITHUB_REPO: ${{ github.repository }}
         run: |
-          python -u bot.py "${{ steps.config.outputs.slot }}" prepare
+          python bot.py ${{ steps.set_slot.outputs.slot }} prepare
 
-      - name: Dosyaları GitHub'a Kaydet
+      - name: Uretilen Medyalari Repoya Kaydet
         run: |
           git config user.name "AI Kisayol Bot"
-          git config user.email "bot@users.noreply.github.com"
+          git config user.email "bot@aikisayol.ai"
           git add -A
-          if ! git diff --staged --quiet; then
-            git commit -m "Otomatik bot güncellemesi (${{ steps.config.outputs.mode }} - ${{ steps.config.outputs.slot }})"
-            git push
-          fi
+          git commit -m "Medya hazirlandi (${{ steps.set_slot.outputs.slot }})" || true
+          git push
 
-      - name: Instagram Reels ve Story Yayınla (publish_ig)
-        if: steps.config.outputs.mode == 'full_publish'
+      - name: 2. Asama - Instagram ve Telegram Yayinla (Publish)
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID }}
@@ -120,5 +88,12 @@ jobs:
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
           GITHUB_REPO: ${{ github.repository }}
         run: |
-          sleep 10
-          python -u bot.py "${{ steps.config.outputs.slot }}" publish_ig
+          python bot.py ${{ steps.set_slot.outputs.slot }} publish
+
+      - name: Kuyruk ve Gecmis Guncellemesini Kaydet
+        run: |
+          git config user.name "AI Kisayol Bot"
+          git config user.email "bot@aikisayol.ai"
+          git add -A
+          git commit -m "Yayin tamamlandi ve kuyruk guncellendi (${{ steps.set_slot.outputs.slot }})" || true
+          git push
