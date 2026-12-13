@@ -171,3 +171,13 @@ eticaret_gunlugu
 dijital_girisim
 teknoloji
 openai_tr
+verimlilik
+uzaktanegitim
+yksnotlarim
+ingilizcekelime
+firsatkatalogu
+ekgelir
+indirimfirsatlari
+kitapozetleri
+sosyalmedya
+kpssnotlari
