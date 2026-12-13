@@ -1,6 +1,7 @@
 import os
 import re
 import sys
+import html
 import json
 import math
 import time
@@ -54,6 +55,9 @@ def create_fast_session() -> requests.Session:
 HTTP = create_resilient_session()
 FAST_HTTP = create_fast_session()
 
+slot = sys.argv[1] if len(sys.argv) > 1 else "aksam"
+mode = sys.argv[2] if len(sys.argv) > 2 else "prepare"
+
 
 def get_secret(name: str, required: bool = True) -> str:
     val = os.environ.get(name, "").strip()
@@ -64,7 +68,7 @@ def get_secret(name: str, required: bool = True) -> str:
 
 
 BOT_TOKEN = get_secret("TELEGRAM_BOT_TOKEN")
-CHANNEL_ID = get_secret("TELEGRAM_CHANNEL_ID")
+CHANNEL_ID = get_secret("TELEGRAM_CHANNEL_ID", required=(mode != "s4s"))
 ADMIN_CHAT_ID = get_secret("ADMIN_CHAT_ID", required=False)
 GEMINI_API_KEY = get_secret("GEMINI_API_KEY", required=False)
 
@@ -72,11 +76,8 @@ IG_USER_ID = get_secret("IG_USER_ID", required=False)
 IG_ACCESS_TOKEN = get_secret("IG_ACCESS_TOKEN", required=False)
 GITHUB_REPO = os.environ.get("GITHUB_REPO", "enesscall06-cloud/ai-kisayol-bot").strip()
 
-if not CHANNEL_ID.startswith("@") and not CHANNEL_ID.startswith("-100"):
+if CHANNEL_ID and not CHANNEL_ID.startswith("@") and not CHANNEL_ID.startswith("-100"):
     CHANNEL_ID = "@" + CHANNEL_ID
-
-slot = sys.argv[1] if len(sys.argv) > 1 else "aksam"
-mode = sys.argv[2] if len(sys.argv) > 2 else "prepare"
 
 QUEUE_FILE = "kuyruk.json"
 HISTORY_FILE = "gecmis.txt"
@@ -158,7 +159,7 @@ def send_admin_alert(message: str, reply_markup: dict = None) -> bool:
     url = f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage"
     payload = {
         "chat_id": ADMIN_CHAT_ID,
-        "text": message[:4000],
+        "text": message,
         "parse_mode": "HTML",
         "disable_web_page_preview": True
     }
@@ -167,7 +168,9 @@ def send_admin_alert(message: str, reply_markup: dict = None) -> bool:
     try:
         res = HTTP.post(url, json=payload, timeout=25)
         if not res.ok:
-            print("Yonetici HTML bildirimi hatasi, duz metin deneniyor:", res.status_code, res.text)
+            print("Yonetici HTML bildirimi hatasi, etiketler temizlenip tekrar deneniyor:", res.status_code, res.text)
+            clean_text = re.sub(r"<[^>]+>", "", message)
+            payload["text"] = clean_text[:4000]
             payload.pop("parse_mode", None)
             res = HTTP.post(url, json=payload, timeout=25)
         if not res.ok:
@@ -274,7 +277,7 @@ JSON FORMATI:
 """
     model_candidates = [
         "gemini-2.5-flash",
-        "gemini-2.0-flash",
+        "gemini-2.5-flash-lite",
         "gemini-3-flash-preview"
     ]
 
@@ -309,7 +312,7 @@ JSON FORMATI:
 
     if not success_model or not raw_text:
         print("UYARI: Sonsuz kuyruk doldurma hatası:", last_error)
-        send_admin_alert("⚠️ <b>Sonsuz Kuyruk Uyarısı:</b> " + last_error)
+        send_admin_alert("⚠️ <b>Sonsuz Kuyruk Uyarısı:</b> " + html.escape(last_error))
         return
 
     try:
@@ -326,12 +329,12 @@ JSON FORMATI:
         with open(QUEUE_FILE, "w", encoding="utf-8") as f:
             json.dump(data, f, ensure_ascii=False, indent=2)
 
-        msg = f"♾️ <b>Sonsuz Kuyruk Motoru ({success_model}):</b> Yeni içerikler eklendi ({', '.join(added_counts)})."
+        msg = f"♾️ <b>Sonsuz Kuyruk Motoru ({html.escape(success_model)}):</b> Yeni içerikler eklendi ({', '.join(added_counts)})."
         print(msg)
         send_admin_alert(msg)
     except Exception as e:
         print("UYARI: JSON ayrıştırma hatası:", e)
-        send_admin_alert("⚠️ <b>Sonsuz Kuyruk Uyarısı:</b> JSON hatası -> " + str(e)[:120])
+        send_admin_alert("⚠️ <b>Sonsuz Kuyruk Uyarısı:</b> JSON hatası -> " + html.escape(str(e)[:120]))
 
 
 def extract_tool_url(item: dict) -> str:
@@ -351,7 +354,7 @@ def fetch_real_website_screenshot(target_url: str, box_w: int, box_h: int):
     if not target_url or Image is None:
         return None
     shot_url = f"https://s0.wp.com/mshots/v1/{quote(target_url, safe='')}?w=1280&h=800"
-    headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AIKisayolBot/14.0"}
+    headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AIKisayolBot/15.0"}
 
     for _ in range(2):
         try:
@@ -379,7 +382,7 @@ def peek_queue(slot_name: str) -> tuple:
 
     items = data.get(slot_name, [])
     if not items:
-        send_admin_alert("🚨 <b>Kuyruk Boşaldı!</b> " + slot_name.upper() + " için içerik kalmadı.")
+        send_admin_alert("🚨 <b>Kuyruk Boşaldı!</b> " + html.escape(slot_name.upper()) + " için içerik kalmadı.")
         raise RuntimeError("UYARI: Kuyruk boşaldı -> " + slot_name)
 
     return items[0], len(items) - 1
@@ -415,7 +418,7 @@ def split_dynamic_chunks(text: str, words_per_chunk: int = 3) -> list:
     if len(chunks) > 1 and len(chunks[-1].split()) == 1:
         chunks[-2] = chunks[-2] + " " + chunks[-1]
         chunks.pop()
-    return chunks[:4]
+    return chunks[:3]
 
 
 def draw_dynamic_browser_card(
@@ -535,38 +538,43 @@ def render_high_retention_frame(
     draw.text((94, 198), tag_text, fill=theme["accent_text"], font=font_tag)
     draw.text((width - 275, 198), "@aikisayol.ai", fill=(185, 195, 215), font=font_tag)
 
-    font_active = load_font(64, bold=True)
-    font_inactive = load_font(52, bold=True)
-    cur_y = 268
+    font_active = load_font(60, bold=True)
+    font_inactive = load_font(48, bold=True)
+    cur_y = 266
 
     for c_idx, ch_text in enumerate(chunks):
         is_active = (c_idx == active_chunk_idx)
         clean_ch = tr_upper(strip_unsupported_chars(ch_text))
-        wrapped = textwrap.fill(clean_ch, width=18)
+        wrapped = textwrap.fill(clean_ch, width=19)
         fnt = font_active if is_active else font_inactive
 
-        bbox = draw.multiline_textbbox((0, 0), wrapped, font=fnt, spacing=14)
+        bbox = draw.multiline_textbbox((0, 0), wrapped, font=fnt, spacing=12)
         th = bbox[3] - bbox[1]
-        pad_v = 14 if is_active else 6
+        pad_v = 12 if is_active else 6
         bh = th + pad_v * 2
 
         if is_active:
             draw.rounded_rectangle([70, cur_y, width - 70, cur_y + bh], radius=20, fill=accent)
-            draw.multiline_text((98, cur_y + pad_v - 4), wrapped, fill=theme["accent_text"], font=fnt, spacing=14)
+            draw.multiline_text((98, cur_y + pad_v - 4), wrapped, fill=theme["accent_text"], font=fnt, spacing=12)
         else:
-            draw.multiline_text((94, cur_y + pad_v), wrapped, fill=(145, 156, 178), font=fnt, spacing=12)
+            draw.multiline_text((94, cur_y + pad_v), wrapped, fill=(145, 156, 178), font=fnt, spacing=10)
 
         cur_y += bh + 8
 
     clean_sub = strip_unsupported_chars(subtext)
-    font_sub = load_font(32, bold=False)
-    wrapped_sub = textwrap.fill(clean_sub, width=37)
-    draw.multiline_text((74, max(cur_y + 12, 705)), wrapped_sub, fill=(215, 224, 240), font=font_sub, spacing=12)
+    font_sub = load_font(31, bold=False)
+    wrapped_sub = textwrap.fill(clean_sub, width=38)
+    sub_y = max(cur_y + 12, 695)
+    draw.multiline_text((74, sub_y), wrapped_sub, fill=(215, 224, 240), font=font_sub, spacing=10)
+    sbbox = draw.multiline_textbbox((74, sub_y), wrapped_sub, font=font_sub, spacing=10)
+
+    card_y1 = max(875, sbbox[3] + 24)
+    card_y2 = min(1295, card_y1 + 405)
 
     draw_dynamic_browser_card(
         canvas=canvas,
         draw=draw,
-        x1=70, y1=875, x2=width - 70, y2=1285,
+        x1=70, y1=card_y1, x2=width - 70, y2=card_y2,
         step_num=step_num,
         sub_idx=active_chunk_idx,
         total_subs=len(chunks),
@@ -576,19 +584,21 @@ def render_high_retention_frame(
         theme=theme
     )
 
-    draw.rounded_rectangle([70, 1320, width - 70, 1455], radius=22, fill=theme["surface"], outline=accent, width=2)
+    cta_y1 = max(1320, card_y2 + 24)
+    cta_y2 = cta_y1 + 135
+    draw.rounded_rectangle([70, cta_y1, width - 70, cta_y2], radius=22, fill=theme["surface"], outline=accent, width=2)
     font_cta_big = load_font(28, bold=True)
     font_cta_sm = load_font(23, bold=False)
 
     if step_num == 1:
-        draw.text((100, 1345), "3 HAZIR KULLANIM KOMUTUNU AÇIKLAMAYA BIRAKTIM 👇", fill=accent, font=font_cta_big)
-        draw.text((100, 1396), "Kaybetmemek için şimdi sağ alttan Kaydet'e bas", fill=(205, 215, 232), font=font_cta_sm)
+        draw.text((100, cta_y1 + 25), "3 HAZIR KULLANIM KOMUTUNU AÇIKLAMAYA BIRAKTIM 👇", fill=accent, font=font_cta_big)
+        draw.text((100, cta_y1 + 76), "Kaybetmemek için şimdi sağ alttan Kaydet'e bas", fill=(205, 215, 232), font=font_cta_sm)
     elif step_num == 2:
-        draw.text((100, 1345), "DOĞRUDAN LİNK & KOMUTLAR HEMEN AŞAĞIDA 👇", fill=accent, font=font_cta_big)
-        draw.text((100, 1396), "Yoruma 'AI' yazarsan linki DM'den de gönderiyorum", fill=(205, 215, 232), font=font_cta_sm)
+        draw.text((100, cta_y1 + 25), "DOĞRUDAN LİNK & KOMUTLAR HEMEN AŞAĞIDA 👇", fill=accent, font=font_cta_big)
+        draw.text((100, cta_y1 + 76), "Yoruma 'AI' yazarsan linki DM'den de gönderiyorum", fill=(205, 215, 232), font=font_cta_sm)
     else:
-        draw.text((100, 1345), "HER GÜN 1 YENİ AI KISAYOLU İÇİN TAKİP ET ⚡", fill=accent, font=font_cta_big)
-        draw.text((100, 1396), "Tüm araçların tıklanabilir arşivi -> t.me/aikisayol", fill=(235, 240, 250), font=font_cta_sm)
+        draw.text((100, cta_y1 + 25), "HER GÜN 1 YENİ AI KISAYOLU İÇİN TAKİP ET ⚡", fill=accent, font=font_cta_big)
+        draw.text((100, cta_y1 + 76), "Tüm araçların tıklanabilir arşivi -> t.me/aikisayol", fill=(235, 240, 250), font=font_cta_sm)
 
     canvas.convert("RGB").save(img_path, "JPEG", quality=95)
 
@@ -596,7 +606,7 @@ def render_high_retention_frame(
 def fetch_automatic_background_track(duration_sec: float, scene_transitions: list):
     candidates = AUTO_MUSIC_URLS[:]
     random.shuffle(candidates)
-    headers = {"User-Agent": "AIKisayolBot/14.0 (https://t.me/aikisayol)"}
+    headers = {"User-Agent": "AIKisayolBot/15.0 (https://t.me/aikisayol)"}
 
     for url in candidates:
         try:
@@ -648,9 +658,9 @@ def create_high_retention_loop_reels(item: dict, output_video: str, slot_name: s
     site_screenshot = fetch_real_website_screenshot(tool_url, 904, 300) if tool_url else None
 
     scenes_data = [
-        {"headline": hook, "subtext": "Çoğu kişi bunu hâlâ manuel yaparak saatlerini kaybediyor:", "chunk_dur": 0.72},
-        {"headline": "ARAÇ: " + topic, "subtext": solution, "chunk_dur": 0.85},
-        {"headline": "KOMUTLAR AÇIKLAMADA KAYDET", "subtext": "Yoruma AI yaz link gelsin — Devamı için profili takip et:", "chunk_dur": 0.68}
+        {"headline": hook, "subtext": "Çoğu kişi bunu hâlâ manuel yaparak saatlerini kaybediyor:", "chunk_dur": 1.15},
+        {"headline": "ARAÇ: " + topic, "subtext": solution, "chunk_dur": 1.35},
+        {"headline": "KOMUTLAR AÇIKLAMADA KAYDET", "subtext": "Yoruma AI yaz link gelsin — Devamı için profili takip et:", "chunk_dur": 1.10}
     ]
 
     clips = []
@@ -678,12 +688,7 @@ def create_high_retention_loop_reels(item: dict, output_video: str, slot_name: s
                 img_path=frame_file,
                 theme=theme
             )
-            clip = (
-                ImageClip(frame_file)
-                .set_duration(cdur)
-                .resize(lambda t, d=cdur, bz=1.0 + 0.015 * c_idx: bz + 0.025 * (t / d))
-                .set_position("center")
-            )
+            clip = ImageClip(frame_file).set_duration(cdur)
             clips.append(clip)
             elapsed += cdur
 
@@ -691,7 +696,15 @@ def create_high_retention_loop_reels(item: dict, output_video: str, slot_name: s
     bg_audio = fetch_automatic_background_track(video_concat.duration, transition_times)
 
     final_video = video_concat.set_audio(bg_audio)
-    final_video.write_videofile(output_video, fps=24, codec="libx264", audio_codec="aac", verbose=False, logger=None)
+    final_video.write_videofile(
+        output_video,
+        fps=24,
+        codec="libx264",
+        audio_codec="aac",
+        ffmpeg_params=["-pix_fmt", "yuv420p", "-movflags", "+faststart"],
+        verbose=False,
+        logger=None
+    )
 
 
 def create_autonomous_story_image(item: dict, output_path: str, slot_name: str):
@@ -745,7 +758,7 @@ def create_autonomous_story_image(item: dict, output_path: str, slot_name: str):
 
 
 def send_telegram_poll(question: str, options: list):
-    if not question or not options or len(options) < 2:
+    if not question or not options or len(options) < 2 or not CHANNEL_ID:
         return
     url = f"https://api.telegram.org/bot{BOT_TOKEN}/sendPoll"
     try:
@@ -763,6 +776,8 @@ def send_telegram_poll(question: str, options: list):
 
 
 def send_telegram_message(text: str, tool_url: str = "", pin_this: bool = False):
+    if not CHANNEL_ID:
+        return False
     url = f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage"
     buttons = []
     if tool_url and tool_url.startswith("http"):
@@ -798,6 +813,19 @@ def send_telegram_message(text: str, tool_url: str = "", pin_this: bool = False)
         except Exception as e:
             print("Telegram gönderim denemesi", attempt, "başarısız:", e)
             time.sleep(3)
+    return False
+
+
+def wait_for_public_url_ready(public_url: str, max_wait_sec: int = 20):
+    start = time.time()
+    while time.time() - start < max_wait_sec:
+        try:
+            r = FAST_HTTP.head(public_url, timeout=6)
+            if r.ok:
+                return True
+        except Exception:
+            pass
+        time.sleep(2)
     return False
 
 
@@ -846,6 +874,7 @@ def publish_instagram_reels(video_public_url: str, caption: str, first_comment: 
     if not IG_USER_ID or not IG_ACCESS_TOKEN:
         print("Bilgi: Instagram bilgileri eksik, Reels paylaşımı atlandı.")
         return "", ""
+    wait_for_public_url_ready(video_public_url, max_wait_sec=20)
     create_url = f"https://graph.facebook.com/v21.0/{IG_USER_ID}/media"
     res = HTTP.post(create_url, data={
         "media_type": "REELS",
@@ -878,6 +907,7 @@ def publish_instagram_reels(video_public_url: str, caption: str, first_comment: 
 def publish_instagram_story(image_public_url: str) -> str:
     if not IG_USER_ID or not IG_ACCESS_TOKEN:
         return ""
+    wait_for_public_url_ready(image_public_url, max_wait_sec=15)
     create_url = f"https://graph.facebook.com/v21.0/{IG_USER_ID}/media"
     res = HTTP.post(create_url, data={
         "media_type": "STORIES",
@@ -976,7 +1006,6 @@ def format_sub_count(num: int) -> str:
 
 
 def discover_from_telegram_directories_and_search(reported_set: set) -> list:
-    """Telegram dizin siteleri, Bing ve Yahoo uzerinden gercek indekslenmis kanallari toplar."""
     ignore_paths = {
         "s", "joinchat", "share", "addstickers", "addlist", "boost",
         "giftcode", "proxy", "socks", "setlanguage", "durov", "telegram",
@@ -997,7 +1026,6 @@ def discover_from_telegram_directories_and_search(reported_set: set) -> list:
                 if h not in discovered:
                     discovered.append(h)
 
-    # 1) Public Telegram Dizinleri
     dir_urls = [
         "https://telegramchannels.me/tr",
         "https://telegramchannels.me/channels?lang=tr",
@@ -1011,9 +1039,8 @@ def discover_from_telegram_directories_and_search(reported_set: set) -> list:
                 extract_handles_from_html(r.text)
         except Exception:
             pass
-        time.sleep(0.4)
+        time.sleep(0.35)
 
-    # 2) Bing ve Yahoo Arama Motorlari (Azure/GitHub IP dostu)
     search_queries = [
         'site:t.me "reklam" "abone"',
         'site:t.me "tanıtım" "abone"',
@@ -1039,7 +1066,7 @@ def discover_from_telegram_directories_and_search(reported_set: set) -> list:
                     extract_handles_from_html(r.text)
             except Exception:
                 pass
-            time.sleep(0.4)
+            time.sleep(0.35)
 
     return discovered
 
@@ -1058,10 +1085,10 @@ KURALLAR:
 - Sadece gerçekte var olan, bilinen veya aktif Türkçe Telegram kanallarının kullanıcı adlarını yaz.
 - Başında @ olmadan sadece JSON dizisi döndür: ["kanal1", "kanal2"]
 """
-    for model_name in ["gemini-2.5-flash", "gemini-2.0-flash"]:
+    for model_name in ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-3-flash-preview"]:
         api_url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent?key={GEMINI_API_KEY}"
         gen_config = {"responseMimeType": "application/json", "temperature": 0.9}
-        if "2.5" in model_name:
+        if "2.5" in model_name or "3" in model_name:
             gen_config["thinkingConfig"] = {"thinkingBudget": 0}
         try:
             res = HTTP.post(
@@ -1103,7 +1130,6 @@ def detect_channel_niche(title_and_desc: str) -> str:
 
 
 def verify_via_telegram_bot_api(clean_user: str) -> dict:
-    """Web onizlemesi kapali kanallari resmi Telegram Bot API ile dogrular."""
     try:
         res = FAST_HTTP.get(
             f"https://api.telegram.org/bot{BOT_TOKEN}/getChat",
@@ -1137,14 +1163,79 @@ def verify_via_telegram_bot_api(clean_user: str) -> dict:
         return {"exists": False}
 
 
-def inspect_telegram_channel_deep(username: str) -> dict:
+def is_personal_telegram_user(handle: str, cache: dict) -> bool:
     """
-    Kanali hem web onizlemesi (/s/) hem de resmi Bot API ile derinlemesine inceler.
-    Buyuk kanallardan bile snowball (kartopu) linklerini cikarir.
+    Aday admin hesabinin gercek bir kullanici oldugunu dogrular.
+    Kanal, duyuru hesabi, grup veya bot ise False dondurur.
     """
+    hl = handle.lower().strip().lstrip("@")
+    if hl in cache:
+        return cache[hl]
+
+    channel_words = (
+        "duyuru", "kanal", "channel", "haber", "arsiv", "arşiv", "resmi",
+        "official", "grup", "group", "sohbet", "chat", "yedek", "backup",
+        "reklam", "ilan", "promo", "medya", "media", "tv", "gazete", "dergi"
+    )
+    if hl.endswith("bot") or any(w in hl for w in channel_words):
+        cache[hl] = False
+        return False
+
+    # 1) Bot API ile kontrol: eger kanal veya supergroup donerse kesinlikle kisi degildir
+    api_check = verify_via_telegram_bot_api(hl)
+    if api_check.get("exists"):
+        cache[hl] = False
+        return False
+
+    # 2) t.me/{handle} sayfasini kontrol et: kisi hesaplarinda 'subscribers'/'members' yazmaz
+    try:
+        r = FAST_HTTP.get(
+            f"https://t.me/{hl}",
+            headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AIKisayolS4S/6.0"},
+            timeout=7
+        )
+        if r.ok:
+            page = r.text
+            if "tgme_page_title" not in page:
+                cache[hl] = False
+                return False
+            extra_match = re.search(r'class="tgme_page_extra"[^>]*>(.*?)</div>', page, flags=re.DOTALL)
+            extra_txt = extra_match.group(1).lower() if extra_match else ""
+            if any(k in extra_txt for k in ["subscriber", "member", "abone", "üye", "bot"]):
+                cache[hl] = False
+                return False
+            cache[hl] = True
+            return True
+    except Exception:
+        pass
+
+    cache[hl] = False
+    return False
+
+
+def extract_prioritized_handles(text_blob: str, pattern: str) -> list:
+    """Iletisim/admin/reklam kelimelerinin hemen yanindaki hesaplari en one alir."""
+    prioritized = []
+    contact_ctx = re.findall(
+        r"(?:admin|reklam|ileti[sş]im|i[sş]birli[gğ]i|tan[ıi]t[ıi]m|y[oö]netici|kurucu|sahibi|contact|ads|promo|dm|ula[sş])[^@\n]{0,45}" + pattern,
+        text_blob,
+        flags=re.IGNORECASE
+    )
+    for h in contact_ctx:
+        if h not in prioritized:
+            prioritized.append(h)
+
+    all_found = re.findall(pattern, text_blob)
+    for h in all_found:
+        if h not in prioritized:
+            prioritized.append(h)
+    return prioritized
+
+
+def inspect_telegram_channel_deep(username: str, user_check_cache: dict) -> dict:
     clean_user = username.strip().lstrip("@")
     url = f"https://t.me/s/{clean_user}"
-    headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AIKisayolS4S/5.0"}
+    headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AIKisayolS4S/6.0"}
 
     ignore = {
         clean_user.lower(), "aikisayol", "telegram", "joinchat",
@@ -1166,29 +1257,29 @@ def inspect_telegram_channel_deep(username: str) -> dict:
         r = FAST_HTTP.get(url, headers=headers, timeout=9)
         if r.ok and ("tgme_channel_info" in r.text or "tgme_page_title" in r.text):
             exists = True
-            html = r.text
+            html_body = r.text
 
-            title_match = re.search(r'class="tgme_(?:channel_info_header|page)_title"[^>]*>(.*?)</div>', html, flags=re.DOTALL)
+            title_match = re.search(r'class="tgme_(?:channel_info_header|page)_title"[^>]*>(.*?)</div>', html_body, flags=re.DOTALL)
             if title_match:
                 title_text = re.sub(r"<[^>]+>", " ", title_match.group(1)).strip()
 
-            sub_match = re.search(r'class="counter_value">([^<]+)</span>', html)
+            sub_match = re.search(r'class="counter_value">([^<]+)</span>', html_body)
             if not sub_match:
-                sub_match = re.search(r'class="tgme_page_extra"[^>]*>([^<]+)</div>', html)
+                sub_match = re.search(r'class="tgme_page_extra"[^>]*>([^<]+)</div>', html_body)
             if sub_match:
                 subs_display = sub_match.group(1).strip()
                 sub_num = parse_sub_count(subs_display)
                 if sub_num > 0:
                     subs_display = format_sub_count(sub_num)
 
-            desc_match = re.search(r'class="tgme_(?:channel_info|page)_description"[^>]*>(.*?)</div>', html, flags=re.DOTALL)
+            desc_match = re.search(r'class="tgme_(?:channel_info|page)_description"[^>]*>(.*?)</div>', html_body, flags=re.DOTALL)
             desc_html = desc_match.group(1) if desc_match else ""
             desc_text = re.sub(r"<[^>]+>", " ", desc_html).strip()
 
-            bio_handles = re.findall(handle_pattern, desc_html)
-            post_handles = re.findall(handle_pattern, html[-50000:])
+            bio_handles = extract_prioritized_handles(desc_html, handle_pattern)
+            post_handles = extract_prioritized_handles(html_body[-50000:], handle_pattern)
 
-            dates = re.findall(r'datetime="(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[^"]*)"', html)
+            dates = re.findall(r'datetime="(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[^"]*)"', html_body)
             parsed_dates = []
             for d_str in dates:
                 try:
@@ -1204,7 +1295,6 @@ def inspect_telegram_channel_deep(username: str) -> dict:
     except Exception:
         pass
 
-    # Web onizlemesi kapaliysa veya abone bilgisi yoksa resmi Telegram Bot API ile dogrula
     if not exists or sub_num == 0:
         api_info = verify_via_telegram_bot_api(clean_user)
         if api_info.get("exists"):
@@ -1213,7 +1303,9 @@ def inspect_telegram_channel_deep(username: str) -> dict:
                 title_text = api_info.get("title", clean_user)
             if not desc_text:
                 desc_text = api_info.get("description", "")
-                bio_handles.extend(re.findall(handle_pattern, desc_text))
+                for h in extract_prioritized_handles(desc_text, handle_pattern):
+                    if h not in bio_handles:
+                        bio_handles.append(h)
             if api_info.get("member_count", 0) > 0:
                 sub_num = api_info["member_count"]
                 subs_display = format_sub_count(sub_num)
@@ -1221,23 +1313,31 @@ def inspect_telegram_channel_deep(username: str) -> dict:
     if not exists:
         return {"valid": False, "snowball": []}
 
+    candidate_handles = list(dict.fromkeys(bio_handles + post_handles))
     admin_handle = ""
-    for h in bio_handles + post_handles:
+    non_admin_channels = []
+
+    # En fazla 4 aday hesabi kontrol et, gercek kisi buldugunda admin olarak ata
+    checked_admins = 0
+    for h in candidate_handles:
         hl = h.lower()
-        if hl not in ignore and not hl.endswith("bot"):
-            admin_handle = h
-            break
+        if hl in ignore or hl.endswith("bot"):
+            continue
+        if not admin_handle and checked_admins < 4:
+            checked_admins += 1
+            if is_personal_telegram_user(h, user_check_cache):
+                admin_handle = h
+                continue
+        non_admin_channels.append(h)
 
     snowball_channels = list(dict.fromkeys([
-        h for h in (post_handles + bio_handles)
+        h for h in (non_admin_channels + candidate_handles)
         if h.lower() not in ignore and not h.lower().endswith("bot") and h.lower() != admin_handle.lower()
     ]))[:15]
 
-    # Abone filtresi: 80 - 250.000 arasi S4S'e en uygun kanallar (buyuk kanallar sadece snowball icin kullanilir)
     if sub_num > 250000 or (0 < sub_num < 80):
         return {"valid": False, "snowball": snowball_channels}
 
-    # Aktiflik filtresi: Son 45 gun icinde paylasim yapmis olmali (onizleme kapaliysa None olabilir, izin ver)
     if days_ago is not None and days_ago > 45:
         return {"valid": False, "snowball": snowball_channels}
 
@@ -1258,14 +1358,13 @@ def inspect_telegram_channel_deep(username: str) -> dict:
     }
 
 
-def run_daily_s4s_hunter(max_found: int = 10):
+def run_daily_s4s_hunter(max_found: int = 8):
     if not ADMIN_CHAT_ID:
         raise RuntimeError("HATA: ADMIN_CHAT_ID GitHub Secrets icinde tanimli degil!")
 
     reported = load_handle_set(S4S_REPORTED_FILE)
     visited = load_handle_set(S4S_VISITED_FILE)
 
-    # Gecici tarama onbellegi 2500'u asarsa eski yarim temizlensin ki ag hic tikanmasin
     if len(visited) > 2500:
         visited_list = load_history_list(S4S_VISITED_FILE)[-1200:]
         with open(S4S_VISITED_FILE, "w", encoding="utf-8") as f:
@@ -1276,7 +1375,6 @@ def run_daily_s4s_hunter(max_found: int = 10):
     web_candidates = discover_from_telegram_directories_and_search(reported)
     gemini_candidates = fetch_s4s_candidates_from_gemini(reported)
 
-    # Gercek ve yuksek hacimli Turk Telegram agi giris noktalari (hicbir zaman kalici olarak bloklanmaz)
     real_network_hubs = [
         "webtekno", "shiftdeletenet", "donanimhaber", "bundlehaber", "pusholder",
         "bpthaber", "bosunatiklama", "darkwebhaber", "evrimagaci", "kayiprihtim",
@@ -1305,7 +1403,6 @@ def run_daily_s4s_hunter(max_found: int = 10):
             else:
                 queue_pool.append(clean)
 
-    # Oncelik: Daha once hic ziyaret edilmemis web & Gemini adaylari, ardindan ag merkezleri
     unvisited_web = [c for c in web_candidates if c.lower() not in visited]
     unvisited_gem = [c for c in gemini_candidates if c.lower() not in visited]
     unvisited_hubs = [c for c in real_network_hubs if c.lower() not in visited]
@@ -1318,7 +1415,8 @@ def run_daily_s4s_hunter(max_found: int = 10):
 
     verified = []
     newly_visited = []
-    max_inspections = 140
+    user_check_cache = {}
+    max_inspections = 130
     inspections = 0
 
     while queue_pool and inspections < max_inspections and len(verified) < max_found:
@@ -1329,9 +1427,8 @@ def run_daily_s4s_hunter(max_found: int = 10):
 
         newly_visited.append(cl)
         inspections += 1
-        info = inspect_telegram_channel_deep(cand)
+        info = inspect_telegram_channel_deep(cand, user_check_cache)
 
-        # Kartopu: Kanalin icinden cikan tum mention'lari hemen kuyrugun onune ekle
         snowballs = info.get("snowball", [])
         if snowballs:
             fresh_sb = [s for s in snowballs if s.lower() not in visited and s.lower() not in reported]
@@ -1355,33 +1452,62 @@ def run_daily_s4s_hunter(max_found: int = 10):
             raise RuntimeError("Telegram yonetici mesaji gonderilemedi. ADMIN_CHAT_ID degerini kontrol et.")
         return
 
-    # Acik admin hesabi olanlari ve en guncel aktif kanallari en uste sirala
     verified.sort(key=lambda x: (0 if x.get("admin") else 1, x.get("days_ago", 99)))
 
-    pitch = quote(
-        "Selam! @aikisayol (Günlük Ücretsiz Dijital Araçlar & Pratik Kısayollar) kanalının yöneticisiyim. "
-        "Kitlenin çok işine yarayacak ücretsiz araçlar ve hazır komutlar paylaşıyoruz; uygun görürsen "
-        "karşılıklı tanıtım (S4S) yaparak birbirimize aktif takipçi kazandırabiliriz ⚡"
+    short_pitch = (
+        "Selam! @aikisayol (Ücretsiz AI Araçları & Kısayollar) kanalının yöneticisiyim. "
+        "Uygun görürsen karşılıklı tanıtım (S4S) yaparak birbirimize aktif takipçi kazandırabiliriz ⚡"
     )
+    encoded_pitch = quote(short_pitch)
 
-    lines = [f"🚀 <b>S4S AKTİF KANAL & ADMİN RAPORU</b> ({len(verified)} Kanal Bulundu / {inspections} Tarama)\n"]
-    for idx, v in enumerate(verified, 1):
-        ch_link = f"https://t.me/{v['channel']}"
-        if v["admin"]:
-            dm_link = f"https://t.me/{v['admin']}?text={pitch}"
-            contact_str = f"👤 Admin: @{v['admin']} -> <a href=\"{dm_link}\">Tek Tıkla S4S Teklifi Gönder</a>"
-        else:
-            contact_str = f"👤 İletişim: <a href=\"{ch_link}\">Kanalı Aç & Son Gönderiden Admini Gör</a>"
+    # Mesaji asla 4000 karakterden kesmeden 4'erli temiz parcalar halinde ve tiklanabilir butonlarla gonder
+    chunk_size = 4
+    for batch_start in range(0, len(verified), chunk_size):
+        batch = verified[batch_start:batch_start + chunk_size]
+        lines = []
+        if batch_start == 0:
+            lines.append(f"🚀 <b>S4S AKTİF KANAL & ADMİN RAPORU</b> ({len(verified)} Kanal / {inspections} Tarama)\n")
 
-        lines.append(
-            f"{idx}. 📢 <a href=\"{ch_link}\">@{v['channel']}</a> [{v['niche']}]\n"
-            f"   📊 {v['subs']} abone • 🕒 {v['activity_str']}\n"
-            f"   {contact_str}"
-        )
+        keyboard_rows = []
+        for offset, v in enumerate(batch):
+            num = batch_start + offset + 1
+            ch_safe = html.escape(v["channel"])
+            niche_safe = html.escape(v["niche"])
+            subs_safe = html.escape(str(v["subs"]))
+            act_safe = html.escape(v["activity_str"])
+            ch_link = f"https://t.me/{v['channel']}"
 
-    ok = send_admin_alert("\n\n".join(lines))
-    if not ok:
-        raise RuntimeError("S4S raporu hazirlandi ama Telegram'a gonderilemedi. ADMIN_CHAT_ID kontrol et.")
+            if v["admin"]:
+                adm_safe = html.escape(v["admin"])
+                dm_link = f"https://t.me/{v['admin']}?text={encoded_pitch}"
+                contact_line = f"👤 Doğrulanmış Admin: @{adm_safe}"
+                keyboard_rows.append([
+                    {"text": f"📨 {num}. @{v['admin']}'e S4S At", "url": dm_link},
+                    {"text": f"📢 Kanalı Gör", "url": ch_link}
+                ])
+            else:
+                contact_line = "👤 Admin: Biyografide kişisel hesap yok (Yorumlardan ulaş)"
+                keyboard_rows.append([
+                    {"text": f"📢 {num}. @{v['channel']} Kanalını Aç", "url": ch_link}
+                ])
+
+            lines.append(
+                f"{num}. 📢 <a href=\"{ch_link}\">@{ch_safe}</a> [{niche_safe}]\n"
+                f"   📊 {subs_safe} abone • 🕒 {act_safe}\n"
+                f"   {contact_line}"
+            )
+
+        if batch_start + chunk_size >= len(verified):
+            lines.append(
+                f"\n📋 <b>Tek Dokunuşla Kopyalanabilir S4S Mesajı:</b>\n"
+                f"<code>{html.escape(short_pitch)}</code>"
+            )
+
+        ok = send_admin_alert("\n\n".join(lines), reply_markup={"inline_keyboard": keyboard_rows})
+        if not ok:
+            raise RuntimeError("S4S raporu hazirlandi ama Telegram'a gonderilemedi. ADMIN_CHAT_ID kontrol et.")
+        time.sleep(0.5)
+
     print(f"S4S Avcısı tamamlandı: {len(verified)} yeni aktif kanal raporlandı.")
 
 
@@ -1431,7 +1557,7 @@ def run_publish(slot_name: str):
     ig_reels_id, ig_comment_id = publish_instagram_reels(video_url, ig_caption, first_comment)
     ig_story_id = publish_instagram_story(story_url)
 
-    tg_text = item.get("tg_text", f"⚡ <b>{topic}</b>\n\n{item.get('solution', '')}")
+    tg_text = item.get("tg_text", f"⚡ <b>{html.escape(topic)}</b>\n\n{html.escape(item.get('solution', ''))}")
     tg_ok = send_telegram_message(tg_text, tool_url=tool_url, pin_this=(slot_name == "aksam"))
 
     poll_q = item.get("poll_q", "")
@@ -1446,8 +1572,8 @@ def run_publish(slot_name: str):
         os.remove(PENDING_FILE)
 
     report = (
-        f"✅ <b>Yayın Tamamlandı ({slot_name.upper()})</b>\n"
-        f"• <b>Konu:</b> {topic}\n"
+        f"✅ <b>Yayın Tamamlandı ({html.escape(slot_name.upper())})</b>\n"
+        f"• <b>Konu:</b> {html.escape(topic)}\n"
         f"• <b>IG Reels:</b> {'Yayında (' + ig_reels_id + ')' if ig_reels_id else 'Atlandı/Hata'}\n"
         f"• <b>IG İlk Yorum:</b> {'Atıldı (' + ig_comment_id + ')' if ig_comment_id else 'Atlandı/Hata'}\n"
         f"• <b>IG Story:</b> {'Yayında' if ig_story_id else 'Atlandı/Hata'}\n"
@@ -1457,7 +1583,7 @@ def run_publish(slot_name: str):
     send_admin_alert(report)
 
     if slot_name == "aksam":
-        run_daily_s4s_hunter(max_found=10)
+        run_daily_s4s_hunter(max_found=8)
 
 
 if __name__ == "__main__":
@@ -1466,7 +1592,7 @@ if __name__ == "__main__":
     elif mode == "publish":
         run_publish(slot)
     elif mode == "s4s":
-        run_daily_s4s_hunter(max_found=10)
+        run_daily_s4s_hunter(max_found=8)
     else:
         run_prepare(slot)
         run_publish(slot)
