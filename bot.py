@@ -150,24 +150,32 @@ def load_font(size: int, bold: bool = False):
     return ImageFont.load_default()
 
 
-def send_admin_alert(message: str, reply_markup: dict = None):
+def send_admin_alert(message: str, reply_markup: dict = None) -> bool:
     if not ADMIN_CHAT_ID:
-        return
+        print("HATA: ADMIN_CHAT_ID Secret tanimli degil! Yonetici mesaji gonderilemiyor.")
+        return False
     url = f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage"
     payload = {
         "chat_id": ADMIN_CHAT_ID,
-        "text": message,
+        "text": message[:4000],
         "parse_mode": "HTML",
         "disable_web_page_preview": True
     }
     if reply_markup:
         payload["reply_markup"] = reply_markup
     try:
-        res = FAST_HTTP.post(url, json=payload, timeout=(4, 10))
+        res = HTTP.post(url, json=payload, timeout=25)
         if not res.ok:
-            print("Yönetici bildirimi hatası:", res.status_code, res.text)
+            print("Yonetici HTML bildirimi hatasi, duz metin deneniyor:", res.status_code, res.text)
+            payload.pop("parse_mode", None)
+            res = HTTP.post(url, json=payload, timeout=25)
+        if not res.ok:
+            print("KRITIK: Yonetici bildirimi gonderilemedi:", res.status_code, res.text)
+            return False
+        return True
     except Exception as e:
-        print("Yönetici bildirimi gönderilemedi:", e)
+        print("KRITIK: Yonetici bildirimi istisnasi:", e)
+        return False
 
 
 def load_history_list(filepath: str = HISTORY_FILE) -> list:
@@ -342,7 +350,7 @@ def fetch_real_website_screenshot(target_url: str, box_w: int, box_h: int):
     if not target_url or Image is None:
         return None
     shot_url = f"https://s0.wp.com/mshots/v1/{quote(target_url, safe='')}?w=1280&h=800"
-    headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AIKisayolBot/10.0"}
+    headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AIKisayolBot/11.0"}
 
     for _ in range(2):
         try:
@@ -587,7 +595,7 @@ def render_high_retention_frame(
 def fetch_automatic_background_track(duration_sec: float, scene_transitions: list):
     candidates = AUTO_MUSIC_URLS[:]
     random.shuffle(candidates)
-    headers = {"User-Agent": "AIKisayolBot/10.0 (https://t.me/aikisayol)"}
+    headers = {"User-Agent": "AIKisayolBot/11.0 (https://t.me/aikisayol)"}
 
     for url in candidates:
         try:
@@ -1037,14 +1045,18 @@ def inspect_telegram_channel(username: str) -> dict:
 
 def run_daily_s4s_hunter(max_found: int = 5):
     if not ADMIN_CHAT_ID:
-        print("Bilgi: ADMIN_CHAT_ID tanımlı olmadığı için S4S avcısı atlandı.")
-        return
+        raise RuntimeError("HATA: ADMIN_CHAT_ID GitHub Secrets icinde tanimli degil!")
 
     checked = load_s4s_history()
     candidates = fetch_s4s_candidates_from_gemini(checked)
-    if not candidates:
-        print("S4S için yeni aday bulunamadı.")
-        return
+
+    seed_channels = [
+        "yapayzeka", "yapayzekaturkiye", "teknoloji", "webtekno",
+        "donanimhaber", "shiftdeletenet", "yazilim", "openai_tr"
+    ]
+    for sc in seed_channels:
+        if sc not in candidates:
+            candidates.append(sc)
 
     verified = []
     newly_checked = []
@@ -1061,7 +1073,7 @@ def run_daily_s4s_hunter(max_found: int = 5):
             snowball_queue.extend(info.get("snowball", []))
         if len(verified) >= max_found:
             break
-        time.sleep(1.2)
+        time.sleep(1.0)
 
     if len(verified) < max_found and snowball_queue:
         for sb in snowball_queue:
@@ -1074,12 +1086,14 @@ def run_daily_s4s_hunter(max_found: int = 5):
                 verified.append(info)
             if len(verified) >= max_found:
                 break
-            time.sleep(1.2)
+            time.sleep(1.0)
 
     save_s4s_history(newly_checked)
 
     if not verified:
-        send_admin_alert("🔍 <b>S4S Kanal Avcısı:</b> Bugün taranan adaylarda aktif & açık adminli yeni kanal bulunamadı.")
+        ok = send_admin_alert("🔍 <b>S4S Kanal Avcısı:</b> Taranan adaylarda son 15 günde aktif yeni kanal bulunamadı.")
+        if not ok:
+            raise RuntimeError("Telegram yonetici mesaji gonderilemedi. ADMIN_CHAT_ID degerini ve bota /start verdigini kontrol et.")
         return
 
     pitch = quote(
@@ -1101,7 +1115,9 @@ def run_daily_s4s_hunter(max_found: int = 5):
             f"   {contact_str}"
         )
 
-    send_admin_alert("\n\n".join(lines))
+    ok = send_admin_alert("\n\n".join(lines))
+    if not ok:
+        raise RuntimeError("S4S raporu hazirlandi ama Telegram'a gonderilemedi. ADMIN_CHAT_ID kontrol et.")
     print(f"S4S Avcısı tamamlandı: {len(verified)} aktif kanal raporlandı.")
 
 
