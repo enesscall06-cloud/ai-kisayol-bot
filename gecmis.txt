@@ -66,3 +66,4 @@ Acımasız İş Ortağı (Kör Nokta) Promptu
 SciSpace
 Meta-Prompt Mühendisi
 Hailuo AI
+NotebookLM
