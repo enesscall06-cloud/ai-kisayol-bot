@@ -1,14 +1,14 @@
 {
-  "slot": "sabah",
+  "slot": "ogle",
   "item": {
-    "topic": "Monica",
-    "url": "https://monica.im",
-    "hook": "Tüm yapay zekaları tek bir tarayıcı eklentisinde toplayın!",
-    "solution": "GPT-4, Claude 3 ve Gemini'yi tek bir panel üzerinden kullanmanızı sağlar.",
-    "reels_cap": "Tüm popüler AI modellerine tek bir yerden ulaşarak verimliliğinizi 10 katına çıkarın.",
-    "tg_text": "☀️ <b>GÜNÜN ÜCRETSİZ AI ARACI: Monica</b>\n\nTarayıcınızın yan panelinde her an yardıma hazır; çeviri, özetleme ve görsel oluşturma yapabilen hepsi bir arada asistan.\n\n🔗 <b>Hemen Ücretsiz Dene:</b> https://monica.im"
+    "topic": "Zihin Modeli Çarpanı",
+    "url": "",
+    "hook": "Kararlarınızı 5 farklı zihin modeliyle test ederek kusursuzlaştırın!",
+    "solution": "Bir fikri Pareto, İlk İlkeler ve İkinci Derece Etkiler gibi modellerle analiz eder.",
+    "reels_cap": "Hatalı karar vermeyi imkansız hale getiren 5 aşamalı analiz promptu.",
+    "tg_text": "🧠 <b>ÖĞLE KISAYOLU: Zihin Modeli Çarpanı</b>\n\n📋 <b>Kopyala & Yapıştır Prompt:</b>\n<code>Aşağıdaki [FİKİR/KARAR] konusunu şu 5 zihin modeli perspektifinden analiz et: 1. İlk İlkeler (Temel gerçekler), 2. İkinci Derece Etkiler (Uzun vade), 3. Pareto İlkesi (80/20), 4. Tersine Mühendislik, 5. Fırsat Maliyeti. Sonuçları bir tablo olarak sun.</code>"
   },
-  "tool_url": "https://monica.im",
-  "ig_caption": "⚡ Monica — GPT-4, Claude 3 ve Gemini'yi tek bir panel üzerinden kullanmanızı sağlar.\n\n📌 Kullanım Adımları:\n1) Tarayıcıdan ücretsiz aç\n2) İstediğin çıktıyı Türkçe yaz\n3) Saniyeler içinde sonucu indir\n\n💾 Kaybetmemek için şimdi KAYDET, doğrudan link için yoruma 'AI' yaz!\n#yapayzeka #aiaraçları #teknoloji #verimlilik #aikisayol\n\n🔗 Site: monica.im",
-  "remaining_after": 2
+  "tool_url": "",
+  "ig_caption": "⚡ Zihin Modeli Çarpanı — Bir fikri Pareto, İlk İlkeler ve İkinci Derece Etkiler gibi modellerle analiz eder.\n\n📌 Kullanım Adımları:\n1) Tarayıcıdan ücretsiz aç\n2) İstediğin çıktıyı Türkçe yaz\n3) Saniyeler içinde sonucu indir\n\n💾 Kaybetmemek için şimdi KAYDET, doğrudan link için yoruma 'AI' yaz!\n#yapayzeka #aiaraçları #teknoloji #verimlilik #aikisayol",
+  "remaining_after": 4
 }
