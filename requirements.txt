@@ -1,5 +1,4 @@
-google-genai
 requests
 Pillow
-edge-tts
 moviepy==1.0.3
+edge-tts
