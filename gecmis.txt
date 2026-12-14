@@ -69,3 +69,4 @@ Hailuo AI
 NotebookLM
 Pika Labs
 Leonardo AI
+Veed.io
