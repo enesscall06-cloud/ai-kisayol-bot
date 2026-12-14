@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       slot:
-        description: 'Calisma Modu (sabah / ogle / aksam / s4s)'
+        description: "Zaman dilimi secin"
         required: true
-        default: 'aksam'
+        default: "aksam"
         type: choice
         options:
           - sabah
@@ -14,52 +14,54 @@ on:
           - aksam
           - s4s
   schedule:
-    # Turkiye saatiyle 08:30 (UTC 05:30), 12:45 (UTC 09:45), 20:30 (UTC 17:30)
-    - cron: '30 5 * * *'
-    - cron: '45 9 * * *'
-    - cron: '30 17 * * *'
+    # Turkiye saati 08:30 (UTC 05:30) - Sabah
+    - cron: "30 5 * * *"
+    # Turkiye saati 12:45 (UTC 09:45) - Ogle
+    - cron: "45 9 * * *"
+    # Turkiye saati 20:30 (UTC 17:30) - Aksam + S4S
+    - cron: "30 17 * * *"
 
 permissions:
   contents: write
 
 jobs:
-  run-bot:
+  autopost:
     runs-on: ubuntu-latest
     steps:
       - name: Depoyu Cek
         uses: actions/checkout@v4
 
+      - name: Zaman Dilimini Belirle
+        id: vars
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            SLOT="${{ github.event.inputs.slot }}"
+          elif [ "${{ github.event.schedule }}" = "30 5 * * *" ]; then
+            SLOT="sabah"
+          elif [ "${{ github.event.schedule }}" = "45 9 * * *" ]; then
+            SLOT="ogle"
+          else
+            SLOT="aksam"
+          fi
+          echo "slot=$SLOT" >> $GITHUB_OUTPUT
+
       - name: Python Kur
         uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
+          python-version: "3.11"
 
-      - name: Sistem Paketleri ve Fontlari Kur
+      - name: Sistem Fontlari ve FFmpeg Kur
+        if: steps.vars.outputs.slot != 's4s'
         run: |
-          sudo apt-get update
-          sudo apt-get install -y ffmpeg fonts-dejavu-core
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-montserrat fonts-dejavu-core
 
-      - name: Kutuphaneleri Yukle
+      - name: Python Paketlerini Kur
         run: |
-          pip install requests pillow moviepy==1.0.3
+          pip install -q requests urllib3 Pillow moviepy==1.0.3 edge-tts
 
-      - name: Slotu Belirle
-        id: set_slot
-        run: |
-          if [ "${{ github.event_name }}" == "workflow_dispatch" ]; then
-            echo "slot=${{ github.event.inputs.slot }}" >> $GITHUB_OUTPUT
-          else
-            HOUR=$(date -u +%H)
-            if [ "$HOUR" == "05" ]; then
-              echo "slot=sabah" >> $GITHUB_OUTPUT
-            elif [ "$HOUR" == "09" ]; then
-              echo "slot=ogle" >> $GITHUB_OUTPUT
-            else
-              echo "slot=aksam" >> $GITHUB_OUTPUT
-            fi
-          fi
-
-      - name: 1. Asama - Video ve Hikaye Hazirla (Prepare)
+      - name: Video Kapak ve Story Hazirla
+        if: steps.vars.outputs.slot != 's4s'
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID }}
@@ -69,19 +71,22 @@ jobs:
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
           GITHUB_REPO: ${{ github.repository }}
         run: |
-          if [ "${{ steps.set_slot.outputs.slot }}" != "s4s" ]; then
-            python bot.py ${{ steps.set_slot.outputs.slot }} prepare
-          fi
+          python bot.py "${{ steps.vars.outputs.slot }}" prepare
 
-      - name: Uretilen Medyalari Repoya Kaydet
+      - name: Uretilen Medyayi GitHub'a Yukle
+        if: steps.vars.outputs.slot != 's4s'
         run: |
           git config user.name "AI Kisayol Bot"
           git config user.email "bot@aikisayol.ai"
-          git add -A
-          git commit -m "Medya hazirlandi (${{ steps.set_slot.outputs.slot }})" || true
-          git push
+          git add reels_output.mp4 story_output.jpg cover_output.jpg pending_post.json kuyruk.json 2>/dev/null || true
+          if ! git diff --staged --quiet; then
+            git commit -m "chore: medya ve kapak gorseli hazirlandi"
+            git pull --rebase origin main || true
+            git push
+            sleep 5
+          fi
 
-      - name: 2. Asama - Yayinla veya S4S Avcisini Calistir
+      - name: Instagram ve Telegram Yayinini Tamamla
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID }}
@@ -91,16 +96,20 @@ jobs:
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
           GITHUB_REPO: ${{ github.repository }}
         run: |
-          if [ "${{ steps.set_slot.outputs.slot }}" == "s4s" ]; then
+          if [ "${{ steps.vars.outputs.slot }}" = "s4s" ]; then
             python bot.py aksam s4s
           else
-            python bot.py ${{ steps.set_slot.outputs.slot }} publish
+            python bot.py "${{ steps.vars.outputs.slot }}" publish
           fi
 
-      - name: Kuyruk ve Gecmis Guncellemesini Kaydet
+      - name: Yayin Sonrasi Kayitlari Guncelle
         run: |
           git config user.name "AI Kisayol Bot"
           git config user.email "bot@aikisayol.ai"
-          git add -A
-          git commit -m "Islem tamamlandi (${{ steps.set_slot.outputs.slot }})" || true
-          git push
+          git add kuyruk.json gecmis.txt ig_replied_comments.txt s4s_gecmis.txt s4s_raporlanan.txt 2>/dev/null || true
+          git rm -f pending_post.json 2>/dev/null || true
+          if ! git diff --staged --quiet; then
+            git commit -m "chore: yayin ve etkilesim kayitlari guncellendi"
+            git pull --rebase origin main || true
+            git push
+          fi
