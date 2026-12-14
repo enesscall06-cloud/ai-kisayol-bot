@@ -8,8 +8,10 @@ import time
 import wave
 import random
 import struct
+import asyncio
 import textwrap
-from datetime import datetime, timezone
+import subprocess
+from datetime import datetime, timezone, timedelta
 from io import BytesIO
 from urllib.parse import quote, unquote
 import requests
@@ -24,9 +26,26 @@ except ImportError:
     Image = ImageDraw = ImageFont = ImageFilter = None
 
 try:
-    from moviepy.editor import ImageClip, AudioFileClip, concatenate_videoclips
+    from moviepy.editor import ImageClip, AudioFileClip, CompositeAudioClip, concatenate_videoclips
 except ImportError:
-    ImageClip = AudioFileClip = concatenate_videoclips = None
+    ImageClip = AudioFileClip = CompositeAudioClip = concatenate_videoclips = None
+
+
+def ensure_edge_tts():
+    try:
+        import edge_tts
+        return edge_tts
+    except ImportError:
+        try:
+            subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", "edge-tts"])
+            import edge_tts
+            return edge_tts
+        except Exception as e:
+            print("Bilgi: edge-tts yüklenemedi, müzik moduna geçiliyor:", e)
+            return None
+
+
+EDGE_TTS = ensure_edge_tts()
 
 
 def create_resilient_session() -> requests.Session:
@@ -55,8 +74,20 @@ def create_fast_session() -> requests.Session:
 HTTP = create_resilient_session()
 FAST_HTTP = create_fast_session()
 
-slot = sys.argv[1] if len(sys.argv) > 1 else "aksam"
-mode = sys.argv[2] if len(sys.argv) > 2 else "prepare"
+
+def detect_tr_slot_by_clock() -> str:
+    tr_now = datetime.now(timezone.utc) + timedelta(hours=3)
+    hr = tr_now.hour
+    if 5 <= hr < 11:
+        return "sabah"
+    elif 11 <= hr < 17:
+        return "ogle"
+    return "aksam"
+
+
+raw_slot = sys.argv[1].strip().lower() if len(sys.argv) > 1 and sys.argv[1].strip() else ""
+slot = raw_slot if raw_slot in ("sabah", "ogle", "aksam") else detect_tr_slot_by_clock()
+mode = sys.argv[2].strip().lower() if len(sys.argv) > 2 else "prepare"
 
 
 def get_secret(name: str, required: bool = True) -> str:
@@ -68,7 +99,7 @@ def get_secret(name: str, required: bool = True) -> str:
 
 
 BOT_TOKEN = get_secret("TELEGRAM_BOT_TOKEN")
-CHANNEL_ID = get_secret("TELEGRAM_CHANNEL_ID", required=(mode != "s4s"))
+CHANNEL_ID = get_secret("TELEGRAM_CHANNEL_ID", required=(mode not in ("s4s", "reply-comments")))
 ADMIN_CHAT_ID = get_secret("ADMIN_CHAT_ID", required=False)
 GEMINI_API_KEY = get_secret("GEMINI_API_KEY", required=False)
 
@@ -83,6 +114,7 @@ QUEUE_FILE = "kuyruk.json"
 HISTORY_FILE = "gecmis.txt"
 S4S_VISITED_FILE = "s4s_gecmis.txt"
 S4S_REPORTED_FILE = "s4s_raporlanan.txt"
+IG_REPLIED_COMMENTS_FILE = "ig_replied_comments.txt"
 PENDING_FILE = "pending_post.json"
 REELS_OUTPUT = "reels_output.mp4"
 STORY_OUTPUT = "story_output.jpg"
@@ -94,35 +126,93 @@ AUTO_MUSIC_URLS = [
     "https://upload.wikimedia.org/wikipedia/commons/9/96/Kevin_MacLeod_-_Ouroboros.mp3"
 ]
 
-SLOT_THEMES = {
-    "sabah": {
+DYNAMIC_COLOR_PALETTES = [
+    {
+        "name": "Altın Sarısı",
         "bg": (8, 11, 17),
         "surface": (17, 23, 35),
         "accent": (255, 204, 0),
         "accent_text": (10, 11, 15),
         "secondary": (0, 230, 118),
         "glow": (255, 204, 0, 85),
-        "tag": "ÜCRETSİZ AI ARACI"
     },
-    "ogle": {
+    {
+        "name": "Elektrik Camgöbeği",
         "bg": (7, 13, 22),
         "surface": (15, 25, 42),
         "accent": (0, 229, 255),
         "accent_text": (6, 12, 20),
         "secondary": (255, 204, 0),
         "glow": (0, 229, 255, 85),
-        "tag": "KOPYALA & ÇALIŞTIR"
     },
-    "aksam": {
+    {
+        "name": "Neon Zümrüt",
+        "bg": (7, 16, 13),
+        "surface": (14, 30, 24),
+        "accent": (0, 230, 118),
+        "accent_text": (6, 16, 12),
+        "secondary": (0, 229, 255),
+        "glow": (0, 230, 118, 85),
+    },
+    {
+        "name": "Siber Mor",
+        "bg": (12, 8, 22),
+        "surface": (23, 16, 40),
+        "accent": (179, 102, 255),
+        "accent_text": (255, 255, 255),
+        "secondary": (0, 229, 255),
+        "glow": (179, 102, 255, 90),
+    },
+    {
+        "name": "Turuncu Enerji",
+        "bg": (16, 10, 7),
+        "surface": (30, 19, 14),
+        "accent": (255, 122, 0),
+        "accent_text": (12, 8, 5),
+        "secondary": (255, 214, 10),
+        "glow": (255, 122, 0, 90),
+    },
+    {
+        "name": "Kraliyet Mavisi",
+        "bg": (7, 11, 24),
+        "surface": (14, 22, 46),
+        "accent": (56, 152, 255),
+        "accent_text": (255, 255, 255),
+        "secondary": (0, 230, 118),
+        "glow": (56, 152, 255, 90),
+    },
+    {
+        "name": "Limon Yeşili",
+        "bg": (10, 15, 8),
+        "surface": (20, 29, 16),
+        "accent": (163, 255, 18),
+        "accent_text": (10, 15, 8),
+        "secondary": (0, 229, 255),
+        "glow": (163, 255, 18, 85),
+    },
+    {
+        "name": "Yakut Kırmızısı",
         "bg": (13, 8, 16),
         "surface": (24, 16, 30),
         "accent": (255, 64, 92),
         "accent_text": (255, 255, 255),
         "secondary": (0, 230, 118),
         "glow": (255, 64, 92, 90),
-        "tag": "GÜNÜN VİRAL ARACI"
     }
+]
+
+SLOT_TAGS = {
+    "sabah": "ÜCRETSİZ AI ARACI",
+    "ogle": "KOPYALA & ÇALIŞTIR",
+    "aksam": "GÜNÜN VİRAL ARACI"
 }
+
+
+def pick_dynamic_theme(slot_name: str) -> dict:
+    palette = random.choice(DYNAMIC_COLOR_PALETTES).copy()
+    palette["tag"] = SLOT_TAGS.get(slot_name, "GÜNÜN AI KISAYOLU")
+    print(f"Seçilen Görsel Tema: {palette['name']} ({slot_name.upper()})")
+    return palette
 
 
 def tr_upper(text: str) -> str:
@@ -130,7 +220,20 @@ def tr_upper(text: str) -> str:
 
 
 def strip_unsupported_chars(text: str) -> str:
-    return "".join(ch for ch in text if ord(ch) <= 0x2600).strip()
+    cleaned = "".join(ch for ch in text if ord(ch) <= 0x25FF)
+    return re.sub(r"\s+", " ", cleaned).strip()
+
+
+def clean_text_for_turkish_tts(text: str) -> str:
+    """CapCut tarzi erkek sesinin metni akici ve dogal okumasi icin temizler."""
+    t = re.sub(r"https?://\S+", "", text)
+    t = re.sub(r"t\.me/\S+", "telegram kanalımız", t, flags=re.IGNORECASE)
+    t = re.sub(r"\bAI\b", "yapay zeka", t)
+    t = re.sub(r"\bURL\b", "bağlantı", t)
+    t = re.sub(r"\bPDF\b", "P D F", t)
+    t = re.sub(r"\bDM\b", "mesaj kutuna", t)
+    t = "".join(ch for ch in t if ch.isalnum() or ch in " .,!?:;-'\"()çğıöşüÇĞİÖŞÜ")
+    return re.sub(r"\s+", " ", t).strip()
 
 
 def load_font(size: int, bold: bool = False):
@@ -168,7 +271,6 @@ def send_admin_alert(message: str, reply_markup: dict = None) -> bool:
     try:
         res = HTTP.post(url, json=payload, timeout=25)
         if not res.ok:
-            print("Yonetici HTML bildirimi hatasi, etiketler temizlenip tekrar deneniyor:", res.status_code, res.text)
             clean_text = re.sub(r"<[^>]+>", "", message)
             payload["text"] = clean_text[:4000]
             payload.pop("parse_mode", None)
@@ -212,8 +314,8 @@ def auto_refill_queue_if_low(min_threshold: int = 3):
     past_str = ", ".join(list(dict.fromkeys([p for p in past_topics if p]))[-80:])
 
     prompt = f"""
-Sen Türkiye'nin en yüksek kaydetme ve paylaşım oranına sahip 'Yapay Zeka Araçları & Otomasyon İpuçları' kanalı 'AI Kısayol'un baş içerik stratejistisin.
-Amacın izleyiciyi ilk 2 saniyede ekrana kilitleyen, videoyu kaydettiren ve Telegram kanalına çeken içerikler üretmek.
+Sen Türkiye'nin en yüksek takipçi dönüşümüne ve kaydetme oranına sahip yapay zeka kanalı 'AI Kısayol'un baş içerik stratejistisin.
+Amacın izleyiciyi ilk 2 saniyede ekrana kilitleyen, videoyu kaydettiren, yoruma yazdıran ve profili takip ettiren içerikler üretmek.
 
 DAHA ÖNCE PAYLAŞILANLAR (KESİNLİKLE TEKRAR ETME):
 {past_str}
@@ -226,11 +328,12 @@ Aşağıdaki JSON şemasına birebir uyan Türkçe içerikler üret:
 
 KURALLAR:
 1. Sadece gerçekte var olan ve ücretsiz kullanımı bulunan AI sitelerini yaz (asla uydurma URL yazma).
-2. "hook" alanı maksimum 9 kelime olsun; site adını gizlesin ama SOMUT ÇIKTIYI söylesin (Örn: "Tek cümleyle 15 slaytlık sunum hazırlayan ücretsiz site").
-3. "ig_caption" alanı Instagram açıklaması içindir: Aracın 1 cümlelik özetini, hemen altında kopyalanabilir 3 hazır kullanım komutunu (1, 2, 3), kaydetme çağrısını ve 5 niş etiketi (#yapayzeka #aiaraçları vb.) içersin.
-4. "first_comment" alanı Instagram gönderisine atılacak ilk yorumdur: Merak uyandıran, yoruma "AI" yazmaya ve Telegram kanalına yönlendiren kısa bir cümle olsun.
-5. "tg_text" alanı Telegram HTML etiketleri (<b>, <code>, <i>) içersin; aracın ne yaptığını, ücretsiz limitini ve kopyalanabilir 1 örnek komutu versin.
-6. Yanıt olarak SADECE geçerli bir JSON nesnesi döndür.
+2. "hook" alanı maksimum 8 kelime olsun; site adını gizlesin ama SOMUT ÇIKTIYI söylesin (Örn: "Tek cümleyle 15 slaytlık sunum hazırlayan ücretsiz site").
+3. "voice_scenes" alanı 3 elemanlı bir dizi olsun: Reels erkek dış seslendirmesi için akıcı, doğal, heyecan uyandıran 3 kısa cümle (1. cümle kanca, 2. cümle aracın adı ve ne yaptığı, 3. cümle kaydet + yoruma AI yaz + takip et çağrısı).
+4. "ig_caption" alanı Instagram açıklaması içindir: Aracın 1 cümlelik özetini, hemen altında kopyalanabilir 3 hazır kullanım komutunu (1, 2, 3), takip + kaydetme çağrısını ve 6 niş etiketi (#yapayzeka #aiaraçları vb.) içersin.
+5. "first_comment" alanı Instagram gönderisine atılacak ilk yorumdur: Merak uyandıran, yoruma "AI" yazmaya ve Telegram kanalına yönlendiren kısa bir cümle olsun.
+6. "tg_text" alanı Telegram HTML etiketleri (<b>, <code>, <i>) içersin; aracın ne yaptığını, ücretsiz limitini ve kopyalanabilir 1 örnek komutu versin.
+7. Yanıt olarak SADECE geçerli bir JSON nesnesi döndür.
 
 JSON FORMATI:
 {{
@@ -238,9 +341,14 @@ JSON FORMATI:
     {{
       "topic": "Araç Adı",
       "url": "https://gerceksite.com",
-      "hook": "Somut çıktı vaat eden 8-9 kelimelik kanca",
+      "hook": "Somut çıktı vaat eden 7-8 kelimelik kanca",
       "solution": "Aracın ne işe yaradığını anlatan 1 net cümle.",
-      "ig_caption": "Açıklama özeti...\\n\\n📌 3 Hazır Komut:\\n1) ...\\n2) ...\\n3) ...\\n\\n💾 Kaybetmemek için kaydet, link için yoruma AI yaz!\\n#yapayzeka #aiaraçları #verimlilik",
+      "voice_scenes": [
+        "Saatler süren bu işi saniyeler içinde ücretsiz yapan yeni bir yapay zeka aracı çıktı.",
+        "Aracın adı Araç Adı. Ne işe yaradığını anlatan doğal bir cümle.",
+        "Hazır komutları açıklamaya bıraktım. Kaydetmeyi unutma, yoruma AI yaz linki hemen göndereyim."
+      ],
+      "ig_caption": "Açıklama özeti...\\n\\n📌 3 Hazır Komut:\\n1) ...\\n2) ...\\n3) ...\\n\\n💾 Kaybetmemek için kaydet, link için yoruma AI yaz!\\n⚡ Her gün yeni ücretsiz araçlar için @aikisayol.ai profilini takip et.\\n#yapayzeka #aiaraçları #verimlilik #teknoloji #ücretsizai #aikisayol",
       "first_comment": "🔗 Doğrudan site linki ve tüm ücretsiz araç arşivimiz profildeki Telegram kanalımızda (t.me/aikisayol) sabitlendi! Linki DM'den almak için yoruma AI yazabilirsin ⚡",
       "poll_q": "Bu aracı hangi işinde kullanırsın?",
       "poll_opts": ["İçerik & Sosyal Medya", "Okul & Araştırma", "İş & Sunum", "Merak ettim deneyeceğim"],
@@ -251,9 +359,14 @@ JSON FORMATI:
     {{
       "topic": "Prompt Başlığı",
       "url": "",
-      "hook": "Somut çıktı vaat eden 8-9 kelimelik kanca",
+      "hook": "Somut çıktı vaat eden 7-8 kelimelik kanca",
       "solution": "Promptun ne kazandırdığını anlatan 1 net cümle.",
-      "ig_caption": "Açıklama özeti...\\n\\n📌 Kopyala-Yapıştır Komutlar:\\n1) ...\\n2) ...\\n\\n💾 Kaybetmemek için kaydet!\\n#yapayzeka #chatgpt #prompt",
+      "voice_scenes": [
+        "Çoğu kişinin bilmediği bu yapay zeka komutu işini on kat hızlandıracak.",
+        "Konumuz Prompt Başlığı. Tek yapman gereken açıklamadaki komutu kopyalayıp yapıştırmak.",
+        "Kaybetmemek için videoyu kaydet ve her gün yeni kısayollar için takip etmeyi unutma."
+      ],
+      "ig_caption": "Açıklama özeti...\\n\\n📌 Kopyala-Yapıştır Komutlar:\\n1) ...\\n2) ...\\n\\n💾 Kaybetmemek için kaydet!\\n⚡ Her gün yeni komutlar için @aikisayol.ai profilini takip et.\\n#yapayzeka #chatgpt #prompt #verimlilik #teknoloji #aikisayol",
       "first_comment": "📋 Komutları tek tıkla kopyalamak için profildeki Telegram kanalımıza (t.me/aikisayol) göz atabilirsin! Devamı için yoruma AI yaz ⚡",
       "poll_q": "En çok hangi alanda hazır komut gelsin?",
       "poll_opts": ["İçerik Üretimi", "E-Ticaret & Satış", "Ders & Dil Öğrenme", "Kodlama & Otomasyon"],
@@ -264,9 +377,14 @@ JSON FORMATI:
     {{
       "topic": "Viral Araç Adı",
       "url": "https://gerceksite.com",
-      "hook": "Somut çıktı vaat eden 8-9 kelimelik kanca",
+      "hook": "Somut çıktı vaat eden 7-8 kelimelik kanca",
       "solution": "Aracın ne işe yaradığını anlatan 1 net cümle.",
-      "ig_caption": "Açıklama özeti...\\n\\n📌 3 Hazır Komut:\\n1) ...\\n2) ...\\n3) ...\\n\\n💾 Kaydetmeyi unutma, link için yoruma AI yaz!\\n#yapayzeka #aitools #teknoloji",
+      "voice_scenes": [
+        "Sosyal medyada herkesin konuştuğu o ücretsiz yapay zeka aracını sonunda bulduk.",
+        "Aracın adı Viral Araç Adı. Tek tıkla saniyeler içinde profesyonel sonuç üretiyor.",
+        "Linki mesaj kutuna göndermem için yoruma AI yaz ve yarınki aracı kaçırmamak için takip et."
+      ],
+      "ig_caption": "Açıklama özeti...\\n\\n📌 3 Hazır Komut:\\n1) ...\\n2) ...\\n3) ...\\n\\n💾 Kaydetmeyi unutma, link için yoruma AI yaz!\\n⚡ Her gün 1 yeni viral araç için @aikisayol.ai profilini takip et.\\n#yapayzeka #aitools #teknoloji #viral #ücretsizai #aikisayol",
       "first_comment": "🔥 Bu aracın doğrudan bağlantısı ve kopyalanabilir promptları profildeki Telegram kanalımızda (t.me/aikisayol) sabitlendi! DM için yoruma AI yaz 👇",
       "poll_q": "Bu tarz araçların devamı gelsin mi?",
       "poll_opts": ["Kesinlikle evet 🔥", "Video araçları ağırlıklı olsun", "Görsel/Tasarım ağırlıklı olsun", "Hepsi harika"],
@@ -354,7 +472,7 @@ def fetch_real_website_screenshot(target_url: str, box_w: int, box_h: int):
     if not target_url or Image is None:
         return None
     shot_url = f"https://s0.wp.com/mshots/v1/{quote(target_url, safe='')}?w=1280&h=800"
-    headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AIKisayolBot/15.0"}
+    headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AIKisayolBot/17.0"}
 
     for _ in range(2):
         try:
@@ -436,17 +554,17 @@ def draw_dynamic_browser_card(
     accent = theme["accent"]
     secondary = theme["secondary"]
 
-    draw.rounded_rectangle([x1, y1, x2, y2], radius=26, fill=(12, 16, 24), outline=(255, 255, 255, 75), width=2)
-    draw.rounded_rectangle([x1, y1, x2, y1 + 52], radius=26, fill=(24, 30, 44))
-    draw.rectangle([x1, y1 + 26, x2, y1 + 52], fill=(24, 30, 44))
+    draw.rounded_rectangle([x1, y1, x2, y2], radius=24, fill=(12, 16, 24), outline=(255, 255, 255, 80), width=2)
+    draw.rounded_rectangle([x1, y1, x2, y1 + 48], radius=24, fill=(24, 30, 44))
+    draw.rectangle([x1, y1 + 24, x2, y1 + 48], fill=(24, 30, 44))
 
     for idx, col in enumerate([(255, 95, 86), (255, 189, 46), (39, 201, 63)]):
-        cx = x1 + 28 + idx * 22
-        draw.ellipse([cx - 6, y1 + 20, cx + 6, y1 + 32], fill=col)
+        cx = x1 + 26 + idx * 20
+        draw.ellipse([cx - 6, y1 + 18, cx + 6, y1 + 30], fill=col)
 
-    font_url = load_font(21, bold=True)
-    font_ui_bold = load_font(26, bold=True)
-    font_ui_sm = load_font(21, bold=False)
+    font_url = load_font(19, bold=True)
+    font_ui_bold = load_font(24, bold=True)
+    font_ui_sm = load_font(20, bold=False)
 
     clean_display_url = tool_url.replace("https://", "").replace("http://", "").rstrip("/") if tool_url else "prompt-kisayolu.ai"
     if step_num == 1:
@@ -456,47 +574,47 @@ def draw_dynamic_browser_card(
         url_text = "https://" + clean_display_url
         url_col = secondary
 
-    draw.rounded_rectangle([x1 + 114, y1 + 11, x2 - 24, y1 + 41], radius=10, fill=(10, 13, 20))
-    draw.text((x1 + 130, y1 + 14), url_text[:46], fill=url_col, font=font_url)
+    draw.rounded_rectangle([x1 + 104, y1 + 10, x2 - 20, y1 + 38], radius=9, fill=(10, 13, 20))
+    draw.text((x1 + 118, y1 + 13), url_text[:44], fill=url_col, font=font_url)
 
-    body_y = y1 + 62
+    body_y = y1 + 58
     prog_ratio = min(1.0, (sub_idx + 1) / max(1, total_subs))
-    bar_w = int((x2 - x1 - 44) * prog_ratio)
-    draw.rounded_rectangle([x1 + 22, body_y, x2 - 22, body_y + 10], radius=5, fill=(28, 34, 48))
-    draw.rounded_rectangle([x1 + 22, body_y, x1 + 22 + bar_w, body_y + 10], radius=5, fill=accent)
+    bar_w = int((x2 - x1 - 40) * prog_ratio)
+    draw.rounded_rectangle([x1 + 20, body_y, x2 - 20, body_y + 9], radius=4, fill=(28, 34, 48))
+    draw.rounded_rectangle([x1 + 20, body_y, x1 + 20 + bar_w, body_y + 9], radius=4, fill=accent)
 
-    content_y = body_y + 20
-    inner_x1, inner_y1, inner_x2, inner_y2 = x1 + 18, content_y, x2 - 18, y2 - 18
+    content_y = body_y + 18
+    inner_x1, inner_y1, inner_x2, inner_y2 = x1 + 16, content_y, x2 - 16, y2 - 16
     inner_w = inner_x2 - inner_x1
     inner_h = inner_y2 - inner_y1
 
     if site_screenshot is not None and step_num in (1, 2):
         shot_resized = site_screenshot.resize((inner_w, inner_h), Image.Resampling.LANCZOS)
         canvas.paste(shot_resized, (inner_x1, inner_y1))
-        strip_h = 52
+        strip_h = 46
         strip = Image.new("RGBA", (inner_w, strip_h), (8, 11, 18, 225))
         canvas.alpha_composite(strip, (inner_x1, inner_y2 - strip_h))
         if step_num == 1:
-            draw.text((inner_x1 + 20, inner_y2 - strip_h + 13), "CANLI ARAYÜZ ÖNİZLEMESİ  •  ÜCRETSİZ PLAN AKTİF", fill=accent, font=font_url)
+            draw.text((inner_x1 + 18, inner_y2 - strip_h + 11), "CANLI ARAYÜZ ÖNİZLEMESİ  •  ÜCRETSİZ PLAN AKTİF", fill=accent, font=font_url)
         else:
-            draw.text((inner_x1 + 20, inner_y2 - strip_h + 13), "SİTE: " + tr_upper(tool_name) + "  •  3 HAZIR KOMUT AÇIKLAMADA", fill=secondary, font=font_url)
+            draw.text((inner_x1 + 18, inner_y2 - strip_h + 11), "SİTE: " + tr_upper(tool_name) + "  •  3 HAZIR KOMUT AÇIKLAMADA", fill=secondary, font=font_url)
         return
 
     if step_num == 1:
-        draw.rounded_rectangle([inner_x1, inner_y1, inner_x2, inner_y2], radius=16, fill=(14, 22, 34), outline=accent, width=2)
-        draw.text((inner_x1 + 24, inner_y1 + 22), "> KOPYALA & YAPIŞTIR AI KOMUTU HAZIRLANDI", fill=accent, font=font_ui_bold)
-        draw.text((inner_x1 + 24, inner_y1 + 78), "✓  Manuel yazmaya göre 10x daha hızlı sonuç", fill=(235, 242, 255), font=font_ui_sm)
-        draw.text((inner_x1 + 24, inner_y1 + 124), "✓  ChatGPT, Gemini ve Claude ile %100 uyumlu", fill=secondary, font=font_ui_sm)
+        draw.rounded_rectangle([inner_x1, inner_y1, inner_x2, inner_y2], radius=14, fill=(14, 22, 34), outline=accent, width=2)
+        draw.text((inner_x1 + 20, inner_y1 + 20), "> KOPYALA & YAPIŞTIR AI KOMUTU HAZIRLANDI", fill=accent, font=font_ui_bold)
+        draw.text((inner_x1 + 20, inner_y1 + 72), "+ Manuel yazmaya göre 10x daha hızlı sonuç", fill=(235, 242, 255), font=font_ui_sm)
+        draw.text((inner_x1 + 20, inner_y1 + 114), "+ ChatGPT, Gemini ve Claude ile %100 uyumlu", fill=secondary, font=font_ui_sm)
     elif step_num == 2:
-        draw.rounded_rectangle([inner_x1, inner_y1, inner_x2, inner_y2], radius=16, fill=(14, 28, 26), outline=secondary, width=2)
-        draw.text((inner_x1 + 24, inner_y1 + 22), "KONU: " + tr_upper(tool_name), fill=secondary, font=font_ui_bold)
-        draw.text((inner_x1 + 24, inner_y1 + 78), "• Tam komut metni aşağıdaki açıklamada hazır", fill=(235, 242, 255), font=font_ui_sm)
-        draw.text((inner_x1 + 24, inner_y1 + 124), "• Tek tıkla kopyalamak için Telegram'a da atıldı", fill=accent, font=font_ui_sm)
+        draw.rounded_rectangle([inner_x1, inner_y1, inner_x2, inner_y2], radius=14, fill=(14, 28, 26), outline=secondary, width=2)
+        draw.text((inner_x1 + 20, inner_y1 + 20), "KONU: " + tr_upper(tool_name)[:32], fill=secondary, font=font_ui_bold)
+        draw.text((inner_x1 + 20, inner_y1 + 72), "- Tam komut metni aşağıdaki açıklamada hazır", fill=(235, 242, 255), font=font_ui_sm)
+        draw.text((inner_x1 + 20, inner_y1 + 114), "- Tek tıkla kopyalamak için Telegram'a da atıldı", fill=accent, font=font_ui_sm)
     else:
-        draw.rounded_rectangle([inner_x1, inner_y1, inner_x2, inner_y2], radius=16, fill=(20, 26, 42), outline=accent, width=2)
-        draw.text((inner_x1 + 28, inner_y1 + 24), "1. KAYBETMEMEK İÇİN SAĞ ALTTAN KAYDET", fill=accent, font=font_ui_bold)
-        draw.text((inner_x1 + 28, inner_y1 + 80), "2. YORUMA 'AI' YAZ -> LİNK DM'DEN GELSİN", fill=(240, 245, 255), font=font_ui_sm)
-        draw.text((inner_x1 + 28, inner_y1 + 126), "3. TÜM ARŞİV: t.me/aikisayol (PROFİL LİNKİNDE)", fill=secondary, font=font_url)
+        draw.rounded_rectangle([inner_x1, inner_y1, inner_x2, inner_y2], radius=14, fill=(20, 26, 42), outline=accent, width=2)
+        draw.text((inner_x1 + 22, inner_y1 + 20), "1. KAYBETMEMEK İÇİN SAĞ ALTTAN KAYDET", fill=accent, font=font_ui_bold)
+        draw.text((inner_x1 + 22, inner_y1 + 72), "2. YORUMA 'AI' YAZ -> LİNK DM'DEN GELSİN", fill=(240, 245, 255), font=font_ui_sm)
+        draw.text((inner_x1 + 22, inner_y1 + 114), "3. HER GÜN YENİ ARAÇ İÇİN TAKİP ET", fill=secondary, font=font_ui_bold)
 
 
 def render_high_retention_frame(
@@ -514,67 +632,73 @@ def render_high_retention_frame(
     width, height = 1080, 1920
     accent = theme["accent"]
 
+    # Instagram Reels Safe-Zone sinirlari:
+    # Sol: 64px, Sag: 955px (sagdaki Begeni/Yorum/Kaydet ikonlari icin 125px bosluk)
+    # Ust: 150px, Alt: 1480px (alttaki aciklama ve kullanici adi icin 440px bosluk)
+    left_x = 64
+    right_x = width - 125
+
     canvas = Image.new("RGBA", (width, height), (*theme["bg"], 255))
     glow = Image.new("RGBA", (width, height), (0, 0, 0, 0))
     gdraw = ImageDraw.Draw(glow)
-    gdraw.ellipse([90, 120, width - 90, 960], fill=theme["glow"])
+    gdraw.ellipse([70, 140, right_x, 960], fill=theme["glow"])
     glow = glow.filter(ImageFilter.GaussianBlur(150))
     canvas = Image.alpha_composite(canvas, glow)
 
     draw = ImageDraw.Draw(canvas)
 
-    seg_gap = 16
-    seg_w = (width - 140 - (seg_gap * (total_steps - 1))) // total_steps
+    seg_gap = 14
+    seg_w = (right_x - left_x - (seg_gap * (total_steps - 1))) // total_steps
     for s in range(total_steps):
-        sx = 70 + s * (seg_w + seg_gap)
+        sx = left_x + s * (seg_w + seg_gap)
         fill_col = accent if s < step_num else (45, 50, 64)
-        draw.rounded_rectangle([sx, 136, sx + seg_w, 148], radius=6, fill=fill_col)
+        draw.rounded_rectangle([sx, 152, sx + seg_w, 164], radius=6, fill=fill_col)
 
-    font_tag = load_font(24, bold=True)
+    font_tag = load_font(22, bold=True)
     tag_text = tr_upper(strip_unsupported_chars(theme["tag"]))
     tbbox = draw.textbbox((0, 0), tag_text, font=font_tag)
-    tw = (tbbox[2] - tbbox[0]) + 48
-    draw.rounded_rectangle([70, 184, 70 + tw, 240], radius=12, fill=accent)
-    draw.text((94, 198), tag_text, fill=theme["accent_text"], font=font_tag)
-    draw.text((width - 275, 198), "@aikisayol.ai", fill=(185, 195, 215), font=font_tag)
+    tw = (tbbox[2] - tbbox[0]) + 42
+    draw.rounded_rectangle([left_x, 196, left_x + tw, 248], radius=12, fill=accent)
+    draw.text((left_x + 21, 209), tag_text, fill=theme["accent_text"], font=font_tag)
+    draw.text((right_x - 210, 209), "@aikisayol.ai", fill=(185, 195, 215), font=font_tag)
 
-    font_active = load_font(60, bold=True)
-    font_inactive = load_font(48, bold=True)
-    cur_y = 266
+    font_active = load_font(54, bold=True)
+    font_inactive = load_font(44, bold=True)
+    cur_y = 274
 
     for c_idx, ch_text in enumerate(chunks):
         is_active = (c_idx == active_chunk_idx)
         clean_ch = tr_upper(strip_unsupported_chars(ch_text))
-        wrapped = textwrap.fill(clean_ch, width=19)
+        wrapped = textwrap.fill(clean_ch, width=18)
         fnt = font_active if is_active else font_inactive
 
-        bbox = draw.multiline_textbbox((0, 0), wrapped, font=fnt, spacing=12)
+        bbox = draw.multiline_textbbox((0, 0), wrapped, font=fnt, spacing=10)
         th = bbox[3] - bbox[1]
-        pad_v = 12 if is_active else 6
+        pad_v = 11 if is_active else 6
         bh = th + pad_v * 2
 
         if is_active:
-            draw.rounded_rectangle([70, cur_y, width - 70, cur_y + bh], radius=20, fill=accent)
-            draw.multiline_text((98, cur_y + pad_v - 4), wrapped, fill=theme["accent_text"], font=fnt, spacing=12)
+            draw.rounded_rectangle([left_x, cur_y, right_x, cur_y + bh], radius=18, fill=accent)
+            draw.multiline_text((left_x + 24, cur_y + pad_v - 3), wrapped, fill=theme["accent_text"], font=fnt, spacing=10)
         else:
-            draw.multiline_text((94, cur_y + pad_v), wrapped, fill=(145, 156, 178), font=fnt, spacing=10)
+            draw.multiline_text((left_x + 20, cur_y + pad_v), wrapped, fill=(145, 156, 178), font=fnt, spacing=9)
 
         cur_y += bh + 8
 
     clean_sub = strip_unsupported_chars(subtext)
-    font_sub = load_font(31, bold=False)
-    wrapped_sub = textwrap.fill(clean_sub, width=38)
-    sub_y = max(cur_y + 12, 695)
-    draw.multiline_text((74, sub_y), wrapped_sub, fill=(215, 224, 240), font=font_sub, spacing=10)
-    sbbox = draw.multiline_textbbox((74, sub_y), wrapped_sub, font=font_sub, spacing=10)
+    font_sub = load_font(28, bold=False)
+    wrapped_sub = textwrap.fill(clean_sub, width=36)
+    sub_y = max(cur_y + 12, 680)
+    draw.multiline_text((left_x + 4, sub_y), wrapped_sub, fill=(215, 224, 240), font=font_sub, spacing=9)
+    sbbox = draw.multiline_textbbox((left_x + 4, sub_y), wrapped_sub, font=font_sub, spacing=9)
 
-    card_y1 = max(875, sbbox[3] + 24)
-    card_y2 = min(1295, card_y1 + 405)
+    card_y1 = max(845, sbbox[3] + 22)
+    card_y2 = min(1245, card_y1 + 375)
 
     draw_dynamic_browser_card(
         canvas=canvas,
         draw=draw,
-        x1=70, y1=card_y1, x2=width - 70, y2=card_y2,
+        x1=left_x, y1=card_y1, x2=right_x, y2=card_y2,
         step_num=step_num,
         sub_idx=active_chunk_idx,
         total_subs=len(chunks),
@@ -584,29 +708,53 @@ def render_high_retention_frame(
         theme=theme
     )
 
-    cta_y1 = max(1320, card_y2 + 24)
-    cta_y2 = cta_y1 + 135
-    draw.rounded_rectangle([70, cta_y1, width - 70, cta_y2], radius=22, fill=theme["surface"], outline=accent, width=2)
-    font_cta_big = load_font(28, bold=True)
-    font_cta_sm = load_font(23, bold=False)
+    cta_y1 = max(1270, card_y2 + 22)
+    cta_y2 = cta_y1 + 126
+    draw.rounded_rectangle([left_x, cta_y1, right_x, cta_y2], radius=20, fill=theme["surface"], outline=accent, width=2)
+    font_cta_big = load_font(25, bold=True)
+    font_cta_sm = load_font(21, bold=False)
 
     if step_num == 1:
-        draw.text((100, cta_y1 + 25), "3 HAZIR KULLANIM KOMUTUNU AÇIKLAMAYA BIRAKTIM 👇", fill=accent, font=font_cta_big)
-        draw.text((100, cta_y1 + 76), "Kaybetmemek için şimdi sağ alttan Kaydet'e bas", fill=(205, 215, 232), font=font_cta_sm)
+        draw.text((left_x + 24, cta_y1 + 22), "3 HAZIR KULLANIM KOMUTUNU AÇIKLAMAYA BIRAKTIM", fill=accent, font=font_cta_big)
+        draw.text((left_x + 24, cta_y1 + 70), "Kaybetmemek için şimdi sağ alttan Kaydet'e bas", fill=(205, 215, 232), font=font_cta_sm)
     elif step_num == 2:
-        draw.text((100, cta_y1 + 25), "DOĞRUDAN LİNK & KOMUTLAR HEMEN AŞAĞIDA 👇", fill=accent, font=font_cta_big)
-        draw.text((100, cta_y1 + 76), "Yoruma 'AI' yazarsan linki DM'den de gönderiyorum", fill=(205, 215, 232), font=font_cta_sm)
+        draw.text((left_x + 24, cta_y1 + 22), "DOĞRUDAN LİNK & KOMUTLAR HEMEN AŞAĞIDA", fill=accent, font=font_cta_big)
+        draw.text((left_x + 24, cta_y1 + 70), "Yoruma 'AI' yazarsan linki DM'den de gönderiyorum", fill=(205, 215, 232), font=font_cta_sm)
     else:
-        draw.text((100, cta_y1 + 25), "HER GÜN 1 YENİ AI KISAYOLU İÇİN TAKİP ET ⚡", fill=accent, font=font_cta_big)
-        draw.text((100, cta_y1 + 76), "Tüm araçların tıklanabilir arşivi -> t.me/aikisayol", fill=(235, 240, 250), font=font_cta_sm)
+        draw.text((left_x + 24, cta_y1 + 22), "HER GÜN 1 YENİ AI KISAYOLU İÇİN TAKİP ET", fill=accent, font=font_cta_big)
+        draw.text((left_x + 24, cta_y1 + 70), "Tüm araçların tıklanabilir arşivi -> t.me/aikisayol", fill=(235, 240, 250), font=font_cta_sm)
 
     canvas.convert("RGB").save(img_path, "JPEG", quality=95)
 
 
-def fetch_automatic_background_track(duration_sec: float, scene_transitions: list):
+async def _synthesize_edge_tts_async(spoken_text: str, output_path: str, voice: str = "tr-TR-AhmetNeural", rate: str = "+12%"):
+    communicate = EDGE_TTS.Communicate(spoken_text, voice, rate=rate)
+    await communicate.save(output_path)
+
+
+def generate_turkish_male_voiceover(spoken_text: str, output_mp3: str) -> float:
+    """CapCut tarzi Turkce erkek AI sesi uretir ve sesin saniye cinsinden suresini dondurur."""
+    if EDGE_TTS is None or AudioFileClip is None:
+        return 0.0
+    clean_spoken = clean_text_for_turkish_tts(spoken_text)
+    if not clean_spoken:
+        return 0.0
+    try:
+        asyncio.run(_synthesize_edge_tts_async(clean_spoken, output_mp3, voice="tr-TR-AhmetNeural", rate="+12%"))
+        if os.path.exists(output_mp3) and os.path.getsize(output_mp3) > 1500:
+            clip = AudioFileClip(output_mp3)
+            dur = float(clip.duration)
+            clip.close()
+            return dur
+    except Exception as e:
+        print("Bilgi: Türkçe erkek dış ses üretilemedi, müzik moduna geçiliyor:", e)
+    return 0.0
+
+
+def fetch_automatic_background_track(duration_sec: float, scene_transitions: list, volume_scale: float = 0.22):
     candidates = AUTO_MUSIC_URLS[:]
     random.shuffle(candidates)
-    headers = {"User-Agent": "AIKisayolBot/15.0 (https://t.me/aikisayol)"}
+    headers = {"User-Agent": "AIKisayolBot/17.0 (https://t.me/aikisayol)"}
 
     for url in candidates:
         try:
@@ -620,7 +768,7 @@ def fetch_automatic_background_track(duration_sec: float, scene_transitions: lis
                     sub = clip.subclip(start_offset, start_offset + duration_sec)
                 else:
                     sub = clip.audio_loop(duration=duration_sec)
-                return sub.volumex(0.75)
+                return sub.volumex(volume_scale)
         except Exception:
             pass
 
@@ -642,37 +790,58 @@ def fetch_automatic_background_track(duration_sec: float, scene_transitions: lis
                     prog = (t - tr) / 0.18
                     freq = 320.0 + 880.0 * prog
                     whoosh += math.sin(2 * math.pi * freq * t) * math.sin(math.pi * prog) * 0.45
-            val = int(max(-32767, min(32767, (ping + bass + whoosh) * 32767 * 0.26)))
+            val = int(max(-32767, min(32767, (ping + bass + whoosh) * 32767 * (0.34 * volume_scale))))
             frames.extend(struct.pack("<h", val))
         wf.writeframes(frames)
     return AudioFileClip("bg_music.wav").set_duration(duration_sec)
 
 
-def create_high_retention_loop_reels(item: dict, output_video: str, slot_name: str):
-    theme = SLOT_THEMES.get(slot_name, SLOT_THEMES["aksam"])
+def create_high_retention_loop_reels(item: dict, output_video: str, slot_name: str, theme: dict) -> bool:
     topic = item.get("topic", "AI Kısayol")
     hook = item.get("hook", item.get("s1", "Saatler süren işi 15 saniyede bitiren AI"))
     solution = item.get("solution", item.get("s2", topic + " ile işlemlerini ücretsiz tamamla."))
     tool_url = extract_tool_url(item)
 
-    site_screenshot = fetch_real_website_screenshot(tool_url, 904, 300) if tool_url else None
+    site_screenshot = fetch_real_website_screenshot(tool_url, 858, 275) if tool_url else None
+
+    custom_voice_scenes = item.get("voice_scenes", [])
+    if isinstance(custom_voice_scenes, list) and len(custom_voice_scenes) >= 3:
+        voice_texts = [str(custom_voice_scenes[0]), str(custom_voice_scenes[1]), str(custom_voice_scenes[2])]
+    else:
+        voice_texts = [
+            f"{hook}. Çoğu kişi bunu hâlâ manuel yaparak saatlerini kaybediyor.",
+            f"Aracın adı {topic}. {solution}",
+            "Hazır komutları açıklamaya bıraktım. Kaydetmeyi unutma, yoruma AI yaz linki hemen göndereyim ve takip et!"
+        ]
 
     scenes_data = [
-        {"headline": hook, "subtext": "Çoğu kişi bunu hâlâ manuel yaparak saatlerini kaybediyor:", "chunk_dur": 1.15},
-        {"headline": "ARAÇ: " + topic, "subtext": solution, "chunk_dur": 1.35},
-        {"headline": "KOMUTLAR AÇIKLAMADA KAYDET", "subtext": "Yoruma AI yaz link gelsin — Devamı için profili takip et:", "chunk_dur": 1.10}
+        {"headline": hook, "subtext": "Çoğu kişi bunu hâlâ manuel yaparak saatlerini kaybediyor:", "voice": voice_texts[0]},
+        {"headline": "ARAÇ: " + topic, "subtext": solution, "voice": voice_texts[1]},
+        {"headline": "KOMUTLAR AÇIKLAMADA KAYDET", "subtext": "Yoruma AI yaz link gelsin — Her gün yeni araç için takip et:", "voice": voice_texts[2]}
     ]
 
     clips = []
+    voice_audio_clips = []
     transition_times = []
     elapsed = 0.0
+    has_voiceover = False
 
     for idx, sc in enumerate(scenes_data):
         if idx > 0:
             transition_times.append(elapsed)
 
+        voice_file = f"voice_scene_{idx}.mp3"
+        v_dur = generate_turkish_male_voiceover(sc["voice"], voice_file)
+        if v_dur > 0.3:
+            has_voiceover = True
+            scene_dur = max(2.8, v_dur + 0.35)
+            v_clip = AudioFileClip(voice_file).set_start(elapsed).volumex(1.15)
+            voice_audio_clips.append(v_clip)
+        else:
+            scene_dur = 3.2
+
         chunks = split_dynamic_chunks(sc["headline"], words_per_chunk=3)
-        cdur = sc["chunk_dur"]
+        cdur = scene_dur / max(1, len(chunks))
 
         for c_idx in range(len(chunks)):
             frame_file = f"ret_scene_{idx}_{c_idx}.jpg"
@@ -693,9 +862,15 @@ def create_high_retention_loop_reels(item: dict, output_video: str, slot_name: s
             elapsed += cdur
 
     video_concat = concatenate_videoclips(clips, method="compose")
-    bg_audio = fetch_automatic_background_track(video_concat.duration, transition_times)
+    bg_vol = 0.18 if has_voiceover else 0.75
+    bg_audio = fetch_automatic_background_track(video_concat.duration, transition_times, volume_scale=bg_vol)
 
-    final_video = video_concat.set_audio(bg_audio)
+    if has_voiceover and voice_audio_clips and CompositeAudioClip is not None:
+        final_audio = CompositeAudioClip([bg_audio] + voice_audio_clips).set_duration(video_concat.duration)
+    else:
+        final_audio = bg_audio
+
+    final_video = video_concat.set_audio(final_audio)
     final_video.write_videofile(
         output_video,
         fps=24,
@@ -705,10 +880,11 @@ def create_high_retention_loop_reels(item: dict, output_video: str, slot_name: s
         verbose=False,
         logger=None
     )
+    print(f"Reels videosu oluşturuldu -> Süre: {video_concat.duration:.1f}s | Erkek AI Seslendirme: {'Aktif' if has_voiceover else 'Müzik Modu'}")
+    return has_voiceover
 
 
-def create_autonomous_story_image(item: dict, output_path: str, slot_name: str):
-    theme = SLOT_THEMES.get(slot_name, SLOT_THEMES["aksam"])
+def create_autonomous_story_image(item: dict, output_path: str, slot_name: str, theme: dict):
     accent = theme["accent"]
     secondary = theme["secondary"]
     topic = strip_unsupported_chars(item.get("topic", "Yeni AI Aracı"))
@@ -727,10 +903,10 @@ def create_autonomous_story_image(item: dict, output_path: str, slot_name: str):
     draw.rounded_rectangle([64, 210, width - 64, 1610], radius=44, fill=theme["surface"], outline=accent, width=3)
 
     font_badge = load_font(25, bold=True)
-    font_hero = load_font(58, bold=True)
-    font_sub = load_font(34, bold=False)
-    font_tool = load_font(32, bold=True)
-    font_cta = load_font(27, bold=True)
+    font_hero = load_font(56, bold=True)
+    font_sub = load_font(33, bold=False)
+    font_tool = load_font(31, bold=True)
+    font_cta = load_font(26, bold=True)
 
     draw.rounded_rectangle([110, 270, 525, 332], radius=14, fill=accent)
     draw.text((136, 286), "YENİ AI KISAYOLU YAYINDA", fill=theme["accent_text"], font=font_badge)
@@ -816,12 +992,12 @@ def send_telegram_message(text: str, tool_url: str = "", pin_this: bool = False)
     return False
 
 
-def wait_for_public_url_ready(public_url: str, max_wait_sec: int = 20):
+def wait_for_public_url_ready(public_url: str, max_wait_sec: int = 25):
     start = time.time()
     while time.time() - start < max_wait_sec:
         try:
             r = FAST_HTTP.head(public_url, timeout=6)
-            if r.ok:
+            if r.ok and int(r.headers.get("Content-Length", "60000")) > 20000:
                 return True
         except Exception:
             pass
@@ -854,27 +1030,212 @@ def wait_for_ig_container(creation_id: str, max_wait_sec: int = 120) -> bool:
 def post_instagram_first_comment(media_id: str, comment_text: str) -> str:
     if not media_id or not comment_text or not IG_ACCESS_TOKEN:
         return ""
-    time.sleep(3)
     comment_url = f"https://graph.facebook.com/v21.0/{media_id}/comments"
+    for attempt in range(1, 4):
+        time.sleep(4 * attempt)
+        try:
+            res = HTTP.post(comment_url, data={
+                "message": comment_text[:2000],
+                "access_token": IG_ACCESS_TOKEN
+            }, timeout=30)
+            if res.ok:
+                cid = res.json().get("id", "")
+                print(f"IG ilk yorum başarıyla atıldı (Deneme {attempt}): {cid}")
+                return cid
+            print(f"IG ilk yorum deneme {attempt} hatası:", res.status_code, res.text)
+        except Exception as e:
+            print(f"IG ilk yorum deneme {attempt} istisnası:", e)
+    return ""
+
+
+def send_instagram_private_dm_for_comment(comment_id: str, dm_text: str) -> bool:
+    if not IG_USER_ID or not IG_ACCESS_TOKEN or not comment_id:
+        return False
+    dm_url = f"https://graph.facebook.com/v21.0/{IG_USER_ID}/messages"
     try:
-        res = HTTP.post(comment_url, data={
-            "message": comment_text[:2000],
-            "access_token": IG_ACCESS_TOKEN
-        }, timeout=30)
+        res = HTTP.post(
+            dm_url,
+            params={"access_token": IG_ACCESS_TOKEN},
+            json={
+                "recipient": {"comment_id": comment_id},
+                "message": {"text": dm_text[:1000]}
+            },
+            timeout=25
+        )
+        return res.ok
+    except Exception:
+        return False
+
+
+def reply_to_instagram_mentions(replied_ids: set, newly_replied: list) -> int:
+    """Baska hesaplar gonderi veya yorumlarinda @aikisayol.ai etiketlediginde otomatik yanit verir."""
+    if not IG_USER_ID or not IG_ACCESS_TOKEN:
+        return 0
+    mention_replies = 0
+    try:
+        res = HTTP.get(
+            f"https://graph.facebook.com/v21.0/{IG_USER_ID}",
+            params={
+                "fields": "mentioned_comment.limit(5){id,text,username},mentioned_media.limit(5){id,caption,username}",
+                "access_token": IG_ACCESS_TOKEN
+            },
+            timeout=20
+        )
         if not res.ok:
-            print("IG otomatik ilk yorum hatası:", res.text)
-            return ""
-        return res.json().get("id", "")
+            return 0
+        data = res.json()
+
+        for mc in data.get("mentioned_comment", {}).get("data", []):
+            mc_id = str(mc.get("id", "")).strip()
+            mc_user = str(mc.get("username", "")).strip()
+            if not mc_id or mc_id in replied_ids or mc_user.lower() == "aikisayol.ai":
+                continue
+            r = HTTP.post(
+                f"https://graph.facebook.com/v21.0/{IG_USER_ID}/mentions",
+                data={
+                    "comment_id": mc_id,
+                    "message": f"Etiket için teşekkürler @{mc_user} ⚡ Her gün yeni ücretsiz yapay zeka araçları ve hazır komutlar için sayfamıza bekliyoruz 🚀",
+                    "access_token": IG_ACCESS_TOKEN
+                },
+                timeout=20
+            )
+            if r.ok:
+                mention_replies += 1
+                newly_replied.append("mention_" + mc_id)
+
+        for mm in data.get("mentioned_media", {}).get("data", []):
+            mm_id = str(mm.get("id", "")).strip()
+            mm_user = str(mm.get("username", "")).strip()
+            if not mm_id or ("mention_" + mm_id) in replied_ids or mm_user.lower() == "aikisayol.ai":
+                continue
+            r = HTTP.post(
+                f"https://graph.facebook.com/v21.0/{IG_USER_ID}/mentions",
+                data={
+                    "media_id": mm_id,
+                    "message": f"Harika paylaşım @{mm_user} ⚡ Günlük ücretsiz yapay zeka araçları arşivimiz için profilimize göz atabilirsiniz 🚀",
+                    "access_token": IG_ACCESS_TOKEN
+                },
+                timeout=20
+            )
+            if r.ok:
+                mention_replies += 1
+                newly_replied.append("mention_" + mm_id)
     except Exception as e:
-        print("IG ilk yorum gönderilemedi:", e)
-        return ""
+        print("Mentions kontrol hatası:", e)
+    return mention_replies
+
+
+def run_instagram_comment_auto_responder(max_replies: int = 20):
+    if not IG_USER_ID or not IG_ACCESS_TOKEN:
+        print("Bilgi: IG_USER_ID veya IG_ACCESS_TOKEN eksik, yorum yanıtlayıcı atlandı.")
+        return
+
+    replied_ids = load_handle_set(IG_REPLIED_COMMENTS_FILE)
+    newly_replied = []
+    public_reply_count = 0
+    dm_sent_count = 0
+
+    try:
+        media_res = HTTP.get(
+            f"https://graph.facebook.com/v21.0/{IG_USER_ID}/media",
+            params={
+                "fields": "id,caption,permalink,timestamp",
+                "limit": 8,
+                "access_token": IG_ACCESS_TOKEN
+            },
+            timeout=25
+        )
+        if not media_res.ok:
+            print("IG medya listesi alınamadı:", media_res.text)
+            return
+
+        media_list = media_res.json().get("data", [])
+        for media in media_list:
+            media_id = media.get("id", "")
+            caption = media.get("caption", "")
+            url_match = re.search(r"(?:https?://)?[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}(?:/[^\s]*)?", caption)
+            raw_found = url_match.group(0).rstrip(".,;!)") if url_match else "https://t.me/aikisayol"
+            extracted_link = raw_found if raw_found.startswith("http") else ("https://" + raw_found)
+
+            c_res = HTTP.get(
+                f"https://graph.facebook.com/v21.0/{media_id}/comments",
+                params={
+                    "fields": "id,text,username,timestamp,replies{id,username}",
+                    "limit": 35,
+                    "access_token": IG_ACCESS_TOKEN
+                },
+                timeout=25
+            )
+            if not c_res.ok:
+                continue
+
+            for c in c_res.json().get("data", []):
+                cid = str(c.get("id", "")).strip()
+                ctext = str(c.get("text", "")).strip()
+                cuser = str(c.get("username", "")).strip()
+
+                if not cid or cid in replied_ids or cuser.lower() == "aikisayol.ai":
+                    continue
+                if public_reply_count >= max_replies:
+                    break
+
+                existing_replies = c.get("replies", {}).get("data", [])
+                if any(r.get("username", "").lower() == "aikisayol.ai" for r in existing_replies):
+                    newly_replied.append(cid)
+                    continue
+
+                wants_link = any(k in ctext.lower() for k in [
+                    "ai", "link", "site", "nedir", "isim", "adı", "adi", "at", "gönder", "istiyorum", "merak"
+                ])
+                if wants_link:
+                    reply_msg = (
+                        f"Selam @{cuser} ⚡ Aracın doğrudan bağlantısı ve kopyalanabilir komutları profilimizdeki "
+                        f"Telegram kanalında (t.me/aikisayol) sabitlendi! Ayrıca DM kutunu da kontrol edebilirsin 🚀"
+                    )
+                else:
+                    reply_msg = (
+                        f"Teşekkürler @{cuser} ⚡ Her gün paylaştığımız ücretsiz AI araçlarını kaçırmamak için "
+                        f"takip etmeyi ve profilimizdeki Telegram kanalımıza (t.me/aikisayol) göz atmayı unutma 🚀"
+                    )
+
+                rep_res = HTTP.post(
+                    f"https://graph.facebook.com/v21.0/{cid}/replies",
+                    data={
+                        "message": reply_msg[:1000],
+                        "access_token": IG_ACCESS_TOKEN
+                    },
+                    timeout=25
+                )
+                if rep_res.ok:
+                    public_reply_count += 1
+                    newly_replied.append(cid)
+                    if wants_link:
+                        dm_body = (
+                            f"Selam! İstediğin yapay zeka aracının doğrudan bağlantısı: {extracted_link}\n\n"
+                            f"Her gün paylaştığımız tüm ücretsiz araç ve prompt arşivi için Telegram kanalımız: https://t.me/aikisayol ⚡"
+                        )
+                        if send_instagram_private_dm_for_comment(cid, dm_body):
+                            dm_sent_count += 1
+                time.sleep(1.5)
+
+        mention_count = reply_to_instagram_mentions(replied_ids, newly_replied)
+        append_handle_set(IG_REPLIED_COMMENTS_FILE, newly_replied)
+
+        if public_reply_count > 0 or mention_count > 0:
+            send_admin_alert(
+                f"💬 <b>Instagram Etkileşim Botu:</b> {public_reply_count} yoruma yanıt verildi "
+                f"({dm_sent_count} DM gönderildi, {mention_count} etiket yanıtlandı)."
+            )
+        print(f"IG Etkileşim Botu tamamlandı: {public_reply_count} yorum, {dm_sent_count} DM, {mention_count} etiket.")
+    except Exception as e:
+        print("IG Yorum Yanıtlayıcı hatası:", e)
 
 
 def publish_instagram_reels(video_public_url: str, caption: str, first_comment: str = "") -> tuple:
     if not IG_USER_ID or not IG_ACCESS_TOKEN:
         print("Bilgi: Instagram bilgileri eksik, Reels paylaşımı atlandı.")
         return "", ""
-    wait_for_public_url_ready(video_public_url, max_wait_sec=20)
+    wait_for_public_url_ready(video_public_url, max_wait_sec=25)
     create_url = f"https://graph.facebook.com/v21.0/{IG_USER_ID}/media"
     res = HTTP.post(create_url, data={
         "media_type": "REELS",
@@ -945,7 +1306,8 @@ def build_ig_caption(item: dict, tool_url: str) -> str:
             f"2) İstediğin çıktıyı Türkçe yaz\n"
             f"3) Saniyeler içinde sonucu indir\n\n"
             f"💾 Kaybetmemek için şimdi KAYDET, doğrudan link için yoruma 'AI' yaz!\n"
-            f"#yapayzeka #aiaraçları #teknoloji #verimlilik #aikisayol"
+            f"🚀 Her gün 1 yeni ücretsiz yapay zeka kısayolu için @aikisayol.ai profilini takip et.\n"
+            f"#yapayzeka #aiaraçları #teknoloji #verimlilik #ücretsizai #aikisayol"
         )
     if tool_url and tool_url not in cap:
         cap += f"\n\n🔗 Site: {tool_url.replace('https://', '').replace('http://', '').rstrip('/')}"
@@ -1164,10 +1526,6 @@ def verify_via_telegram_bot_api(clean_user: str) -> dict:
 
 
 def is_personal_telegram_user(handle: str, cache: dict) -> bool:
-    """
-    Aday admin hesabinin gercek bir kullanici oldugunu dogrular.
-    Kanal, duyuru hesabi, grup veya bot ise False dondurur.
-    """
     hl = handle.lower().strip().lstrip("@")
     if hl in cache:
         return cache[hl]
@@ -1181,17 +1539,15 @@ def is_personal_telegram_user(handle: str, cache: dict) -> bool:
         cache[hl] = False
         return False
 
-    # 1) Bot API ile kontrol: eger kanal veya supergroup donerse kesinlikle kisi degildir
     api_check = verify_via_telegram_bot_api(hl)
     if api_check.get("exists"):
         cache[hl] = False
         return False
 
-    # 2) t.me/{handle} sayfasini kontrol et: kisi hesaplarinda 'subscribers'/'members' yazmaz
     try:
         r = FAST_HTTP.get(
             f"https://t.me/{hl}",
-            headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AIKisayolS4S/6.0"},
+            headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AIKisayolS4S/8.0"},
             timeout=7
         )
         if r.ok:
@@ -1214,7 +1570,6 @@ def is_personal_telegram_user(handle: str, cache: dict) -> bool:
 
 
 def extract_prioritized_handles(text_blob: str, pattern: str) -> list:
-    """Iletisim/admin/reklam kelimelerinin hemen yanindaki hesaplari en one alir."""
     prioritized = []
     contact_ctx = re.findall(
         r"(?:admin|reklam|ileti[sş]im|i[sş]birli[gğ]i|tan[ıi]t[ıi]m|y[oö]netici|kurucu|sahibi|contact|ads|promo|dm|ula[sş])[^@\n]{0,45}" + pattern,
@@ -1235,7 +1590,7 @@ def extract_prioritized_handles(text_blob: str, pattern: str) -> list:
 def inspect_telegram_channel_deep(username: str, user_check_cache: dict) -> dict:
     clean_user = username.strip().lstrip("@")
     url = f"https://t.me/s/{clean_user}"
-    headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AIKisayolS4S/6.0"}
+    headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AIKisayolS4S/8.0"}
 
     ignore = {
         clean_user.lower(), "aikisayol", "telegram", "joinchat",
@@ -1317,7 +1672,6 @@ def inspect_telegram_channel_deep(username: str, user_check_cache: dict) -> dict
     admin_handle = ""
     non_admin_channels = []
 
-    # En fazla 4 aday hesabi kontrol et, gercek kisi buldugunda admin olarak ata
     checked_admins = 0
     for h in candidate_handles:
         hl = h.lower()
@@ -1460,7 +1814,6 @@ def run_daily_s4s_hunter(max_found: int = 8):
     )
     encoded_pitch = quote(short_pitch)
 
-    # Mesaji asla 4000 karakterden kesmeden 4'erli temiz parcalar halinde ve tiklanabilir butonlarla gonder
     chunk_size = 4
     for batch_start in range(0, len(verified), chunk_size):
         batch = verified[batch_start:batch_start + chunk_size]
@@ -1483,7 +1836,7 @@ def run_daily_s4s_hunter(max_found: int = 8):
                 contact_line = f"👤 Doğrulanmış Admin: @{adm_safe}"
                 keyboard_rows.append([
                     {"text": f"📨 {num}. @{v['admin']}'e S4S At", "url": dm_link},
-                    {"text": f"📢 Kanalı Gör", "url": ch_link}
+                    {"text": "📢 Kanalı Gör", "url": ch_link}
                 ])
             else:
                 contact_line = "👤 Admin: Biyografide kişisel hesap yok (Yorumlardan ulaş)"
@@ -1516,12 +1869,15 @@ def run_prepare(slot_name: str):
     tool_url = extract_tool_url(item)
     ig_caption = build_ig_caption(item, tool_url)
     first_comment = build_ig_first_comment(item)
+    theme = pick_dynamic_theme(slot_name)
 
-    create_high_retention_loop_reels(item, REELS_OUTPUT, slot_name)
-    create_autonomous_story_image(item, STORY_OUTPUT, slot_name)
+    has_voice = create_high_retention_loop_reels(item, REELS_OUTPUT, slot_name, theme)
+    create_autonomous_story_image(item, STORY_OUTPUT, slot_name, theme)
 
     pending_payload = {
         "slot": slot_name,
+        "theme_name": theme["name"],
+        "has_voice": has_voice,
         "item": item,
         "tool_url": tool_url,
         "ig_caption": ig_caption,
@@ -1531,14 +1887,18 @@ def run_prepare(slot_name: str):
     with open(PENDING_FILE, "w", encoding="utf-8") as f:
         json.dump(pending_payload, f, ensure_ascii=False, indent=2)
 
-    print(f"PREPARE TAMAMLANDI -> Slot: {slot_name} | Konu: {item.get('topic')} | Kalan: {remaining}")
+    print(f"PREPARE TAMAMLANDI -> Slot: {slot_name} | Tema: {theme['name']} | Erkek Ses: {has_voice} | Konu: {item.get('topic')} | Kalan: {remaining}")
 
 
 def run_publish(slot_name: str):
+    theme_name = "Dinamik"
+    has_voice = False
     if os.path.exists(PENDING_FILE):
         with open(PENDING_FILE, "r", encoding="utf-8") as f:
             pending = json.load(f)
         item = pending["item"]
+        theme_name = pending.get("theme_name", "Dinamik")
+        has_voice = pending.get("has_voice", False)
         tool_url = pending.get("tool_url", extract_tool_url(item))
         ig_caption = pending.get("ig_caption", build_ig_caption(item, tool_url))
         first_comment = pending.get("first_comment", build_ig_first_comment(item))
@@ -1571,9 +1931,11 @@ def run_publish(slot_name: str):
     if os.path.exists(PENDING_FILE):
         os.remove(PENDING_FILE)
 
+    audio_label = "Erkek AI Ses + Müzik" if has_voice else "Dinamik Müzik"
     report = (
-        f"✅ <b>Yayın Tamamlandı ({html.escape(slot_name.upper())})</b>\n"
+        f"✅ <b>Yayın Tamamlandı ({html.escape(slot_name.upper())} • {html.escape(theme_name)})</b>\n"
         f"• <b>Konu:</b> {html.escape(topic)}\n"
+        f"• <b>Ses Motoru:</b> {audio_label}\n"
         f"• <b>IG Reels:</b> {'Yayında (' + ig_reels_id + ')' if ig_reels_id else 'Atlandı/Hata'}\n"
         f"• <b>IG İlk Yorum:</b> {'Atıldı (' + ig_comment_id + ')' if ig_comment_id else 'Atlandı/Hata'}\n"
         f"• <b>IG Story:</b> {'Yayında' if ig_story_id else 'Atlandı/Hata'}\n"
@@ -1581,6 +1943,8 @@ def run_publish(slot_name: str):
     )
     print(report)
     send_admin_alert(report)
+
+    run_instagram_comment_auto_responder(max_replies=20)
 
     if slot_name == "aksam":
         run_daily_s4s_hunter(max_found=8)
@@ -1593,6 +1957,8 @@ if __name__ == "__main__":
         run_publish(slot)
     elif mode == "s4s":
         run_daily_s4s_hunter(max_found=8)
+    elif mode == "reply-comments":
+        run_instagram_comment_auto_responder(max_replies=25)
     else:
         run_prepare(slot)
         run_publish(slot)
