@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       slot:
-        description: "Zaman dilimi secin"
+        description: "Calisma modunu secin"
         required: true
         default: "aksam"
         type: choice
@@ -12,13 +12,16 @@ on:
           - sabah
           - ogle
           - aksam
+          - carousel
           - s4s
   schedule:
-    # Turkiye saati 08:30 (UTC 05:30) - Sabah
+    # Turkiye saati 08:30 (UTC 05:30) - Sabah Reels + Story + Telegram
     - cron: "30 5 * * *"
-    # Turkiye saati 12:45 (UTC 09:45) - Ogle
+    # Turkiye saati 12:45 (UTC 09:45) - Ogle Reels + Story + Telegram
     - cron: "45 9 * * *"
-    # Turkiye saati 20:30 (UTC 17:30) - Aksam + S4S
+    # Turkiye saati 15:30 Carsamba ve Pazar (UTC 12:30) - Haftalik En Iyi 5 AI Carousel
+    - cron: "30 12 * * 0,3"
+    # Turkiye saati 20:30 (UTC 17:30) - Aksam Prime Time Reels + Story + Telegram + S4S
     - cron: "30 17 * * *"
 
 permissions:
@@ -40,6 +43,8 @@ jobs:
             SLOT="sabah"
           elif [ "${{ github.event.schedule }}" = "45 9 * * *" ]; then
             SLOT="ogle"
+          elif [ "${{ github.event.schedule }}" = "30 12 * * 0,3" ]; then
+            SLOT="carousel"
           else
             SLOT="aksam"
           fi
@@ -58,29 +63,34 @@ jobs:
 
       - name: Python Paketlerini Kur
         run: |
-          pip install -q requests urllib3 Pillow moviepy==1.0.3 edge-tts
+          pip install -q requests urllib3 numpy Pillow moviepy==1.0.3 edge-tts
 
-      - name: Video Kapak ve Story Hazirla
+      - name: Medya Hazirla (Reels veya Carousel)
         if: steps.vars.outputs.slot != 's4s'
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID }}
           ADMIN_CHAT_ID: ${{ secrets.ADMIN_CHAT_ID }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
           GITHUB_REPO: ${{ github.repository }}
         run: |
-          python bot.py "${{ steps.vars.outputs.slot }}" prepare
+          if [ "${{ steps.vars.outputs.slot }}" = "carousel" ]; then
+            python bot.py aksam prepare-carousel
+          else
+            python bot.py "${{ steps.vars.outputs.slot }}" prepare
+          fi
 
-      - name: Uretilen Medyayi GitHub'a Yukle
+      - name: Uretilen Medya ve Kapaklari GitHub'a Yukle
         if: steps.vars.outputs.slot != 's4s'
         run: |
           git config user.name "AI Kisayol Bot"
           git config user.email "bot@aikisayol.ai"
-          git add reels_output.mp4 story_output.jpg cover_output.jpg pending_post.json kuyruk.json 2>/dev/null || true
+          git add reels_output.mp4 story_output.jpg cover_output.jpg carousel_slide_*.jpg pin_*.jpg pending_post.json carousel_pending.json affiliate_links.json insights_summary.json kuyruk.json 2>/dev/null || true
           if ! git diff --staged --quiet; then
-            git commit -m "chore: medya ve kapak gorseli hazirlandi"
+            git commit -m "chore: medya kapak ve carousel gorselleri hazirlandi"
             git pull --rebase origin main || true
             git push
             sleep 5
@@ -92,12 +102,15 @@ jobs:
           TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID }}
           ADMIN_CHAT_ID: ${{ secrets.ADMIN_CHAT_ID }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
           GITHUB_REPO: ${{ github.repository }}
         run: |
           if [ "${{ steps.vars.outputs.slot }}" = "s4s" ]; then
             python bot.py aksam s4s
+          elif [ "${{ steps.vars.outputs.slot }}" = "carousel" ]; then
+            python bot.py aksam publish-carousel
           else
             python bot.py "${{ steps.vars.outputs.slot }}" publish
           fi
@@ -106,10 +119,10 @@ jobs:
         run: |
           git config user.name "AI Kisayol Bot"
           git config user.email "bot@aikisayol.ai"
-          git add kuyruk.json gecmis.txt ig_replied_comments.txt s4s_gecmis.txt s4s_raporlanan.txt 2>/dev/null || true
-          git rm -f pending_post.json 2>/dev/null || true
+          git add kuyruk.json gecmis.txt gecmis_detay.json insights_summary.json ig_replied_comments.txt s4s_gecmis.txt s4s_raporlanan.txt 2>/dev/null || true
+          git rm -f pending_post.json carousel_pending.json 2>/dev/null || true
           if ! git diff --staged --quiet; then
-            git commit -m "chore: yayin ve etkilesim kayitlari guncellendi"
+            git commit -m "chore: yayin ve ogrenme kayitlari guncellendi"
             git pull --rebase origin main || true
             git push
           fi
