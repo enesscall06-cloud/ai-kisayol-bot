@@ -68,3 +68,4 @@ Meta-Prompt Mühendisi
 Hailuo AI
 NotebookLM
 Pika Labs
+Leonardo AI
