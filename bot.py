@@ -19,6 +19,11 @@ from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
 try:
+    import numpy as np
+except ImportError:
+    np = None
+
+try:
     from PIL import Image, ImageDraw, ImageFont, ImageFilter
     if not hasattr(Image, "ANTIALIAS"):
         Image.ANTIALIAS = Image.Resampling.LANCZOS
@@ -26,9 +31,19 @@ except ImportError:
     Image = ImageDraw = ImageFont = ImageFilter = None
 
 try:
-    from moviepy.editor import ImageClip, AudioFileClip, CompositeAudioClip, concatenate_videoclips
+    from moviepy.editor import (
+        ImageClip,
+        AudioFileClip,
+        VideoFileClip,
+        VideoClip,
+        CompositeVideoClip,
+        CompositeAudioClip,
+        concatenate_videoclips,
+        vfx
+    )
 except ImportError:
-    ImageClip = AudioFileClip = CompositeAudioClip = concatenate_videoclips = None
+    ImageClip = AudioFileClip = VideoFileClip = VideoClip = None
+    CompositeVideoClip = CompositeAudioClip = concatenate_videoclips = vfx = None
 
 
 def ensure_edge_tts():
@@ -99,9 +114,10 @@ def get_secret(name: str, required: bool = True) -> str:
 
 
 BOT_TOKEN = get_secret("TELEGRAM_BOT_TOKEN")
-CHANNEL_ID = get_secret("TELEGRAM_CHANNEL_ID", required=(mode not in ("s4s", "reply-comments")))
+CHANNEL_ID = get_secret("TELEGRAM_CHANNEL_ID", required=(mode not in ("s4s", "reply-comments", "pinned-covers")))
 ADMIN_CHAT_ID = get_secret("ADMIN_CHAT_ID", required=False)
 GEMINI_API_KEY = get_secret("GEMINI_API_KEY", required=False)
+PEXELS_API_KEY = get_secret("PEXELS_API_KEY", required=False)
 
 IG_USER_ID = get_secret("IG_USER_ID", required=False)
 IG_ACCESS_TOKEN = get_secret("IG_ACCESS_TOKEN", required=False)
@@ -112,13 +128,37 @@ if CHANNEL_ID and not CHANNEL_ID.startswith("@") and not CHANNEL_ID.startswith("
 
 QUEUE_FILE = "kuyruk.json"
 HISTORY_FILE = "gecmis.txt"
+HISTORY_DETAIL_FILE = "gecmis_detay.json"
+INSIGHTS_FILE = "insights_summary.json"
+AFFILIATE_FILE = "affiliate_links.json"
 S4S_VISITED_FILE = "s4s_gecmis.txt"
 S4S_REPORTED_FILE = "s4s_raporlanan.txt"
 IG_REPLIED_COMMENTS_FILE = "ig_replied_comments.txt"
 PENDING_FILE = "pending_post.json"
+CAROUSEL_PENDING_FILE = "carousel_pending.json"
 REELS_OUTPUT = "reels_output.mp4"
 STORY_OUTPUT = "story_output.jpg"
 COVER_OUTPUT = "cover_output.jpg"
+
+PIN_COVERS = [
+    ("pin_1_start.jpg", "BURADAN BAŞLA", "AI KISAYOL NEDİR? GÜNDE 2 SAAT KAZANDIRAN ARAÇLAR"),
+    ("pin_2_top5.jpg", "EN İYİ 5 ARAÇ", "MUTLAKA KAYDETMEN GEREKEN ÜCRETSİZ AI ARŞİVİ"),
+    ("pin_3_prompts.jpg", "DEV PROMPT PAKETİ", "KOPYALA-YAPIŞTIR HAZIR YAPAY ZEKA KOMUTLARI")
+]
+
+DEFAULT_AFFILIATE_MAP = {
+    "elevenlabs.io": "",
+    "gamma.app": "",
+    "heygen.com": "",
+    "make.com": "",
+    "perplexity.ai": "",
+    "pictory.ai": "",
+    "opus.pro": "",
+    "synthesia.io": "",
+    "descript.com": "",
+    "invideo.io": "",
+    "canva.com": ""
+}
 
 AUTO_MUSIC_URLS = [
     "https://upload.wikimedia.org/wikipedia/commons/4/4e/Broke_For_Free_-_Night_Owl.mp3",
@@ -269,6 +309,38 @@ def load_font(size: int, bold: bool = False):
     return ImageFont.load_default()
 
 
+def ensure_affiliate_config() -> dict:
+    if not os.path.exists(AFFILIATE_FILE):
+        with open(AFFILIATE_FILE, "w", encoding="utf-8") as f:
+            json.dump(DEFAULT_AFFILIATE_MAP, f, ensure_ascii=False, indent=2)
+        return DEFAULT_AFFILIATE_MAP.copy()
+    try:
+        with open(AFFILIATE_FILE, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        if isinstance(data, dict):
+            return data
+    except Exception:
+        pass
+    return DEFAULT_AFFILIATE_MAP.copy()
+
+
+def resolve_monetized_url(raw_url: str, topic: str = "") -> str:
+    if not raw_url:
+        return ""
+    aff_map = ensure_affiliate_config()
+    lower_url = raw_url.lower()
+    lower_topic = topic.lower()
+    for domain, ref_link in aff_map.items():
+        clean_ref = str(ref_link).strip()
+        if not clean_ref or not clean_ref.startswith("http"):
+            continue
+        brand = domain.split(".")[0]
+        if domain.lower() in lower_url or (len(brand) >= 4 and brand in lower_topic):
+            print(f"Affiliate link aktif edildi ({domain}) -> {clean_ref}")
+            return clean_ref
+    return raw_url
+
+
 def send_admin_alert(message: str, reply_markup: dict = None) -> bool:
     if not ADMIN_CHAT_ID:
         print("HATA: ADMIN_CHAT_ID Secret tanimli degil! Yonetici mesaji gonderilemiyor.")
@@ -298,6 +370,99 @@ def send_admin_alert(message: str, reply_markup: dict = None) -> bool:
         return False
 
 
+def analyze_ig_insights_for_ai_learning() -> list:
+    """Son 15 Instagram gonderisinin izlenme, kaydetme ve paylasim verilerini analiz eder."""
+    if not IG_USER_ID or not IG_ACCESS_TOKEN:
+        return []
+    try:
+        media_res = HTTP.get(
+            f"https://graph.facebook.com/v21.0/{IG_USER_ID}/media",
+            params={
+                "fields": "id,caption,media_type,like_count,comments_count,timestamp",
+                "limit": 15,
+                "access_token": IG_ACCESS_TOKEN
+            },
+            timeout=20
+        )
+        if not media_res.ok:
+            return []
+
+        scored_items = []
+        for m in media_res.json().get("data", []):
+            mid = m.get("id", "")
+            caption = m.get("caption", "")
+            first_line = caption.split("\n")[0].strip()[:110] if caption else ""
+            if not first_line:
+                continue
+
+            likes = int(m.get("like_count", 0) or 0)
+            comments = int(m.get("comments_count", 0) or 0)
+            views = 0
+            saves = 0
+            shares = 0
+
+            for metric_query in ["views,saved,shares,reach", "plays,saved,shares,reach", "saved,shares,reach"]:
+                ins_res = HTTP.get(
+                    f"https://graph.facebook.com/v21.0/{mid}/insights",
+                    params={"metric": metric_query, "access_token": IG_ACCESS_TOKEN},
+                    timeout=12
+                )
+                if ins_res.ok:
+                    for row in ins_res.json().get("data", []):
+                        mname = row.get("name", "")
+                        vals = row.get("values", [])
+                        val = int(vals[0].get("value", 0)) if vals else 0
+                        if mname in ("views", "plays"):
+                            views = max(views, val)
+                        elif mname == "saved":
+                            saves = val
+                        elif mname == "shares":
+                            shares = val
+                    break
+
+            score = (saves * 5.0) + (shares * 4.0) + (comments * 3.0) + (likes * 1.0) + (views * 0.04)
+            scored_items.append({
+                "id": mid,
+                "hook_line": first_line,
+                "views": views,
+                "saves": saves,
+                "shares": shares,
+                "likes": likes,
+                "score": round(score, 1)
+            })
+
+        scored_items.sort(key=lambda x: x["score"], reverse=True)
+        top_5 = scored_items[:5]
+        if top_5:
+            with open(INSIGHTS_FILE, "w", encoding="utf-8") as f:
+                json.dump({
+                    "updated_at": datetime.now(timezone.utc).isoformat(),
+                    "top_performers": top_5
+                }, f, ensure_ascii=False, indent=2)
+            print(f"Insights Ogrenme Motoru guncellendi -> En yuksek skor: {top_5[0]['score']} ({top_5[0]['hook_line'][:45]}...)")
+        return top_5
+    except Exception as e:
+        print("Bilgi: Insights analizi atlandi:", e)
+        return []
+
+
+def load_top_performing_hooks_context() -> str:
+    if not os.path.exists(INSIGHTS_FILE):
+        return ""
+    try:
+        with open(INSIGHTS_FILE, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        tops = data.get("top_performers", [])
+        if not tops:
+            return ""
+        lines = []
+        for idx, t in enumerate(tops[:5], 1):
+            lines.append(f"{idx}. \"{t.get('hook_line', '')}\" (İzlenme: {t.get('views', 0)}, Kaydetme: {t.get('saves', 0)}, Paylaşım: {t.get('shares', 0)})")
+        return "\n".join(lines)
+    except Exception:
+        return ""
+
+
 def auto_refill_queue_if_low(min_threshold: int = 3):
     if not GEMINI_API_KEY:
         print("Bilgi: GEMINI_API_KEY tanımlı olmadığı için otomatik kuyruk doldurma atlandı.")
@@ -313,17 +478,27 @@ def auto_refill_queue_if_low(min_threshold: int = 3):
     if not needs_refill:
         return
 
-    print("Kuyruk seviyesi kritik eşiğin altında! Sonsuz Kuyruk Motoru çalıştırılıyor...")
+    print("Kuyruk seviyesi kritik eşiğin altında! Kendini Eğiten Sonsuz Kuyruk Motoru çalıştırılıyor...")
+    analyze_ig_insights_for_ai_learning()
+    winning_hooks_block = load_top_performing_hooks_context()
+
     past_topics = load_history_list(HISTORY_FILE)
     for s in ["sabah", "ogle", "aksam"]:
         for it in data.get(s, []):
             past_topics.append(it.get("topic", ""))
     past_str = ", ".join(list(dict.fromkeys([p for p in past_topics if p]))[-80:])
 
+    learning_instruction = ""
+    if winning_hooks_block:
+        learning_instruction = f"""
+HESABIMIZDA EN ÇOK İZLENEN VE KAYDEDİLEN KANCALAR (BUNLARIN MERAK VE FAYDA PSİKOLOJİSİNİ MODEL AL):
+{winning_hooks_block}
+"""
+
     prompt = f"""
 Sen Türkiye'nin en yüksek takipçi dönüşümüne ve kaydetme oranına sahip yapay zeka kanalı 'AI Kısayol'un baş içerik stratejistisin.
 Amacın izleyiciyi ilk 2 saniyede ekrana kilitleyen, videoyu kaydettiren, yoruma yazdıran ve profili takip ettiren içerikler üretmek.
-
+{learning_instruction}
 DAHA ÖNCE PAYLAŞILANLAR (KESİNLİKLE TEKRAR ETME):
 {past_str}
 
@@ -336,7 +511,7 @@ Aşağıdaki JSON şemasına birebir uyan Türkçe içerikler üret:
 KURALLAR:
 1. Sadece gerçekte var olan ve ücretsiz kullanımı bulunan AI sitelerini yaz (asla uydurma URL yazma).
 2. "hook" alanı maksimum 8 kelime olsun; site adını gizlesin ama SOMUT ÇIKTIYI söylesin (Örn: "Tek cümleyle 15 slaytlık sunum hazırlayan ücretsiz site").
-3. "voice_scenes" alanı 3 elemanlı bir dizi olsun: Reels erkek dış seslendirmesi için akıcı, doğal, heyecan uyandıran 3 kısa cümle (1. cümle kanca, 2. cümle aracın adı ve ne yaptığı, 3. cümle kaydet + yoruma AI yaz + sonraki bölümü kaçırmamak için takip et çağrısı).
+3. "voice_scenes" alanı 3 elemanlı bir dizi olsun: Reels erkek dış seslendirmesi için akıcı, doğal, heyecan uyandıran 3 kısa cümle.
 4. "ig_caption" alanı Instagram açıklaması içindir: Aracın 1 cümlelik özetini, hemen altında kopyalanabilir 3 hazır kullanım komutunu (1, 2, 3), takip + kaydetme çağrısını ve 6 niş etiketi (#yapayzeka #aiaraçları vb.) içersin.
 5. "first_comment" alanı Instagram gönderisine atılacak ilk yorumdur: Merak uyandıran, yoruma "AI" yazmaya ve Telegram kanalına yönlendiren kısa bir cümle olsun.
 6. "tg_text" alanı Telegram HTML etiketleri (<b>, <code>, <i>) içersin; aracın ne yaptığını, ücretsiz limitini ve kopyalanabilir 1 örnek komutu versin.
@@ -454,7 +629,7 @@ JSON FORMATI:
         with open(QUEUE_FILE, "w", encoding="utf-8") as f:
             json.dump(data, f, ensure_ascii=False, indent=2)
 
-        msg = f"♾️ <b>Sonsuz Kuyruk Motoru ({html.escape(success_model)}):</b> Yeni içerikler eklendi ({', '.join(added_counts)})."
+        msg = f"♾️ <b>Kendini Eğiten Kuyruk Motoru ({html.escape(success_model)}):</b> Yeni içerikler eklendi ({', '.join(added_counts)})."
         print(msg)
         send_admin_alert(msg)
     except Exception as e:
@@ -475,23 +650,62 @@ def extract_tool_url(item: dict) -> str:
     return ""
 
 
-def fetch_real_website_screenshot(target_url: str, box_w: int, box_h: int):
+def fetch_tall_scrolling_screenshot(target_url: str, target_w: int = 858):
+    """Canli kaydirma (scroll) animasyonu icin 1280x2400 uzun tam sayfa ekran goruntusu ceker."""
     if not target_url or Image is None:
         return None
-    shot_url = f"https://s0.wp.com/mshots/v1/{quote(target_url, safe='')}?w=1280&h=800"
-    headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AIKisayolBot/18.0"}
+    shot_url = f"https://s0.wp.com/mshots/v1/{quote(target_url, safe='')}?w=1280&h=2400"
+    headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AIKisayolBot/19.0"}
 
     for _ in range(2):
         try:
-            r = HTTP.get(shot_url, headers=headers, timeout=18)
-            if r.ok and len(r.content) > 22000:
+            r = HTTP.get(shot_url, headers=headers, timeout=20)
+            if r.ok and len(r.content) > 25000:
                 img = Image.open(BytesIO(r.content)).convert("RGB")
-                img = img.resize((box_w, box_h), Image.Resampling.LANCZOS)
+                ratio = target_w / float(img.width)
+                new_h = max(int(img.height * ratio), 900)
+                img = img.resize((target_w, new_h), Image.Resampling.LANCZOS)
                 return img
             time.sleep(3)
         except Exception as e:
-            print("Canlı site ekran görüntüsü alınamadı:", e)
+            print("Uzun site ekran görüntüsü alınamadı:", e)
             break
+    return None
+
+
+def fetch_pexels_broll_clip(duration_sec: float, width: int = 1080, height: int = 1920):
+    """PEXELS_API_KEY tanimliysa arka plan icin dikey koyu teknoloji B-Roll videosu indirir."""
+    if not PEXELS_API_KEY or VideoFileClip is None:
+        return None
+    queries = ["abstract technology dark", "digital data network", "artificial intelligence neon", "cyber matrix code"]
+    q = random.choice(queries)
+    try:
+        res = HTTP.get(
+            "https://api.pexels.com/videos/search",
+            headers={"Authorization": PEXELS_API_KEY},
+            params={"query": q, "orientation": "portrait", "size": "medium", "per_page": 6},
+            timeout=15
+        )
+        if not res.ok:
+            return None
+        videos = res.json().get("videos", [])
+        random.shuffle(videos)
+        for v in videos:
+            for vf in v.get("video_files", []):
+                if vf.get("width", 0) >= 720 and vf.get("file_type") == "video/mp4":
+                    vr = HTTP.get(vf["link"], timeout=25)
+                    if vr.ok and len(vr.content) > 100000:
+                        with open("pexels_broll.mp4", "wb") as f:
+                            f.write(vr.content)
+                        clip = VideoFileClip("pexels_broll.mp4").without_audio()
+                        if clip.duration < duration_sec and vfx is not None:
+                            clip = clip.fx(vfx.loop, duration=duration_sec)
+                        else:
+                            clip = clip.subclip(0, duration_sec)
+                        clip = clip.resize((width, height))
+                        return clip
+    except Exception as e:
+        print("Bilgi: Pexels B-Roll alınamadı, dinamik siber arka plan kullanılıyor:", e)
     return None
 
 
@@ -530,9 +744,29 @@ def commit_queue_pop(slot_name: str):
     auto_refill_queue_if_low(min_threshold=3)
 
 
-def save_to_history(topic_summary: str):
+def save_to_history(item: dict, tool_url: str = ""):
+    topic = item.get("topic", "AI Kısayol").strip()
     with open(HISTORY_FILE, "a", encoding="utf-8") as f:
-        f.write(topic_summary.strip() + "\n")
+        f.write(topic + "\n")
+
+    records = []
+    if os.path.exists(HISTORY_DETAIL_FILE):
+        try:
+            with open(HISTORY_DETAIL_FILE, "r", encoding="utf-8") as f:
+                records = json.load(f)
+        except Exception:
+            records = []
+
+    records.append({
+        "date": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+        "topic": topic,
+        "hook": item.get("hook", ""),
+        "solution": item.get("solution", ""),
+        "url": tool_url or extract_tool_url(item)
+    })
+    records = records[-120:]
+    with open(HISTORY_DETAIL_FILE, "w", encoding="utf-8") as f:
+        json.dump(records, f, ensure_ascii=False, indent=2)
 
 
 def split_dynamic_chunks(text: str, words_per_chunk: int = 3) -> list:
@@ -546,8 +780,9 @@ def split_dynamic_chunks(text: str, words_per_chunk: int = 3) -> list:
     return chunks[:3]
 
 
-def build_textured_cyber_canvas(width: int, height: int, theme: dict):
-    canvas = Image.new("RGBA", (width, height), (*theme["bg"], 255))
+def build_textured_cyber_canvas(width: int, height: int, theme: dict, transparent_bg: bool = False):
+    bg_alpha = 185 if transparent_bg else 255
+    canvas = Image.new("RGBA", (width, height), (*theme["bg"], bg_alpha))
 
     glow = Image.new("RGBA", (width, height), (0, 0, 0, 0))
     gdraw = ImageDraw.Draw(glow)
@@ -558,7 +793,7 @@ def build_textured_cyber_canvas(width: int, height: int, theme: dict):
 
     grid = Image.new("RGBA", (width, height), (0, 0, 0, 0))
     ddraw = ImageDraw.Draw(grid)
-    dot_col = (255, 255, 255, 16)
+    dot_col = (255, 255, 255, 18)
     for gx in range(36, width, 44):
         for gy in range(36, height, 44):
             ddraw.rectangle([gx, gy, gx + 2, gy + 2], fill=dot_col)
@@ -575,15 +810,15 @@ def draw_dynamic_browser_card(
     total_subs: int,
     tool_name: str,
     tool_url: str,
-    site_screenshot,
+    has_live_scroll: bool,
     theme: dict
 ):
     accent = theme["accent"]
     secondary = theme["secondary"]
 
-    draw.rounded_rectangle([x1, y1, x2, y2], radius=24, fill=(11, 15, 24), outline=(255, 255, 255, 90), width=2)
-    draw.rounded_rectangle([x1, y1, x2, y1 + 48], radius=24, fill=(22, 29, 44))
-    draw.rectangle([x1, y1 + 24, x2, y1 + 48], fill=(22, 29, 44))
+    draw.rounded_rectangle([x1, y1, x2, y2], radius=24, fill=(11, 15, 24, 248), outline=(255, 255, 255, 95), width=2)
+    draw.rounded_rectangle([x1, y1, x2, y1 + 48], radius=24, fill=(22, 29, 44, 255))
+    draw.rectangle([x1, y1 + 24, x2, y1 + 48], fill=(22, 29, 44, 255))
 
     for idx, col in enumerate([(255, 95, 86), (255, 189, 46), (39, 201, 63)]):
         cx = x1 + 26 + idx * 20
@@ -595,57 +830,56 @@ def draw_dynamic_browser_card(
 
     clean_display_url = tool_url.replace("https://", "").replace("http://", "").rstrip("/") if tool_url else "prompt-kisayolu.ai"
     if step_num == 1:
-        url_text = "https://canli-onizleme.ai  (ÜCRETSİZ TEST)"
+        url_text = "https://canli-kaydirma.ai  (ÜCRETSİZ TEST)"
         url_col = accent
     else:
         url_text = "https://" + clean_display_url
         url_col = secondary
 
-    draw.rounded_rectangle([x1 + 104, y1 + 10, x2 - 20, y1 + 38], radius=9, fill=(9, 12, 19))
+    draw.rounded_rectangle([x1 + 104, y1 + 10, x2 - 20, y1 + 38], radius=9, fill=(9, 12, 19, 255))
     draw.text((x1 + 118, y1 + 13), url_text[:44], fill=url_col, font=font_url)
 
     body_y = y1 + 58
     prog_ratio = min(1.0, (sub_idx + 1) / max(1, total_subs))
     bar_w = int((x2 - x1 - 40) * prog_ratio)
-    draw.rounded_rectangle([x1 + 20, body_y, x2 - 20, body_y + 9], radius=4, fill=(28, 34, 48))
+    draw.rounded_rectangle([x1 + 20, body_y, x2 - 20, body_y + 9], radius=4, fill=(28, 34, 48, 255))
     draw.rounded_rectangle([x1 + 20, body_y, x1 + 20 + bar_w, body_y + 9], radius=4, fill=accent)
 
     content_y = body_y + 18
     inner_x1, inner_y1, inner_x2, inner_y2 = x1 + 16, content_y, x2 - 16, y2 - 16
     inner_w = inner_x2 - inner_x1
-    inner_h = inner_y2 - inner_y1
 
-    if site_screenshot is not None and step_num in (1, 2):
-        shot_resized = site_screenshot.resize((inner_w, inner_h), Image.Resampling.LANCZOS)
-        canvas.paste(shot_resized, (inner_x1, inner_y1))
+    if has_live_scroll and step_num in (1, 2):
+        # Ic pencereyi seffaf birak ki alt katmandaki canli kaydirilan web sitesi gorunsun
+        draw.rectangle([inner_x1, inner_y1, inner_x2, inner_y2], fill=(0, 0, 0, 0))
         strip_h = 46
-        strip = Image.new("RGBA", (inner_w, strip_h), (8, 11, 18, 230))
-        canvas.alpha_composite(strip, (inner_x1, inner_y2 - strip_h))
+        draw.rectangle([inner_x1, inner_y2 - strip_h, inner_x2, inner_y2], fill=(8, 11, 18, 232))
         if step_num == 1:
-            draw.text((inner_x1 + 18, inner_y2 - strip_h + 11), "CANLI ARAYÜZ ÖNİZLEMESİ  •  ÜCRETSİZ PLAN AKTİF", fill=accent, font=font_url)
+            draw.text((inner_x1 + 18, inner_y2 - strip_h + 11), "CANLI WEB ARAYÜZÜ  •  ÜCRETSİZ PLAN AKTİF", fill=accent, font=font_url)
         else:
             draw.text((inner_x1 + 18, inner_y2 - strip_h + 11), "SİTE: " + tr_upper(tool_name)[:26] + "  •  3 HAZIR KOMUT AÇIKLAMADA", fill=secondary, font=font_url)
-        return
+        return (inner_x1, inner_y1, inner_w, inner_y2 - inner_y1)
 
     if step_num == 1:
-        draw.rounded_rectangle([inner_x1, inner_y1, inner_x2, inner_y2], radius=14, fill=(14, 22, 34), outline=accent, width=2)
+        draw.rounded_rectangle([inner_x1, inner_y1, inner_x2, inner_y2], radius=14, fill=(14, 22, 34, 255), outline=accent, width=2)
         draw.text((inner_x1 + 20, inner_y1 + 20), "> KOPYALA & YAPIŞTIR AI KOMUTU HAZIRLANDI", fill=accent, font=font_ui_bold)
         draw.text((inner_x1 + 20, inner_y1 + 72), "+ Manuel yazmaya göre 10x daha hızlı sonuç", fill=(235, 242, 255), font=font_ui_sm)
         draw.text((inner_x1 + 20, inner_y1 + 114), "+ ChatGPT, Gemini ve Claude ile %100 uyumlu", fill=secondary, font=font_ui_sm)
     elif step_num == 2:
-        draw.rounded_rectangle([inner_x1, inner_y1, inner_x2, inner_y2], radius=14, fill=(14, 28, 26), outline=secondary, width=2)
+        draw.rounded_rectangle([inner_x1, inner_y1, inner_x2, inner_y2], radius=14, fill=(14, 28, 26, 255), outline=secondary, width=2)
         draw.text((inner_x1 + 20, inner_y1 + 20), "KONU: " + tr_upper(tool_name)[:32], fill=secondary, font=font_ui_bold)
         draw.text((inner_x1 + 20, inner_y1 + 72), "- Tam komut metni aşağıdaki açıklamada hazır", fill=(235, 242, 255), font=font_ui_sm)
         draw.text((inner_x1 + 20, inner_y1 + 114), "- Tek tıkla kopyalamak için Telegram'a da atıldı", fill=accent, font=font_ui_sm)
     else:
         ep_next = theme.get("episode", 1) + 1
-        draw.rounded_rectangle([inner_x1, inner_y1, inner_x2, inner_y2], radius=14, fill=(20, 26, 42), outline=accent, width=2)
+        draw.rounded_rectangle([inner_x1, inner_y1, inner_x2, inner_y2], radius=14, fill=(20, 26, 42, 255), outline=accent, width=2)
         draw.text((inner_x1 + 22, inner_y1 + 20), "1. KAYBETMEMEK İÇİN SAĞ ALTTAN KAYDET", fill=accent, font=font_ui_bold)
         draw.text((inner_x1 + 22, inner_y1 + 72), "2. YORUMA 'AI' YAZ -> LİNK DM'DEN GELSİN", fill=(240, 245, 255), font=font_ui_sm)
         draw.text((inner_x1 + 22, inner_y1 + 114), f"3. BÖLÜM #{ep_next}'İ KAÇIRMAMAK İÇİN TAKİP ET", fill=secondary, font=font_ui_bold)
+    return None
 
 
-def render_high_retention_frame(
+def render_high_retention_overlay(
     step_num: int,
     total_steps: int,
     chunks: list,
@@ -654,24 +888,25 @@ def render_high_retention_frame(
     subtext: str,
     tool_name: str,
     tool_url: str,
-    site_screenshot,
+    has_live_scroll: bool,
+    has_video_broll: bool,
     img_path: str,
     theme: dict
-):
+) -> tuple:
     width, height = 1080, 1920
     accent = theme["accent"]
 
     left_x = 64
     right_x = width - 125
 
-    canvas = build_textured_cyber_canvas(width, height, theme)
+    canvas = build_textured_cyber_canvas(width, height, theme, transparent_bg=has_video_broll)
     draw = ImageDraw.Draw(canvas)
 
     seg_gap = 14
     seg_w = (right_x - left_x - (seg_gap * (total_steps - 1))) // total_steps
     for s in range(total_steps):
         sx = left_x + s * (seg_w + seg_gap)
-        fill_col = accent if s < step_num else (45, 52, 68)
+        fill_col = accent if s < step_num else (45, 52, 68, 255)
         draw.rounded_rectangle([sx, 152, sx + seg_w, 164], radius=6, fill=fill_col)
 
     font_tag = load_font(21, bold=True)
@@ -680,7 +915,7 @@ def render_high_retention_frame(
     tw = (tbbox[2] - tbbox[0]) + 38
     draw.rounded_rectangle([left_x, 196, left_x + tw, 248], radius=12, fill=accent)
     draw.text((left_x + 19, 210), tag_text, fill=theme["accent_text"], font=font_tag)
-    draw.text((right_x - 205, 210), "@aikisayol.ai", fill=(195, 205, 225), font=font_tag)
+    draw.text((right_x - 205, 210), "@aikisayol.ai", fill=(195, 205, 225, 255), font=font_tag)
 
     font_active = load_font(54, bold=True)
     font_inactive = load_font(44, bold=True)
@@ -701,21 +936,21 @@ def render_high_retention_frame(
             draw.rounded_rectangle([left_x, cur_y, right_x, cur_y + bh], radius=18, fill=accent)
             draw.multiline_text((left_x + 24, cur_y + pad_v - 3), wrapped, fill=theme["accent_text"], font=fnt, spacing=10)
         else:
-            draw.multiline_text((left_x + 20, cur_y + pad_v), wrapped, fill=(145, 156, 178), font=fnt, spacing=9)
+            draw.multiline_text((left_x + 20, cur_y + pad_v), wrapped, fill=(155, 166, 188, 255), font=fnt, spacing=9)
 
         cur_y += bh + 8
 
     clean_sub = strip_unsupported_chars(subtext)
-    font_sub = load_font(28, bold=False)
-    wrapped_sub = textwrap.fill(clean_sub, width=36)
-    sub_y = max(cur_y + 12, 680)
-    draw.multiline_text((left_x + 4, sub_y), wrapped_sub, fill=(215, 224, 240), font=font_sub, spacing=9)
-    sbbox = draw.multiline_textbbox((left_x + 4, sub_y), wrapped_sub, font=font_sub, spacing=9)
+    font_sub = load_font(27, bold=False)
+    wrapped_sub = textwrap.fill(clean_sub, width=38)
+    sub_y = min(max(cur_y + 10, 675), 735)
+    draw.multiline_text((left_x + 4, sub_y), wrapped_sub, fill=(220, 228, 245, 255), font=font_sub, spacing=8)
 
-    card_y1 = max(845, sbbox[3] + 22)
-    card_y2 = min(1245, card_y1 + 375)
+    # Sabit tarayici karti koordinatlari (canli scroll penceresi titremesin diye sabitlendi)
+    card_y1 = 855
+    card_y2 = 1235
 
-    draw_dynamic_browser_card(
+    viewport_box = draw_dynamic_browser_card(
         canvas=canvas,
         draw=draw,
         x1=left_x, y1=card_y1, x2=right_x, y2=card_y2,
@@ -724,43 +959,44 @@ def render_high_retention_frame(
         total_subs=len(chunks),
         tool_name=strip_unsupported_chars(tool_name),
         tool_url=tool_url,
-        site_screenshot=site_screenshot,
+        has_live_scroll=has_live_scroll,
         theme=theme
     )
 
-    cta_y1 = max(1270, card_y2 + 22)
-    cta_y2 = cta_y1 + 122
-    draw.rounded_rectangle([left_x, cta_y1, right_x, cta_y2], radius=20, fill=theme["surface"], outline=accent, width=2)
+    cta_y1 = 1265
+    cta_y2 = 1387
+    draw.rounded_rectangle([left_x, cta_y1, right_x, cta_y2], radius=20, fill=(*theme["surface"], 248), outline=accent, width=2)
     font_cta_big = load_font(24, bold=True)
     font_cta_sm = load_font(21, bold=False)
 
     ep_next = theme.get("episode", 1) + 1
     if step_num == 1:
         draw.text((left_x + 22, cta_y1 + 20), "3 HAZIR KULLANIM KOMUTUNU AÇIKLAMAYA BIRAKTIM", fill=accent, font=font_cta_big)
-        draw.text((left_x + 22, cta_y1 + 68), "Kaybetmemek için şimdi sağ alttan Kaydet'e bas", fill=(205, 215, 232), font=font_cta_sm)
+        draw.text((left_x + 22, cta_y1 + 68), "Kaybetmemek için şimdi sağ alttan Kaydet'e bas", fill=(205, 215, 232, 255), font=font_cta_sm)
     elif step_num == 2:
         draw.text((left_x + 22, cta_y1 + 20), "DOĞRUDAN LİNK & KOMUTLAR HEMEN AŞAĞIDA", fill=accent, font=font_cta_big)
-        draw.text((left_x + 22, cta_y1 + 68), "Yoruma 'AI' yazarsan linki DM'den de gönderiyorum", fill=(205, 215, 232), font=font_cta_sm)
+        draw.text((left_x + 22, cta_y1 + 68), "Yoruma 'AI' yazarsan linki DM'den de gönderiyorum", fill=(205, 215, 232, 255), font=font_cta_sm)
     else:
         draw.text((left_x + 22, cta_y1 + 20), f"BÖLÜM #{ep_next}'İ KAÇIRMAMAK İÇİN TAKİP ET", fill=accent, font=font_cta_big)
-        draw.text((left_x + 22, cta_y1 + 68), "Tüm araçların tıklanabilir arşivi -> t.me/aikisayol", fill=(235, 240, 250), font=font_cta_sm)
+        draw.text((left_x + 22, cta_y1 + 68), "Tüm araçların tıklanabilir arşivi -> t.me/aikisayol", fill=(235, 240, 250, 255), font=font_cta_sm)
 
     pbar_y = cta_y2 + 18
     pbar_w = int((right_x - left_x) * min(1.0, max(0.08, overall_progress)))
-    draw.rounded_rectangle([left_x, pbar_y, right_x, pbar_y + 8], radius=4, fill=(32, 38, 52))
+    draw.rounded_rectangle([left_x, pbar_y, right_x, pbar_y + 8], radius=4, fill=(32, 38, 52, 255))
     draw.rounded_rectangle([left_x, pbar_y, left_x + pbar_w, pbar_y + 8], radius=4, fill=theme["secondary"])
 
-    canvas.convert("RGB").save(img_path, "JPEG", quality=95)
+    canvas.save(img_path, "PNG")
+    return viewport_box
 
 
-def create_magazine_reels_cover(item: dict, output_path: str, theme: dict):
+def create_magazine_reels_cover(item: dict, output_path: str, theme: dict, badge_override: str = "", hook_override: str = "", topic_override: str = ""):
     width, height = 1080, 1920
     accent = theme["accent"]
     secondary = theme["secondary"]
     ep_num = theme.get("episode", 1)
 
-    topic = strip_unsupported_chars(item.get("topic", "AI Kısayol"))
-    hook = strip_unsupported_chars(item.get("hook", "Saatler süren işi saniyeler içinde bitiren ücretsiz AI"))
+    topic = strip_unsupported_chars(topic_override or item.get("topic", "AI Kısayol"))
+    hook = strip_unsupported_chars(hook_override or item.get("hook", "Saatler süren işi saniyeler içinde bitiren ücretsiz AI"))
 
     canvas = build_textured_cyber_canvas(width, height, theme)
     draw = ImageDraw.Draw(canvas)
@@ -773,7 +1009,7 @@ def create_magazine_reels_cover(item: dict, output_path: str, theme: dict):
     font_topic = load_font(38, bold=True)
     font_foot = load_font(25, bold=True)
 
-    badge_txt = f"AI KISAYOL  •  BÖLÜM #{ep_num}"
+    badge_txt = badge_override or f"AI KISAYOL  •  BÖLÜM #{ep_num}"
     bb = draw.textbbox((0, 0), badge_txt, font=font_ep)
     bw = (bb[2] - bb[0]) + 52
     draw.rounded_rectangle([118, 375, 118 + bw, 442], radius=16, fill=accent)
@@ -787,13 +1023,30 @@ def create_magazine_reels_cover(item: dict, output_path: str, theme: dict):
     pill_y2 = pill_y1 + 145
 
     draw.rounded_rectangle([118, pill_y1, width - 118, pill_y2], radius=24, fill=(10, 14, 22), outline=secondary, width=3)
-    draw.text((152, pill_y1 + 24), "ÜCRETSİZ ARAÇ:", fill=secondary, font=font_foot)
+    draw.text((152, pill_y1 + 24), "ÜCRETSİZ AI ARŞİVİ:", fill=secondary, font=font_foot)
     draw.text((152, pill_y1 + 68), tr_upper(topic)[:26], fill=(255, 255, 255), font=font_topic)
 
     draw.text((122, 1515), "@aikisayol.ai  •  HER GÜN 1 YENİ AI KISAYOLU", fill=(185, 198, 220), font=font_foot)
 
     canvas.convert("RGB").save(output_path, "JPEG", quality=95)
-    print(f"Reels Kapak Görseli oluşturuldu -> {output_path} (Bölüm #{ep_num})")
+    print(f"Kapak Görseli oluşturuldu -> {output_path}")
+
+
+def ensure_pinned_showcase_covers():
+    """Profilin en ustune sabitlenecek 3 vitrin Reels kapagini uretir."""
+    for idx, (filename, badge_txt, hook_txt) in enumerate(PIN_COVERS):
+        if os.path.exists(filename):
+            continue
+        theme = DYNAMIC_COLOR_PALETTES[idx % len(DYNAMIC_COLOR_PALETTES)].copy()
+        theme["episode"] = idx + 1
+        create_magazine_reels_cover(
+            item={},
+            output_path=filename,
+            theme=theme,
+            badge_override=badge_txt,
+            hook_override=hook_txt,
+            topic_override="@AIKISAYOL.AI REHBERİ"
+        )
 
 
 async def _synthesize_edge_tts_async(spoken_text: str, output_path: str, voice: str = "tr-TR-AhmetNeural", rate: str = "+14%"):
@@ -847,7 +1100,7 @@ def synthesize_transition_sfx(duration_sec: float, scene_transitions: list, sfx_
 def fetch_automatic_background_track(duration_sec: float, scene_transitions: list, volume_scale: float = 0.18):
     candidates = AUTO_MUSIC_URLS[:]
     random.shuffle(candidates)
-    headers = {"User-Agent": "AIKisayolBot/18.0 (https://t.me/aikisayol)"}
+    headers = {"User-Agent": "AIKisayolBot/19.0 (https://t.me/aikisayol)"}
 
     sfx_clip = synthesize_transition_sfx(duration_sec, scene_transitions)
 
@@ -897,7 +1150,9 @@ def create_high_retention_loop_reels(item: dict, output_video: str, slot_name: s
     tool_url = extract_tool_url(item)
     ep_next = theme.get("episode", 1) + 1
 
-    site_screenshot = fetch_real_website_screenshot(tool_url, 858, 275) if tool_url else None
+    # Canli kaydirmali uzun site ekran goruntusu
+    tall_screenshot = fetch_tall_scrolling_screenshot(tool_url, target_w=859) if tool_url else None
+    has_live_scroll = (tall_screenshot is not None and np is not None and VideoClip is not None)
 
     custom_voice_scenes = item.get("voice_scenes", [])
     if isinstance(custom_voice_scenes, list) and len(custom_voice_scenes) >= 3:
@@ -915,36 +1170,48 @@ def create_high_retention_loop_reels(item: dict, output_video: str, slot_name: s
         {"headline": "KOMUTLAR AÇIKLAMADA KAYDET", "subtext": f"Yoruma AI yaz link gelsin — Bölüm #{ep_next} için takip et:", "voice": voice_texts[2]}
     ]
 
-    clips = []
+    # Once ses surelerini olcelim ki B-Roll suresini tam bilelim
+    scene_durs = []
     voice_audio_clips = []
     transition_times = []
     elapsed = 0.0
     has_voiceover = False
-    total_sub_steps = sum(len(split_dynamic_chunks(s["headline"], 3)) for s in scenes_data)
-    step_counter = 0
 
     for idx, sc in enumerate(scenes_data):
         if idx > 0:
             transition_times.append(elapsed)
-
         voice_file = f"voice_scene_{idx}.mp3"
         v_dur = generate_turkish_male_voiceover(sc["voice"], voice_file)
         if v_dur > 0.3:
             has_voiceover = True
-            scene_dur = max(2.8, v_dur + 0.35)
+            sdur = max(2.8, v_dur + 0.35)
             v_clip = AudioFileClip(voice_file).set_start(elapsed).volumex(1.18)
             voice_audio_clips.append(v_clip)
         else:
-            scene_dur = 3.2
+            sdur = 3.2
+        scene_durs.append(sdur)
+        elapsed += sdur
 
+    total_duration = elapsed
+    broll_clip = fetch_pexels_broll_clip(total_duration, width=1080, height=1920)
+    has_video_broll = (broll_clip is not None)
+
+    overlay_clips = []
+    total_sub_steps = sum(len(split_dynamic_chunks(s["headline"], 3)) for s in scenes_data)
+    step_counter = 0
+    viewport_box = None
+    scroll_duration = scene_durs[0] + scene_durs[1]
+
+    for idx, sc in enumerate(scenes_data):
+        sdur = scene_durs[idx]
         chunks = split_dynamic_chunks(sc["headline"], words_per_chunk=3)
-        cdur = scene_dur / max(1, len(chunks))
+        cdur = sdur / max(1, len(chunks))
 
         for c_idx in range(len(chunks)):
             step_counter += 1
             overall_prog = step_counter / max(1, total_sub_steps)
-            frame_file = f"ret_scene_{idx}_{c_idx}.jpg"
-            render_high_retention_frame(
+            frame_file = f"ret_scene_{idx}_{c_idx}.png"
+            vbox = render_high_retention_overlay(
                 step_num=idx + 1,
                 total_steps=len(scenes_data),
                 chunks=chunks,
@@ -953,25 +1220,54 @@ def create_high_retention_loop_reels(item: dict, output_video: str, slot_name: s
                 subtext=sc["subtext"],
                 tool_name=topic,
                 tool_url=tool_url,
-                site_screenshot=site_screenshot,
+                has_live_scroll=has_live_scroll,
+                has_video_broll=has_video_broll,
                 img_path=frame_file,
                 theme=theme
             )
-            base_clip = ImageClip(frame_file).set_duration(cdur)
-            zoom_clip = base_clip.resize(lambda t, d=cdur: 1.0 + 0.032 * (t / max(0.1, d)))
-            clips.append(zoom_clip)
-            elapsed += cdur
+            if vbox is not None and viewport_box is None:
+                viewport_box = vbox
+            clip = ImageClip(frame_file).set_duration(cdur)
+            overlay_clips.append(clip)
 
-    video_concat = concatenate_videoclips(clips, method="compose")
+    foreground_concat = concatenate_videoclips(overlay_clips, method="compose")
+
+    layers = []
+    if has_video_broll:
+        layers.append(broll_clip)
+
+    if has_live_scroll and viewport_box is not None and scroll_duration > 0.5:
+        vx, vy, vw, vh = viewport_box
+        resized_tall = tall_screenshot.resize((vw, max(int(tall_screenshot.height * (vw / tall_screenshot.width)), vh + 120)), Image.Resampling.LANCZOS)
+        tall_arr = np.array(resized_tall)
+        max_scroll_y = max(1, tall_arr.shape[0] - vh)
+
+        def make_scroll_frame(t):
+            prog = min(1.0, max(0.0, t / scroll_duration))
+            # Yumusak ease-in-out kaydirma egrisi
+            eased = prog * prog * (3.0 - 2.0 * prog)
+            y0 = int(max_scroll_y * eased)
+            return tall_arr[y0:y0 + vh, 0:vw, :]
+
+        scroll_clip = VideoClip(make_scroll_frame, duration=scroll_duration).set_position((vx, vy)).set_start(0.0)
+        layers.append(scroll_clip)
+
+    layers.append(foreground_concat)
+
+    if len(layers) > 1 and CompositeVideoClip is not None:
+        final_visual = CompositeVideoClip(layers, size=(1080, 1920)).set_duration(total_duration)
+    else:
+        final_visual = foreground_concat.resize(lambda t, d=total_duration: 1.0 + 0.025 * (t / max(0.1, d)))
+
     bg_vol = 0.16 if has_voiceover else 0.75
-    bg_audio = fetch_automatic_background_track(video_concat.duration, transition_times, volume_scale=bg_vol)
+    bg_audio = fetch_automatic_background_track(total_duration, transition_times, volume_scale=bg_vol)
 
     if has_voiceover and voice_audio_clips and CompositeAudioClip is not None:
-        final_audio = CompositeAudioClip([bg_audio] + voice_audio_clips).set_duration(video_concat.duration)
+        final_audio = CompositeAudioClip([bg_audio] + voice_audio_clips).set_duration(total_duration)
     else:
         final_audio = bg_audio
 
-    final_video = video_concat.set_audio(final_audio)
+    final_video = final_visual.set_audio(final_audio)
     final_video.write_videofile(
         output_video,
         fps=24,
@@ -981,7 +1277,10 @@ def create_high_retention_loop_reels(item: dict, output_video: str, slot_name: s
         verbose=False,
         logger=None
     )
-    print(f"Reels videosu oluşturuldu -> Süre: {video_concat.duration:.1f}s | Erkek AI Seslendirme: {'Aktif' if has_voiceover else 'Müzik Modu'}")
+    print(
+        f"Reels oluşturuldu -> Süre: {total_duration:.1f}s | Erkek Ses: {'Evet' if has_voiceover else 'Hayır'} | "
+        f"Canlı Scroll: {'Evet' if has_live_scroll else 'Hayır'} | Pexels B-Roll: {'Evet' if has_video_broll else 'Hayır'}"
+    )
     return has_voiceover
 
 
@@ -1027,6 +1326,289 @@ def create_autonomous_story_image(item: dict, output_path: str, slot_name: str, 
     draw.text((168, 1492), "PROFİLE GİR  >>>  TELEGRAM LİNKİNE TIKLA", fill=theme["accent_text"], font=font_cta)
 
     canvas.convert("RGB").save(output_path, "JPEG", quality=95)
+
+
+def collect_weekly_top_tools(limit: int = 5) -> list:
+    """Haftalik Carousel icin gecmis_detay.json veya kuyruk.json'dan en iyi 5 AI aracini toplar."""
+    collected = []
+    seen = set()
+
+    if os.path.exists(HISTORY_DETAIL_FILE):
+        try:
+            with open(HISTORY_DETAIL_FILE, "r", encoding="utf-8") as f:
+                records = json.load(f)
+            for rec in reversed(records):
+                t = str(rec.get("topic", "")).strip()
+                u = str(rec.get("url", "")).strip()
+                if t and t.lower() not in seen and u.startswith("http"):
+                    seen.add(t.lower())
+                    collected.append({
+                        "topic": t,
+                        "hook": rec.get("hook", ""),
+                        "solution": rec.get("solution", "İşini saniyeler içinde hızlandıran ücretsiz yapay zeka aracı."),
+                        "url": u
+                    })
+                if len(collected) >= limit:
+                    break
+        except Exception:
+            pass
+
+    if len(collected) < limit and os.path.exists(QUEUE_FILE):
+        try:
+            with open(QUEUE_FILE, "r", encoding="utf-8") as f:
+                qdata = json.load(f)
+            for s in ["aksam", "sabah", "ogle"]:
+                for it in qdata.get(s, []):
+                    t = str(it.get("topic", "")).strip()
+                    u = extract_tool_url(it)
+                    if t and t.lower() not in seen:
+                        seen.add(t.lower())
+                        collected.append({
+                            "topic": t,
+                            "hook": it.get("hook", ""),
+                            "solution": it.get("solution", "İşini saniyeler içinde hızlandıran ücretsiz yapay zeka aracı."),
+                            "url": u
+                        })
+                    if len(collected) >= limit:
+                        break
+                if len(collected) >= limit:
+                    break
+        except Exception:
+            pass
+
+    return collected[:limit]
+
+
+def render_carousel_slide_image(
+    slide_idx: int,
+    total_slides: int,
+    title: str,
+    subtitle: str,
+    body_text: str,
+    footer_badge: str,
+    output_path: str,
+    theme: dict
+):
+    """Instagram 4:5 (1080x1350) yuksek kaydetme oranli dergi kalitesinde Carousel slayti uretir."""
+    width, height = 1080, 1350
+    accent = theme["accent"]
+    secondary = theme["secondary"]
+
+    canvas = build_textured_cyber_canvas(width, height, theme)
+    draw = ImageDraw.Draw(canvas)
+
+    draw.rounded_rectangle([56, 56, width - 56, height - 56], radius=40, fill=theme["surface"], outline=accent, width=3)
+
+    font_top = load_font(23, bold=True)
+    font_big = load_font(56, bold=True)
+    font_mid = load_font(34, bold=True)
+    font_body = load_font(30, bold=False)
+
+    pill_txt = f"AI KISAYOL ÖZEL DOSYA  •  {slide_idx}/{total_slides}"
+    pb = draw.textbbox((0, 0), pill_txt, font=font_top)
+    pw = (pb[2] - pb[0]) + 44
+    draw.rounded_rectangle([104, 108, 104 + pw, 166], radius=14, fill=accent)
+    draw.text((126, 123), pill_txt, fill=theme["accent_text"], font=font_top)
+    draw.text((width - 280, 123), "@aikisayol.ai", fill=(195, 206, 225), font=font_top)
+
+    wrapped_title = textwrap.fill(tr_upper(strip_unsupported_chars(title)), width=18)
+    draw.multiline_text((104, 225), wrapped_title, fill=(255, 255, 255), font=font_big, spacing=16)
+    tb = draw.multiline_textbbox((104, 225), wrapped_title, font=font_big, spacing=16)
+
+    cur_y = tb[3] + 34
+    if subtitle:
+        wrapped_sub = textwrap.fill(strip_unsupported_chars(subtitle), width=30)
+        draw.multiline_text((104, cur_y), wrapped_sub, fill=secondary, font=font_mid, spacing=12)
+        sb = draw.multiline_textbbox((104, cur_y), wrapped_sub, font=font_mid, spacing=12)
+        cur_y = sb[3] + 34
+
+    if body_text:
+        box_y2 = min(1110, cur_y + 340)
+        draw.rounded_rectangle([104, cur_y, width - 104, box_y2], radius=24, fill=(10, 14, 22), outline=(255, 255, 255, 70), width=2)
+        wrapped_body = textwrap.fill(strip_unsupported_chars(body_text), width=33)
+        draw.multiline_text((136, cur_y + 32), wrapped_body, fill=(228, 235, 248), font=font_body, spacing=14)
+
+    draw.rounded_rectangle([104, 1165, width - 104, 1245], radius=18, fill=(10, 14, 22), outline=accent, width=2)
+    draw.text((138, 1190), tr_upper(strip_unsupported_chars(footer_badge))[:46], fill=accent, font=font_top)
+
+    canvas.convert("RGB").save(output_path, "JPEG", quality=95)
+
+
+def run_prepare_carousel():
+    tools = collect_weekly_top_tools(limit=5)
+    if len(tools) < 3:
+        raise RuntimeError("HATA: Carousel olusturmak icin yeterli arac kaydi bulunamadi.")
+
+    ep_num = get_next_episode_number()
+    theme = pick_dynamic_theme("aksam", ep_num)
+    slide_files = []
+
+    # 1. Kapak Slayti
+    s1_file = "carousel_slide_1.jpg"
+    render_carousel_slide_image(
+        slide_idx=1,
+        total_slides=len(tools) + 2,
+        title="HAFTANIN EN İYİ 5 ÜCRETSİZ AI ARACI",
+        subtitle="Saatler süren işleri saniyelere indiren, mutlaka kaydetmen gereken seçki:",
+        body_text="Bu kaydırmalı rehberde her aracın ne işe yaradığını ve ücretsiz kullanım adresini tek tek listeledik.",
+        footer_badge="SAĞA KAYDIR -> 5 ARACI KEŞFET  •  KAYDETMEYİ UNUTMA",
+        output_path=s1_file,
+        theme=theme
+    )
+    slide_files.append(s1_file)
+
+    # 2..6. Arac Slaytlari
+    caption_lines = [
+        "🔥 HAFTANIN EN İYİ 5 ÜCRETSİZ YAPAY ZEKA ARACI (Kaydetmeyi Unutma!)\n"
+    ]
+    for idx, t in enumerate(tools, 1):
+        sfile = f"carousel_slide_{idx + 1}.jpg"
+        clean_domain = t["url"].replace("https://", "").replace("http://", "").rstrip("/") if t["url"] else "t.me/aikisayol"
+        render_carousel_slide_image(
+            slide_idx=idx + 1,
+            total_slides=len(tools) + 2,
+            title=f"#{idx}  {t['topic']}",
+            subtitle=t.get("hook", "Ücretsiz Yapay Zeka Kısayolu"),
+            body_text=f"{t['solution']}\n\nSite Adresi: {clean_domain}",
+            footer_badge=f"SİTE: {clean_domain}  •  KAYDET & SONRAKİNE GEÇ ->",
+            output_path=sfile,
+            theme=theme
+        )
+        slide_files.append(sfile)
+        caption_lines.append(f"{idx}️⃣ {t['topic']} ({clean_domain}) — {t['solution']}")
+
+    # 7. Kapanis & Takip CTA Slayti
+    last_file = f"carousel_slide_{len(tools) + 2}.jpg"
+    render_carousel_slide_image(
+        slide_idx=len(tools) + 2,
+        total_slides=len(tools) + 2,
+        title="TÜM LİNKLER TEK TIKLA PROFİLDE!",
+        subtitle="Her gün yeni 1 ücretsiz yapay zeka aracı ve hazır komutlar paylaşıyoruz.",
+        body_text="1. Bu gönderiyi sağ alttan KAYDET\n2. Yorumlara 'AI' yaz -> Linkler DM kutuna gelsin\n3. Yarınki yeni aracı kaçırmamak için @aikisayol.ai profilini TAKİP ET",
+        footer_badge="ÜCRETSİZ ARŞİV -> T.ME/AIKISAYOL  •  TAKİP ET",
+        output_path=last_file,
+        theme=theme
+    )
+    slide_files.append(last_file)
+
+    caption_lines.append(
+        "\n💾 Bu listeyi kaybetmemek için şimdi KAYDET!\n"
+        "💬 Yorumlara 'AI' yaz, tıklanabilir linkleri DM kutuna göndereyim.\n"
+        "⚡ Her gün yeni ücretsiz AI araçları için @aikisayol.ai profilini takip et!\n"
+        "#yapayzeka #aiaraçları #verimlilik #teknoloji #ücretsizai #aikisayol"
+    )
+
+    with open(CAROUSEL_PENDING_FILE, "w", encoding="utf-8") as f:
+        json.dump({
+            "slides": slide_files,
+            "caption": "\n".join(caption_lines),
+            "tools": tools
+        }, f, ensure_ascii=False, indent=2)
+
+    print(f"PREPARE CAROUSEL TAMAMLANDI -> {len(slide_files)} slayt hazırlandı.")
+
+
+def publish_instagram_carousel(slide_urls: list, caption: str, first_comment: str = "") -> str:
+    if not IG_USER_ID or not IG_ACCESS_TOKEN or len(slide_urls) < 2:
+        return ""
+
+    child_ids = []
+    for idx, surl in enumerate(slide_urls, 1):
+        wait_for_public_url_ready(surl, max_wait_sec=20)
+        res = HTTP.post(
+            f"https://graph.facebook.com/v21.0/{IG_USER_ID}/media",
+            data={
+                "image_url": surl,
+                "is_carousel_item": "true",
+                "access_token": IG_ACCESS_TOKEN
+            },
+            timeout=35
+        )
+        if not res.ok:
+            print(f"Carousel slayt {idx} konteyner hatası:", res.text)
+            return ""
+        cid = res.json().get("id", "")
+        if not cid or not wait_for_ig_container(cid, max_wait_sec=60):
+            return ""
+        child_ids.append(cid)
+
+    parent_res = HTTP.post(
+        f"https://graph.facebook.com/v21.0/{IG_USER_ID}/media",
+        data={
+            "media_type": "CAROUSEL",
+            "children": ",".join(child_ids),
+            "caption": caption[:2200],
+            "access_token": IG_ACCESS_TOKEN
+        },
+        timeout=45
+    )
+    if not parent_res.ok:
+        print("Carousel ana konteyner hatası:", parent_res.text)
+        return ""
+
+    creation_id = parent_res.json().get("id", "")
+    if not creation_id or not wait_for_ig_container(creation_id, max_wait_sec=90):
+        return ""
+
+    pub_res = HTTP.post(
+        f"https://graph.facebook.com/v21.0/{IG_USER_ID}/media_publish",
+        data={
+            "creation_id": creation_id,
+            "access_token": IG_ACCESS_TOKEN
+        },
+        timeout=45
+    )
+    if not pub_res.ok:
+        print("Carousel yayınlama hatası:", pub_res.text)
+        return ""
+
+    media_id = pub_res.json().get("id", "")
+    if media_id and first_comment:
+        post_instagram_first_comment(media_id, first_comment)
+    return media_id
+
+
+def run_publish_carousel():
+    if not os.path.exists(CAROUSEL_PENDING_FILE):
+        run_prepare_carousel()
+
+    with open(CAROUSEL_PENDING_FILE, "r", encoding="utf-8") as f:
+        cdata = json.load(f)
+
+    slide_files = cdata.get("slides", [])
+    caption = cdata.get("caption", "")
+    tools = cdata.get("tools", [])
+
+    raw_base = f"https://raw.githubusercontent.com/{GITHUB_REPO}/main"
+    ts = int(time.time())
+    slide_urls = [f"{raw_base}/{sf}?v={ts}" for sf in slide_files]
+
+    first_comment = (
+        "🔗 Listedeki 5 aracın doğrudan tıklanabilir linkleri profildeki Telegram kanalımızda (t.me/aikisayol) "
+        "tek mesajda sabitlendi! Linkleri DM'den almak için yoruma AI yazabilirsin ⚡"
+    )
+    media_id = publish_instagram_carousel(slide_urls, caption, first_comment=first_comment)
+
+    # Telegram kanalina da haftalik ozet listesini gonder
+    tg_lines = ["🏆 <b>HAFTANIN EN İYİ 5 ÜCRETSİZ AI ARACI</b>\n"]
+    for idx, t in enumerate(tools, 1):
+        m_url = resolve_monetized_url(t.get("url", ""), t.get("topic", ""))
+        link_part = f' — <a href="{html.escape(m_url)}">Siteyi Aç</a>' if m_url else ""
+        tg_lines.append(f"{idx}. <b>{html.escape(t['topic'])}</b>: {html.escape(t['solution'])}{link_part}")
+    tg_lines.append("\n📲 <i>Beğendiysen arkadaşlarınla paylaşmayı unutma!</i>")
+    send_telegram_message("\n".join(tg_lines), pin_this=True)
+
+    if os.path.exists(CAROUSEL_PENDING_FILE):
+        os.remove(CAROUSEL_PENDING_FILE)
+
+    report = (
+        f"🎠 <b>Haftalık Carousel Yayını Tamamlandı!</b>\n"
+        f"• <b>Slayt Sayısı:</b> {len(slide_files)} sayfa\n"
+        f"• <b>IG Carousel:</b> {'Yayında (' + media_id + ')' if media_id else 'Atlandı/Hata'}\n"
+        f"• <b>Telegram Özet:</b> Gönderildi & Sabitlendi"
+    )
+    print(report)
+    send_admin_alert(report)
 
 
 def send_telegram_poll(question: str, options: list):
@@ -1302,7 +1884,8 @@ def run_instagram_comment_auto_responder(max_replies: int = 20):
             caption = media.get("caption", "")
             url_match = re.search(r"(?:https?://)?[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}(?:/[^\s]*)?", caption)
             raw_found = url_match.group(0).rstrip(".,;!)") if url_match else "https://t.me/aikisayol"
-            extracted_link = raw_found if raw_found.startswith("http") else ("https://" + raw_found)
+            base_link = raw_found if raw_found.startswith("http") else ("https://" + raw_found)
+            extracted_link = resolve_monetized_url(base_link, caption[:80])
 
             c_res = HTTP.get(
                 f"https://graph.facebook.com/v21.0/{media_id}/comments",
@@ -1997,10 +2580,14 @@ def run_daily_s4s_hunter(max_found: int = 8):
 
 
 def run_prepare(slot_name: str):
+    ensure_affiliate_config()
+    ensure_pinned_showcase_covers()
+
     item, remaining = peek_queue(slot_name)
     ep_num = get_next_episode_number()
-    tool_url = extract_tool_url(item)
-    ig_caption = build_ig_caption(item, tool_url, ep_num)
+    raw_url = extract_tool_url(item)
+    monetized_url = resolve_monetized_url(raw_url, item.get("topic", ""))
+    ig_caption = build_ig_caption(item, raw_url, ep_num)
     first_comment = build_ig_first_comment(item)
     theme = pick_dynamic_theme(slot_name, ep_num)
 
@@ -2014,7 +2601,8 @@ def run_prepare(slot_name: str):
         "theme_name": theme["name"],
         "has_voice": has_voice,
         "item": item,
-        "tool_url": tool_url,
+        "tool_url": monetized_url or raw_url,
+        "raw_url": raw_url,
         "ig_caption": ig_caption,
         "first_comment": first_comment,
         "remaining_after": remaining
@@ -2036,13 +2624,15 @@ def run_publish(slot_name: str):
         ep_num = pending.get("episode", ep_num)
         theme_name = pending.get("theme_name", "Dinamik")
         has_voice = pending.get("has_voice", False)
-        tool_url = pending.get("tool_url", extract_tool_url(item))
-        ig_caption = pending.get("ig_caption", build_ig_caption(item, tool_url, ep_num))
+        raw_url = pending.get("raw_url", extract_tool_url(item))
+        tool_url = pending.get("tool_url", resolve_monetized_url(raw_url, item.get("topic", "")))
+        ig_caption = pending.get("ig_caption", build_ig_caption(item, raw_url, ep_num))
         first_comment = pending.get("first_comment", build_ig_first_comment(item))
     else:
         item, _ = peek_queue(slot_name)
-        tool_url = extract_tool_url(item)
-        ig_caption = build_ig_caption(item, tool_url, ep_num)
+        raw_url = extract_tool_url(item)
+        tool_url = resolve_monetized_url(raw_url, item.get("topic", ""))
+        ig_caption = build_ig_caption(item, raw_url, ep_num)
         first_comment = build_ig_first_comment(item)
 
     topic = item.get("topic", "AI Kısayol")
@@ -2064,17 +2654,18 @@ def run_publish(slot_name: str):
         send_telegram_poll(poll_q, poll_opts)
 
     commit_queue_pop(slot_name)
-    save_to_history(topic)
+    save_to_history(item, tool_url=raw_url)
 
     if os.path.exists(PENDING_FILE):
         os.remove(PENDING_FILE)
 
+    top_hooks = analyze_ig_insights_for_ai_learning()
     audio_label = "Erkek AI Ses + Efekt + Müzik" if has_voice else "Dinamik Müzik + Efekt"
     ig_stats = fetch_ig_account_stats()
     report = (
         f"✅ <b>Yayın Tamamlandı (Bölüm #{ep_num} • {html.escape(slot_name.upper())} • {html.escape(theme_name)})</b>\n"
         f"• <b>Konu:</b> {html.escape(topic)}\n"
-        f"• <b>Ses Motoru:</b> {audio_label}\n"
+        f"• <b>Ses & Görsel:</b> {audio_label} + Canlı Scroll\n"
         f"• <b>IG Reels:</b> {'Yayında (' + ig_reels_id + ')' if ig_reels_id else 'Atlandı/Hata'}\n"
         f"• <b>IG İlk Yorum:</b> {'Atıldı (' + ig_comment_id + ')' if ig_comment_id else 'Atlandı/Hata'}\n"
         f"• <b>IG Story:</b> {'Yayında' if ig_story_id else 'Atlandı/Hata'}\n"
@@ -2082,6 +2673,9 @@ def run_publish(slot_name: str):
     )
     if ig_stats:
         report += f"\n• {ig_stats}"
+    if top_hooks:
+        best = top_hooks[0]
+        report += f"\n• 🏆 <b>En İyi Kanca:</b> {html.escape(best['hook_line'][:48])}... ({best['saves']} kaydetme)"
     print(report)
     send_admin_alert(report)
 
@@ -2096,6 +2690,12 @@ if __name__ == "__main__":
         run_prepare(slot)
     elif mode == "publish":
         run_publish(slot)
+    elif mode == "prepare-carousel":
+        run_prepare_carousel()
+    elif mode == "publish-carousel":
+        run_publish_carousel()
+    elif mode == "pinned-covers":
+        ensure_pinned_showcase_covers()
     elif mode == "s4s":
         run_daily_s4s_hunter(max_found=8)
     elif mode == "reply-comments":
