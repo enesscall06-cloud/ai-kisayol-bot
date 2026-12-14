@@ -1,40 +1,48 @@
-name: AI Kisayol Otomatik DM Hunisi
-
-permissions:
-  contents: write
+name: Instagram Otomatik Yorum ve DM
 
 on:
   workflow_dispatch:
   schedule:
-    - cron: '*/15 * * * *'
+    # Her 2 saatte bir yorumlari ve etiketleri tarayip otomatik yanit + DM atar
+    - cron: "15 */2 * * *"
+
+permissions:
+  contents: write
 
 jobs:
-  check-comments:
+  auto-dm:
     runs-on: ubuntu-latest
     steps:
-      - name: Depoyu İndir
+      - name: Depoyu Cek
         uses: actions/checkout@v4
 
       - name: Python Kur
         uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
+          python-version: "3.11"
 
-      - name: Kütüphane Kur
-        run: pip install requests
+      - name: Paketleri Kur
+        run: |
+          pip install -q requests urllib3
 
-      - name: Yorumları Tara ve Otomatik DM Gönder
+      - name: Yorumlari Yanitla ve DM Gonder
         env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID }}
+          ADMIN_CHAT_ID: ${{ secrets.ADMIN_CHAT_ID }}
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
-        run: python dm_bot.py
-
-      - name: Yanıtlanan Yorum Hafızasını Kaydet
+          GITHUB_REPO: ${{ github.repository }}
         run: |
-          git config --global user.name "AI Kisayol DM Bot"
-          git config --global user.email "bot@users.noreply.github.com"
-          if [ -f replied_comments.txt ]; then
-            git add replied_comments.txt
-            git diff --staged --quiet || git commit -m "Yanitlanan yorumlar guncellendi"
+          python bot.py aksam reply-comments
+
+      - name: Yanitlanan Yorumlari Kaydet
+        run: |
+          git config user.name "AI Kisayol Bot"
+          git config user.email "bot@aikisayol.ai"
+          git add ig_replied_comments.txt 2>/dev/null || true
+          if ! git diff --staged --quiet; then
+            git commit -m "chore: yanitlanan IG yorumlari kaydedildi"
+            git pull --rebase origin main || true
             git push
           fi
