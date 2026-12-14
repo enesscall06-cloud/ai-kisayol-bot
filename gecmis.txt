@@ -70,3 +70,4 @@ NotebookLM
 Pika Labs
 Leonardo AI
 Veed.io
+Napkin AI
