@@ -371,7 +371,6 @@ def send_admin_alert(message: str, reply_markup: dict = None) -> bool:
 
 
 def analyze_ig_insights_for_ai_learning() -> list:
-    """Son 15 Instagram gonderisinin izlenme, kaydetme ve paylasim verilerini analiz eder."""
     if not IG_USER_ID or not IG_ACCESS_TOKEN:
         return []
     try:
@@ -487,9 +486,7 @@ def auto_refill_queue_if_low(min_threshold: int = 3):
         for it in data.get(s, []):
             past_topics.append(it.get("topic", ""))
     past_str = ", ".join(list(dict.fromkeys([p for p in past_topics if p]))[-80:])
-    banned_tools = "Tome AI, tome.app, Jasper AI, Copy.ai"
-    past_str = f"{banned_tools}, {past_str}" if past_str else banned_tools
-
+    past_str = f"Tome AI, tome.app, {past_str}" if past_str else "Tome AI, tome.app"
 
     learning_instruction = ""
     if winning_hooks_block:
@@ -502,7 +499,7 @@ HESABIMIZDA EN ÇOK İZLENEN VE KAYDEDİLEN KANCALAR (BUNLARIN MERAK VE FAYDA PS
 Sen Türkiye'nin en yüksek takipçi dönüşümüne ve kaydetme oranına sahip yapay zeka kanalı 'AI Kısayol'un baş içerik stratejistisin.
 Amacın izleyiciyi ilk 2 saniyede ekrana kilitleyen, videoyu kaydettiren, yoruma yazdıran ve profili takip ettiren içerikler üretmek.
 {learning_instruction}
-DAHA ÖNCE PAYLAŞILANLAR (KESİNLİKLE TEKRAR ETME):
+DAHA ÖNCE PAYLAŞILANLAR VE YASAKLILAR (KESİNLİKLE TEKRAR ETME):
 {past_str}
 
 GÖREV:
@@ -512,9 +509,8 @@ Aşağıdaki JSON şemasına birebir uyan Türkçe içerikler üret:
 - "aksam": 5 adet viral video, ses, 3D, kodlama veya görsel üreten ücretsiz AI aracı (gerçek çalışan web sitesi URL'si ile).
 
 KURALLAR:
-1. Sadece gerçekte var olan ve ücretsiz kullanımı bulunan AI sitelerini yaz (asla uydurma URL yazma).
-2. "hook" alanı maksimum 8 kelime olsun; site adını gizlesin ama SOMUT ÇIKTIYI söylesin (Örn: "2. "hook" alanı maksimum 8 kelime olsun; site adını gizlesin ama SOMUT ÇIKTIYI söylesin (Örn: "Yüklediğin PDF dosyasını Türkçe podcaste çeviren ücretsiz site").
-").
+1. Sadece gerçekte var olan ve ücretsiz kullanımı bulunan AI sitelerini yaz (asla uydurma URL yazma ve Tome AI yazma).
+2. "hook" alanı maksimum 8 kelime olsun; site adını gizlesin ama SOMUT ÇIKTIYI söylesin (Örn: "Yüklediğin PDF dosyasını Türkçe podcaste çeviren ücretsiz site").
 3. "voice_scenes" alanı 3 elemanlı bir dizi olsun: Reels erkek dış seslendirmesi için akıcı, doğal, heyecan uyandıran 3 kısa cümle.
 4. "ig_caption" alanı Instagram açıklaması içindir: Aracın 1 cümlelik özetini, hemen altında kopyalanabilir 3 hazır kullanım komutunu (1, 2, 3), takip + kaydetme çağrısını ve 6 niş etiketi (#yapayzeka #aiaraçları vb.) içersin.
 5. "first_comment" alanı Instagram gönderisine atılacak ilk yorumdur: Merak uyandıran, yoruma "AI" yazmaya ve Telegram kanalına yönlendiren kısa bir cümle olsun.
@@ -622,13 +618,19 @@ JSON FORMATI:
     try:
         raw_text = re.sub(r"^```json\s*|\s*```$", "", raw_text, flags=re.MULTILINE).strip()
         generated = json.loads(raw_text)
+        past_set = {p.lower().strip() for p in load_history_list(HISTORY_FILE)}
 
         added_counts = []
         for s in ["sabah", "ogle", "aksam"]:
             new_items = generated.get(s, [])
             if isinstance(new_items, list) and new_items:
-                data.setdefault(s, []).extend(new_items)
-                added_counts.append(f"{s.upper()}: +{len(new_items)}")
+                filtered = [
+                    it for it in new_items
+                    if it.get("topic", "").lower().strip() not in past_set
+                    and "tome" not in it.get("topic", "").lower()
+                ]
+                data.setdefault(s, []).extend(filtered)
+                added_counts.append(f"{s.upper()}: +{len(filtered)}")
 
         with open(QUEUE_FILE, "w", encoding="utf-8") as f:
             json.dump(data, f, ensure_ascii=False, indent=2)
@@ -655,11 +657,10 @@ def extract_tool_url(item: dict) -> str:
 
 
 def fetch_tall_scrolling_screenshot(target_url: str, target_w: int = 858):
-    """Canli kaydirma (scroll) animasyonu icin 1280x2400 uzun tam sayfa ekran goruntusu ceker."""
     if not target_url or Image is None:
         return None
     shot_url = f"https://s0.wp.com/mshots/v1/{quote(target_url, safe='')}?w=1280&h=2400"
-    headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AIKisayolBot/19.0"}
+    headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AIKisayolBot/20.0"}
 
     for _ in range(2):
         try:
@@ -678,7 +679,6 @@ def fetch_tall_scrolling_screenshot(target_url: str, target_w: int = 858):
 
 
 def fetch_pexels_broll_clip(duration_sec: float, width: int = 1080, height: int = 1920):
-    """PEXELS_API_KEY tanimliysa arka plan icin dikey koyu teknoloji B-Roll videosu indirir."""
     if not PEXELS_API_KEY or VideoFileClip is None:
         return None
     queries = ["abstract technology dark", "digital data network", "artificial intelligence neon", "cyber matrix code"]
@@ -723,15 +723,33 @@ def peek_queue(slot_name: str) -> tuple:
     with open(QUEUE_FILE, "r", encoding="utf-8") as f:
         data = json.load(f)
 
+    past_set = {p.lower().strip() for p in load_history_list(HISTORY_FILE)}
     items = data.get(slot_name, [])
+
+    # Daha once gecmis.txt'ye yazilmis ama kuyruktan dusmemis icerikleri otomatik temizle
+    cleaned_items = [it for it in items if it.get("topic", "").lower().strip() not in past_set]
+    if len(cleaned_items) != len(items):
+        data[slot_name] = cleaned_items
+        with open(QUEUE_FILE, "w", encoding="utf-8") as f:
+            json.dump(data, f, ensure_ascii=False, indent=2)
+        items = cleaned_items
+
     if not items:
-        send_admin_alert("🚨 <b>Kuyruk Boşaldı!</b> " + html.escape(slot_name.upper()) + " için içerik kalmadı.")
+        auto_refill_queue_if_low(min_threshold=5)
+        with open(QUEUE_FILE, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        items = [it for it in data.get(slot_name, []) if it.get("topic", "").lower().strip() not in past_set]
+
+    if not items:
+        send_admin_alert("🚨 <b>Kuyruk Boşaldı!</b> " + html.escape(slot_name.upper()) + " için yeni içerik kalmadı.")
         raise RuntimeError("UYARI: Kuyruk boşaldı -> " + slot_name)
 
     return items[0], len(items) - 1
 
 
-def commit_queue_pop(slot_name: str):
+def commit_queue_pop(slot_name: str, published_topic: str = ""):
+    if not os.path.exists(QUEUE_FILE):
+        return
     with open(QUEUE_FILE, "r", encoding="utf-8") as f:
         data = json.load(f)
 
@@ -739,8 +757,15 @@ def commit_queue_pop(slot_name: str):
     if not items:
         return
 
-    items.pop(0)
-    data[slot_name] = items
+    if published_topic:
+        target_low = published_topic.lower().strip()
+        new_items = [it for it in items if it.get("topic", "").lower().strip() != target_low]
+        if len(new_items) == len(items) and items:
+            new_items.pop(0)
+        data[slot_name] = new_items
+    else:
+        items.pop(0)
+        data[slot_name] = items
 
     with open(QUEUE_FILE, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
@@ -750,8 +775,10 @@ def commit_queue_pop(slot_name: str):
 
 def save_to_history(item: dict, tool_url: str = ""):
     topic = item.get("topic", "AI Kısayol").strip()
-    with open(HISTORY_FILE, "a", encoding="utf-8") as f:
-        f.write(topic + "\n")
+    existing_history = {p.lower().strip() for p in load_history_list(HISTORY_FILE)}
+    if topic.lower() not in existing_history:
+        with open(HISTORY_FILE, "a", encoding="utf-8") as f:
+            f.write(topic + "\n")
 
     records = []
     if os.path.exists(HISTORY_DETAIL_FILE):
@@ -854,7 +881,6 @@ def draw_dynamic_browser_card(
     inner_w = inner_x2 - inner_x1
 
     if has_live_scroll and step_num in (1, 2):
-        # Ic pencereyi seffaf birak ki alt katmandaki canli kaydirilan web sitesi gorunsun
         draw.rectangle([inner_x1, inner_y1, inner_x2, inner_y2], fill=(0, 0, 0, 0))
         strip_h = 46
         draw.rectangle([inner_x1, inner_y2 - strip_h, inner_x2, inner_y2], fill=(8, 11, 18, 232))
@@ -950,7 +976,6 @@ def render_high_retention_overlay(
     sub_y = min(max(cur_y + 10, 675), 735)
     draw.multiline_text((left_x + 4, sub_y), wrapped_sub, fill=(220, 228, 245, 255), font=font_sub, spacing=8)
 
-    # Sabit tarayici karti koordinatlari (canli scroll penceresi titremesin diye sabitlendi)
     card_y1 = 855
     card_y2 = 1235
 
@@ -1037,7 +1062,6 @@ def create_magazine_reels_cover(item: dict, output_path: str, theme: dict, badge
 
 
 def ensure_pinned_showcase_covers():
-    """Profilin en ustune sabitlenecek 3 vitrin Reels kapagini uretir."""
     for idx, (filename, badge_txt, hook_txt) in enumerate(PIN_COVERS):
         if os.path.exists(filename):
             continue
@@ -1104,7 +1128,7 @@ def synthesize_transition_sfx(duration_sec: float, scene_transitions: list, sfx_
 def fetch_automatic_background_track(duration_sec: float, scene_transitions: list, volume_scale: float = 0.18):
     candidates = AUTO_MUSIC_URLS[:]
     random.shuffle(candidates)
-    headers = {"User-Agent": "AIKisayolBot/19.0 (https://t.me/aikisayol)"}
+    headers = {"User-Agent": "AIKisayolBot/20.0 (https://t.me/aikisayol)"}
 
     sfx_clip = synthesize_transition_sfx(duration_sec, scene_transitions)
 
@@ -1154,7 +1178,6 @@ def create_high_retention_loop_reels(item: dict, output_video: str, slot_name: s
     tool_url = extract_tool_url(item)
     ep_next = theme.get("episode", 1) + 1
 
-    # Canli kaydirmali uzun site ekran goruntusu
     tall_screenshot = fetch_tall_scrolling_screenshot(tool_url, target_w=859) if tool_url else None
     has_live_scroll = (tall_screenshot is not None and np is not None and VideoClip is not None)
 
@@ -1174,7 +1197,6 @@ def create_high_retention_loop_reels(item: dict, output_video: str, slot_name: s
         {"headline": "KOMUTLAR AÇIKLAMADA KAYDET", "subtext": f"Yoruma AI yaz link gelsin — Bölüm #{ep_next} için takip et:", "voice": voice_texts[2]}
     ]
 
-    # Once ses surelerini olcelim ki B-Roll suresini tam bilelim
     scene_durs = []
     voice_audio_clips = []
     transition_times = []
@@ -1248,7 +1270,6 @@ def create_high_retention_loop_reels(item: dict, output_video: str, slot_name: s
 
         def make_scroll_frame(t):
             prog = min(1.0, max(0.0, t / scroll_duration))
-            # Yumusak ease-in-out kaydirma egrisi
             eased = prog * prog * (3.0 - 2.0 * prog)
             y0 = int(max_scroll_y * eased)
             return tall_arr[y0:y0 + vh, 0:vw, :]
@@ -1333,7 +1354,6 @@ def create_autonomous_story_image(item: dict, output_path: str, slot_name: str, 
 
 
 def collect_weekly_top_tools(limit: int = 5) -> list:
-    """Haftalik Carousel icin gecmis_detay.json veya kuyruk.json'dan en iyi 5 AI aracini toplar."""
     collected = []
     seen = set()
 
@@ -1365,7 +1385,7 @@ def collect_weekly_top_tools(limit: int = 5) -> list:
                 for it in qdata.get(s, []):
                     t = str(it.get("topic", "")).strip()
                     u = extract_tool_url(it)
-                    if t and t.lower() not in seen:
+                    if t and t.lower() not in seen and u.startswith("http"):
                         seen.add(t.lower())
                         collected.append({
                             "topic": t,
@@ -1393,7 +1413,6 @@ def render_carousel_slide_image(
     output_path: str,
     theme: dict
 ):
-    """Instagram 4:5 (1080x1350) yuksek kaydetme oranli dergi kalitesinde Carousel slayti uretir."""
     width, height = 1080, 1350
     accent = theme["accent"]
     secondary = theme["secondary"]
@@ -1447,7 +1466,6 @@ def run_prepare_carousel():
     theme = pick_dynamic_theme("aksam", ep_num)
     slide_files = []
 
-    # 1. Kapak Slayti
     s1_file = "carousel_slide_1.jpg"
     render_carousel_slide_image(
         slide_idx=1,
@@ -1461,7 +1479,6 @@ def run_prepare_carousel():
     )
     slide_files.append(s1_file)
 
-    # 2..6. Arac Slaytlari
     caption_lines = [
         "🔥 HAFTANIN EN İYİ 5 ÜCRETSİZ YAPAY ZEKA ARACI (Kaydetmeyi Unutma!)\n"
     ]
@@ -1481,7 +1498,6 @@ def run_prepare_carousel():
         slide_files.append(sfile)
         caption_lines.append(f"{idx}️⃣ {t['topic']} ({clean_domain}) — {t['solution']}")
 
-    # 7. Kapanis & Takip CTA Slayti
     last_file = f"carousel_slide_{len(tools) + 2}.jpg"
     render_carousel_slide_image(
         slide_idx=len(tools) + 2,
@@ -1593,7 +1609,6 @@ def run_publish_carousel():
     )
     media_id = publish_instagram_carousel(slide_urls, caption, first_comment=first_comment)
 
-    # Telegram kanalina da haftalik ozet listesini gonder
     tg_lines = ["🏆 <b>HAFTANIN EN İYİ 5 ÜCRETSİZ AI ARACI</b>\n"]
     for idx, t in enumerate(tools, 1):
         m_url = resolve_monetized_url(t.get("url", ""), t.get("topic", ""))
@@ -2657,8 +2672,8 @@ def run_publish(slot_name: str):
     if poll_q and isinstance(poll_opts, list) and len(poll_opts) >= 2:
         send_telegram_poll(poll_q, poll_opts)
 
-    commit_queue_pop(slot_name)
     save_to_history(item, tool_url=raw_url)
+    commit_queue_pop(slot_name, published_topic=topic)
 
     if os.path.exists(PENDING_FILE):
         os.remove(PENDING_FILE)
