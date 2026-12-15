@@ -91,7 +91,7 @@ jobs:
           git add reels_output.mp4 story_output.jpg cover_output.jpg carousel_slide_*.jpg pin_*.jpg pending_post.json carousel_pending.json affiliate_links.json insights_summary.json kuyruk.json 2>/dev/null || true
           if ! git diff --staged --quiet; then
             git commit -m "chore: medya kapak ve carousel gorselleri hazirlandi"
-            git pull --rebase origin main || true
+            git pull -X ours --no-edit origin main || true
             git push
             sleep 5
           fi
@@ -116,13 +116,14 @@ jobs:
           fi
 
       - name: Yayin Sonrasi Kayitlari Guncelle
+        if: always()
         run: |
           git config user.name "AI Kisayol Bot"
           git config user.email "bot@aikisayol.ai"
           git add kuyruk.json gecmis.txt gecmis_detay.json insights_summary.json ig_replied_comments.txt s4s_gecmis.txt s4s_raporlanan.txt 2>/dev/null || true
           git rm -f pending_post.json carousel_pending.json 2>/dev/null || true
           if ! git diff --staged --quiet; then
-            git commit -m "chore: yayin ve ogrenme kayitlari guncellendi"
-            git pull --rebase origin main || true
+            git commit -m "chore: yayin sonrasi kuyruk ve gecmis guncellendi"
+            git pull -X ours --no-edit origin main || true
             git push
           fi
