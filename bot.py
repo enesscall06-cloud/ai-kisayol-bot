@@ -487,6 +487,9 @@ def auto_refill_queue_if_low(min_threshold: int = 3):
         for it in data.get(s, []):
             past_topics.append(it.get("topic", ""))
     past_str = ", ".join(list(dict.fromkeys([p for p in past_topics if p]))[-80:])
+    banned_tools = "Tome AI, tome.app, Jasper AI, Copy.ai"
+    past_str = f"{banned_tools}, {past_str}" if past_str else banned_tools
+
 
     learning_instruction = ""
     if winning_hooks_block:
@@ -510,7 +513,8 @@ Aşağıdaki JSON şemasına birebir uyan Türkçe içerikler üret:
 
 KURALLAR:
 1. Sadece gerçekte var olan ve ücretsiz kullanımı bulunan AI sitelerini yaz (asla uydurma URL yazma).
-2. "hook" alanı maksimum 8 kelime olsun; site adını gizlesin ama SOMUT ÇIKTIYI söylesin (Örn: "Tek cümleyle 15 slaytlık sunum hazırlayan ücretsiz site").
+2. "hook" alanı maksimum 8 kelime olsun; site adını gizlesin ama SOMUT ÇIKTIYI söylesin (Örn: "2. "hook" alanı maksimum 8 kelime olsun; site adını gizlesin ama SOMUT ÇIKTIYI söylesin (Örn: "Yüklediğin PDF dosyasını Türkçe podcaste çeviren ücretsiz site").
+").
 3. "voice_scenes" alanı 3 elemanlı bir dizi olsun: Reels erkek dış seslendirmesi için akıcı, doğal, heyecan uyandıran 3 kısa cümle.
 4. "ig_caption" alanı Instagram açıklaması içindir: Aracın 1 cümlelik özetini, hemen altında kopyalanabilir 3 hazır kullanım komutunu (1, 2, 3), takip + kaydetme çağrısını ve 6 niş etiketi (#yapayzeka #aiaraçları vb.) içersin.
 5. "first_comment" alanı Instagram gönderisine atılacak ilk yorumdur: Merak uyandıran, yoruma "AI" yazmaya ve Telegram kanalına yönlendiren kısa bir cümle olsun.
