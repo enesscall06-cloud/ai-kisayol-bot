@@ -1,456 +1,152 @@
 {
   "sabah": [
     {
-      "topic": "Tome",
-      "url": "https://tome.app",
-      "hook": "Saniyeler içinde profesyonel sunum ve hikaye tasarlayan site",
-      "solution": "Tek bir cümleden etkileyici görsellere sahip tam teşekküllü sunumlar oluşturur.",
-      "ig_caption": "Fikirlerinizi görsel bir hikayeye dönüştüren yapay zeka.\n\n📌 3 Hazır Komut:\n1) 10 sayfalık bir SaaS girişim sunumu hazırla.\n2) Modern ev dekorasyonu trendleri üzerine bir portfolyo oluştur.\n3) 2024 dijital pazarlama stratejisi raporu hazırla.\n\n💾 Kaybetmemek için kaydet, link için yoruma AI yaz!\n#yapayzeka #aiaraçları #verimlilik #sunum #tome",
-      "first_comment": "🔗 Doğrudan site linki ve tüm ücretsiz araç arşivimiz profildeki Telegram kanalımızda (t.me/aikisayol) sabitlendi! Linki DM'den almak için yoruma AI yazabilirsin ⚡",
-      "poll_q": "Bu aracı hangi işinde kullanırsın?",
-      "poll_opts": [
-        "İçerik & Sosyal Medya",
-        "Okul & Araştırma",
-        "İş & Sunum",
-        "Merak ettim deneyeceğim"
+      "topic": "Napkin AI",
+      "url": "https://www.napkin.ai",
+      "hook": "Yazdığın metni saniyeler içinde profesyonel infografiğe çeviren site",
+      "solution": "Napkin AI ile ders notlarını ve iş metinlerini tek tıkla akış şemasına dönüştür.",
+      "voice_scenes": [
+        "Uzun metinleri saniyeler içinde profesyonel infografiklere çeviren ücretsiz bir yapay zeka çıktı.",
+        "Aracın adı Napkin AI. Metnini yapıştırıyorsun ve sana onlarca hazır diyagram tasarımı sunuyor.",
+        "Hazır komutları açıklamaya bıraktım. Kaydetmeyi unutma, yoruma AI yaz linki göndereyim ve sonraki bölümü kaçırmamak için takip et."
       ],
-      "tg_text": "☀️ <b>ÜCRETSİZ AI ARACI: Tome</b>\n\nNe yapar: Metinden tam sayfa sunumlar ve mini web siteleri oluşturur.\nÜcretsiz plan: Başlangıç kredisi ile ücretsiz kullanım.\n\n📋 <b>Örnek Komut:</b>\n<code>Create a presentation about the future of renewable energy in urban areas.</code>"
+      "ig_caption": "Uzun metinleri tek tıkla profesyonel infografiklere dönüştüren ücretsiz araç: Napkin AI ⚡\n\n📌 3 Hazır Kullanım Komutu:\n1) \"Bu 5 adımlı iş sürecini oklarla ilerleyen bir diyagrama çevir.\"\n2) \"Bu ders özetini karşılaştırmalı tablo ve ikonlarla görselleştir.\"\n3) \"Sunumum için bu verileri modern bir zaman çizelgesi haline getir.\"\n\n💾 Kaybetmemek için kaydet, link için yoruma AI yaz!\n⚡ Yarınki yeni bölümü kaçırmamak için @aikisayol.ai profilini takip et.\n#yapayzeka #aiaraçları #tasarım #verimlilik #ücretsizai #aikisayol",
+      "first_comment": "🔗 Doğrudan site linki ve ücretsiz arşivimiz profildeki Telegram kanalımızda (t.me/aikisayol) sabitlendi! Linki DM'den almak için yoruma AI yazabilirsin ⚡",
+      "poll_q": "Napkin AI'yi en çok hangi işinde kullanırsın?",
+      "poll_opts": ["Sunum & İş Raporu", "İçerik & Sosyal Medya", "Ders Notu & Özet", "Merak ettim deneyeceğim"],
+      "tg_text": "☀️ <b>ÜCRETSİZ AI ARACI: Napkin AI</b>\n\nNe yapar: Metinleri tek tıkla düzenlenebilir infografik ve diyagramlara çevirir.\nÜcretsiz plan: Haftalık ücretsiz tasarım kredisi.\n\n📋 <b>Örnek Metin:</b>\n<code>Bir müşterinin web sitesine girişinden satın alma aşamasına kadar geçen 4 adımlı satış hunisi.</code>"
     },
     {
-      "topic": "ChatPDF",
-      "url": "https://www.chatpdf.com",
-      "hook": "Yüzlerce sayfalık PDF dosyalarını saniyeler içinde özetleyen araç",
-      "solution": "Uzun dokümanları analiz ederek onlara soru sormanızı sağlar.",
-      "ig_caption": "Okumaya vaktiniz olmayan PDF'leri sizin yerinize analiz eder.\n\n📌 3 Hazır Komut:\n1) Bu belgedeki en önemli 5 maddeyi listele.\n2) Sözleşmedeki riskli maddeleri bul.\n3) Makalenin sonuç kısmını basitçe açıkla.\n\n💾 Kaybetmemek için kaydet, link için yoruma AI yaz!\n#yapayzeka #aiaraçları #araştırma #verimlilik #chatpdf",
-      "first_comment": "🔗 Doğrudan site linki ve tüm ücretsiz araç arşivimiz profildeki Telegram kanalımızda (t.me/aikisayol) sabitlendi! Linki DM'den almak için yoruma AI yazabilirsin ⚡",
-      "poll_q": "Bu aracı hangi işinde kullanırsın?",
-      "poll_opts": [
-        "Akademik Makaleler",
-        "İş Sözleşmeleri",
-        "Kitap Özetleme",
-        "Hukuki Belgeler"
+      "topic": "Pinpoint Google",
+      "url": "https://journaliststudio.google.com/pinpoint",
+      "hook": "Yüzlerce PDF ve ses kaydını saniyeler içinde tarayan ücretsiz Google aracı",
+      "solution": "Google Pinpoint ile binlerce sayfa belge ve ses kaydı içinden aradığın bilgiyi anında bul.",
+      "voice_scenes": [
+        "Yüzlerce PDF dosyasını ve ses kaydını saniyeler içinde tarayıp özetleyen gizli bir Google aracı var.",
+        "Aracın adı Google Pinpoint. Belgelerini yüklüyorsun, sesleri bile yazıya döküp içinden bilgi çekiyor.",
+        "Hazır komutları açıklamaya bıraktım. Kaydetmeyi unutma, yoruma AI yaz linki hemen göndereyim ve takip etmeyi unutma."
       ],
-      "tg_text": "☀️ <b>ÜCRETSİZ AI ARACI: ChatPDF</b>\n\nNe yapar: PDF dosyalarıyla sohbet etmenizi ve veri çekmenizi sağlar.\nÜcretsiz plan: Günlük 2 PDF yükleme sınırı.\n\n📋 <b>Örnek Komut:</b>\n<code>Bu PDF'te bahsedilen ana bütçe kalemlerini tablo olarak çıkar.</code>"
+      "ig_caption": "Yüzlerce PDF, görsel ve ses kaydını saniyeler içinde analiz eden ücretsiz Google aracı: Pinpoint ⚡\n\n📌 3 Hazır Kullanım Alanı:\n1) \"Tüm ses kayıtlarını otomatik yazıya dök ve isimleri listele.\"\n2) \"Yüklediğim 50 PDF içindeki tüm tarih ve tutarları çıkar.\"\n3) \"Taranmış eski belgelerdeki el yazılarını aranabilir metne çevir.\"\n\n💾 Kaybetmemek için kaydet, link için yoruma AI yaz!\n⚡ Yarınki yeni bölümü kaçırmamak için @aikisayol.ai profilini takip et.\n#yapayzeka #googleai #aiaraçları #verimlilik #teknoloji #aikisayol",
+      "first_comment": "🔗 Google Pinpoint doğrudan linki profildeki Telegram kanalımızda (t.me/aikisayol) sabitlendi! DM için yoruma AI yaz ⚡",
+      "poll_q": "Bu aracı hangi alanda kullanırsın?",
+      "poll_opts": ["Tez & Akademik Araştırma", "Toplantı Ses Kayıtları", "Fatura & Belge Arşivi", "Hukuk & Sözleşme İnceleme"],
+      "tg_text": "☀️ <b>ÜCRETSİZ AI ARACI: Google Pinpoint</b>\n\nNe yapar: Yüzlerce PDF, görsel ve ses kaydını aynı anda tarar, sesleri yazıya döker.\nÜcretsiz plan: Google hesabıyla tamamen ücretsiz.\n\n📋 <b>Kullanım İpucu:</b>\n<code>Ses kayıtlarını ve PDF dosyalarını tek klasörde yükleyip anahtar kelime araması yap.</code>"
     },
     {
-      "topic": "Remove.bg",
-      "url": "https://www.remove.bg",
-      "hook": "Görsellerin arka planını tek tıkla ve hatasız silin",
-      "solution": "Fotoğraflardaki arka planı yapay zeka ile profesyonelce temizler.",
-      "ig_caption": "Tasarımcıların saatlerini alan işlemi saniyeler içinde yapar.\n\n📌 3 Hazır Komut:\n1) Ürün fotoğrafının arkasını şeffaf yap.\n2) Portre fotoğrafını vesikalığa uygun temizle.\n3) Logo arkasındaki beyazlığı kaldır.\n\n💾 Kaybetmemek için kaydet, link için yoruma AI yaz!\n#yapayzeka #aiaraçları #tasarım #edit #removebg",
-      "first_comment": "🔗 Doğrudan site linki ve tüm ücretsiz araç arşivimiz profildeki Telegram kanalımızda (t.me/aikisayol) sabitlendi! Linki DM'den almak için yoruma AI yazabilirsin ⚡",
-      "poll_q": "Bu aracı hangi işinde kullanırsın?",
-      "poll_opts": [
-        "E-ticaret Ürünleri",
-        "Sosyal Medya Tasarımı",
-        "Kurumsal Kimlik",
-        "Kişisel Fotoğraflar"
+      "topic": "Perplexity AI",
+      "url": "https://www.perplexity.ai",
+      "hook": "Kaynak göstererek canlı internetten araştırma yapan ücretsiz AI motoru",
+      "solution": "Perplexity AI ile uydurma bilgi olmadan gerçek kaynaklarla saniyeler içinde araştırma yap.",
+      "voice_scenes": [
+        "Google aramalarını tarihe gömen ve her cevabın altına gerçek kaynak ekleyen ücretsiz bir yapay zeka var.",
+        "Aracın adı Perplexity AI. Canlı interneti tarayıp sana doğrulanmış özet rapor hazırlıyor.",
+        "Hazır komutları açıklamaya bıraktım. Kaydetmeyi unutma, yoruma AI yaz linki göndereyim ve takip et."
       ],
-      "tg_text": "☀️ <b>ÜCRETSİZ AI ARACI: Remove.bg</b>\n\nNe yapar: Görsellerden otomatik arka plan temizleme.\nÜcretsiz plan: Düşük çözünürlüklü sınırsız indirme.\n\n📋 <b>Örnek Komut:</b>\n<code>Görseli yükle ve 'Remove Background' butonuna bas.</code>"
-    },
-    {
-      "topic": "Magic Eraser",
-      "url": "https://www.magiceraser.io",
-      "hook": "Fotoğraflardaki istenmeyen nesneleri saniyeler içinde yok edin",
-      "solution": "Görsellerden kişi veya nesneleri dokuyu bozmadan siler.",
-      "ig_caption": "Fotoğrafınızdaki o kalabalığı veya çöp kutusunu hemen silin.\n\n📌 3 Hazır Komut:\n1) Arka plandaki yabancı kişiyi sil.\n2) Masanın üzerindeki kabloları temizle.\n3) Duvardaki çatlağı yok et.\n\n💾 Kaybetmemek için kaydet, link için yoruma AI yaz!\n#yapayzeka #aiaraçları #tasarım #fotoğraf #magiceraser",
-      "first_comment": "🔗 Doğrudan site linki ve tüm ücretsiz araç arşivimiz profildeki Telegram kanalımızda (t.me/aikisayol) sabitlendi! Linki DM'den almak için yoruma AI yazabilirsin ⚡",
-      "poll_q": "Bu aracı hangi işinde kullanırsın?",
-      "poll_opts": [
-        "Tatil Fotoğrafları",
-        "Ürün Çekimleri",
-        "Eski Fotoğraf Onarımı",
-        "Sosyal Medya"
-      ],
-      "tg_text": "☀️ <b>ÜCRETSİZ AI ARACI: Magic Eraser</b>\n\nNe yapar: Fotoğraflardan istenmeyen objeleri siler.\nÜcretsiz plan: Sınırsız düşük çözünürlüklü indirme.\n\n📋 <b>Örnek Komut:</b>\n<code>Silmek istediğin alanı fırça ile işaretle ve 'Erase' de.</code>"
-    },
-    {
-      "topic": "Consensus",
-      "url": "https://consensus.app",
-      "hook": "Bilimsel sorularınıza kanıta dayalı gerçek cevaplar veren motor",
-      "solution": "Sadece hakemli makaleleri tarayarak bilimsel yanıtlar üretir.",
-      "ig_caption": "Google'da kaybolmayın, bilimsel makalelerin özetine ulaşın.\n\n📌 3 Hazır Komut:\n1) Kafeinin odaklanma üzerindeki etkisi nedir?\n2) Egzersizin uyku kalitesine etkisini araştır.\n3) Uzaktan çalışmanın verimlilik üzerine etkileri nelerdir?\n\n💾 Kaybetmemek için kaydet, link için yoruma AI yaz!\n#yapayzeka #aiaraçları #bilim #araştırma #consensus",
-      "first_comment": "🔗 Doğrudan site linki ve tüm ücretsiz araç arşivimiz profildeki Telegram kanalımızda (t.me/aikisayol) sabitlendi! Linki DM'den almak için yoruma AI yazabilirsin ⚡",
-      "poll_q": "Bu aracı hangi işinde kullanırsın?",
-      "poll_opts": [
-        "Tez & Ödev",
-        "Sağlık & Beslenme",
-        "Teknoloji Trendleri",
-        "Genel Kültür"
-      ],
-      "tg_text": "☀️ <b>ÜCRETSİZ AI ARACI: Consensus</b>\n\nNe yapar: Bilimsel makalelerden doğrudan yanıtlar çeker.\nÜcretsiz plan: Aylık sınırlı arama hakkı.\n\n📋 <b>Örnek Komut:</b>\n<code>Does creatine improve cognitive function in elderly?</code>"
-    },
-    {
-      "topic": "Heuristica",
-      "url": "https://heuristica.it",
-      "hook": "Karmaşık konuları tek tıkla zihin haritasına dönüştüren site",
-      "solution": "Heuristica, araştırma sürecini görselleştirerek karmaşık bilgileri yapılandırılmış zihin haritalarına dönüştürür.",
-      "ig_caption": "Araştırma yaparken kaybolmaya son! Herhangi bir konuyu saniyeler içinde görsel bir haritaya dökün.\n\n📌 3 Hazır Komut:\n1) Kuantum fiziğinin temel prensiplerini haritalandır.\n2) Sürdürülebilir tarım tekniklerini görselleştir.\n3) Blokzincir teknolojisinin kullanım alanlarını listele.\n\n💾 Kaybetmemek için kaydet, link için yoruma AI yaz!\n#yapayzeka #aiaraçları #verimlilik #araştırma #öğrenme",
-      "first_comment": "🔗 Doğrudan site linki ve tüm ücretsiz araç arşivimiz profildeki Telegram kanalımızda (t.me/aikisayol) sabitlendi! Linki DM'den almak için yoruma AI yazabilirsin ⚡",
-      "poll_q": "Bu aracı hangi işinde kullanırsın?",
-      "poll_opts": [
-        "Okul & Araştırma",
-        "İş Planlama",
-        "İçerik Stratejisi",
-        "Merak ettim deneyeceğim"
-      ],
-      "tg_text": "☀️ <b>ÜCRETSİZ AI ARACI: Heuristica</b>\n\nNe yapar: Araştırma konularını AI destekli zihin haritalarına (Mind Map) dönüştürür.\nÜcretsiz plan: Günlük limitli ücretsiz kullanım mevcuttur.\n\n📋 <b>Örnek Komut:</b>\n<code>E-ticaret pazarlama stratejilerini dallara ayırarak açıkla.</code>"
-    },
-    {
-      "topic": "MagicSchool AI",
-      "url": "https://www.magicschool.ai",
-      "hook": "Öğretmen ve eğitmenlerin tüm iş yükünü bitiren platform",
-      "solution": "Ders planından sınav hazırlamaya kadar 50'den fazla eğitim aracını tek çatıda toplar.",
-      "ig_caption": "Eğitimciler için devrim! Haftalık ders planını 10 saniyede hazırlayın.\n\n📌 3 Hazır Komut:\n1) 9. sınıf biyoloji dersi için sınav hazırla.\n2) 5. sınıflar için eğlenceli bir matematik oyunu kurgula.\n3) Veli toplantısı için bilgilendirme metni yaz.\n\n💾 Kaybetmemek için kaydet, link için yoruma AI yaz!\n#yapayzeka #eğitim #öğretmen #verimlilik #aiaraçları",
-      "first_comment": "🔗 Doğrudan site linki ve tüm ücretsiz araç arşivimiz profildeki Telegram kanalımızda (t.me/aikisayol) sabitlendi! Linki DM'den almak için yoruma AI yazabilirsin ⚡",
-      "poll_q": "Hangi eğitim aracı daha faydalı?",
-      "poll_opts": [
-        "Sınav Hazırlama",
-        "Ders Planı",
-        "Veli İletişimi",
-        "Hepsi"
-      ],
-      "tg_text": "☀️ <b>ÜCRETSİZ AI ARACI: MagicSchool AI</b>\n\nNe yapar: Öğretmenler için ders planı, rubrik ve sınav kağıdı oluşturur.\nÜcretsiz plan: Geniş kapsamlı ücretsiz sürümü mevcuttur.\n\n📋 <b>Örnek Komut:</b>\n<code>İklim değişikliği üzerine 10 soruluk çoktan seçmeli test oluştur.</code>"
-    },
-    {
-      "topic": "Tome",
-      "url": "https://tome.app",
-      "hook": "Tek cümleyle profesyonel hikaye ve sunum tasarlayan araç",
-      "solution": "Tome, metin girişlerinizi görsellerle desteklenmiş etkileyici sunum sayfalarına dönüştürür.",
-      "ig_caption": "Slaytlarla saatlerce uğraşmaya son! Konuyu yazın, görseller dahil sunumunuz hazır gelsin.\n\n📌 3 Hazır Komut:\n1) Yeni bir kahve dükkanı için iş planı sunumu.\n2) 2024 teknoloji trendleri raporu hazırla.\n3) Kişisel gelişim üzerine motivasyonel bir hikaye oluştur.\n\n💾 Kaybetmemek için kaydet, link için yoruma AI yaz!\n#yapayzeka #sunum #tasarım #girişimcilik #ai",
-      "first_comment": "🔗 Doğrudan site linki ve tüm ücretsiz araç arşivimiz profildeki Telegram kanalımızda (t.me/aikisayol) sabitlendi! Linki DM'den almak için yoruma AI yazabilirsin ⚡",
-      "poll_q": "Bu aracı hangi işinde kullanırsın?",
-      "poll_opts": [
-        "İş Sunumları",
-        "Ödev Sunumları",
-        "Yatırımcı Sunumu",
-        "Sadece deneyeceğim"
-      ],
-      "tg_text": "☀️ <b>ÜCRETSİZ AI ARACI: Tome</b>\n\nNe yapar: Metinden tam sayfa interaktif sunumlar ve hikayeler üretir.\nÜcretsiz plan: Başlangıç kredileri ile ücretsiz kullanım.\n\n📋 <b>Örnek Komut:</b>\n<code>Yapay zekanın geleceği hakkında 8 sayfalık bir sunum oluştur.</code>"
-    },
-    {
-      "topic": "Namelix",
-      "url": "https://namelix.com",
-      "hook": "Yeni markan için akılda kalıcı isimler bulan yapay zeka",
-      "solution": "Anahtar kelimelerinize göre profesyonel marka isimleri ve logo fikirleri üretir.",
-      "ig_caption": "İsim bulma sancısına son! Markanızın ruhunu yazın, yüzlerce seçenek arasından seçin.\n\n📌 3 Hazır Komut:\n1) Modern bir teknoloji ajansı için isim bul.\n2) Organik kozmetik markası için kısa isimler türet.\n3) Lüks bir saat markası için Latince kökenli isimler öner.\n\n💾 Kaybetmemek için kaydet, link için yoruma AI yaz!\n#yapayzeka #markalaşma #girişimcilik #logo #isim",
-      "first_comment": "🔗 Doğrudan site linki ve tüm ücretsiz araç arşivimiz profildeki Telegram kanalımızda (t.me/aikisayol) sabitlendi! Linki DM'den almak için yoruma AI yazabilirsin ⚡",
-      "poll_q": "Yeni bir marka kursan alanı ne olurdu?",
-      "poll_opts": [
-        "Teknoloji",
-        "Moda/Kozmetik",
-        "Gıda/Restoran",
-        "Danışmanlık"
-      ],
-      "tg_text": "☀️ <b>ÜCRETSİZ AI ARACI: Namelix</b>\n\nNe yapar: İşletmeniz için AI destekli marka ismi türetir.\nÜcretsiz plan: Tamamen ücretsiz.\n\n📋 <b>Örnek Komut:</b>\n<code>Yapay zeka ve otomasyon odaklı bir SaaS firması için isimler bul.</code>"
-    },
-    {
-      "topic": "Humata AI",
-      "url": "https://www.humata.ai",
-      "hook": "Yüzlerce sayfalık PDF'leri saniyeler içinde analiz eden asistan",
-      "solution": "Uzun dökümanları okumak yerine onlara soru sormanızı ve özet almanızı sağlar.",
-      "ig_caption": "Okumaktan yorulduğunuz o uzun raporları Humata'ya yükleyin, o size anlatsın.\n\n📌 3 Hazır Komut:\n1) Bu sözleşmedeki riskli maddeleri bul.\n2) Bu akademik makalenin sonuç kısmını özetle.\n3) Bu kullanım kılavuzundaki kurulum adımlarını listele.\n\n💾 Kaybetmemek için kaydet, link için yoruma AI yaz!\n#yapayzeka #verimlilik #pdf #çalışma #öğrenci",
-      "first_comment": "🔗 Doğrudan site linki ve tüm ücretsiz araç arşivimiz profildeki Telegram kanalımızda (t.me/aikisayol) sabitlendi! Linki DM'den almak için yoruma AI yazabilirsin ⚡",
-      "poll_q": "En çok hangi dökümanlarda zorlanıyorsun?",
-      "poll_opts": [
-        "Akademik Makaleler",
-        "Hukuki Sözleşmeler",
-        "Şirket Raporları",
-        "Kullanım Kılavuzları"
-      ],
-      "tg_text": "☀️ <b>ÜCRETSİZ AI ARACI: Humata AI</b>\n\nNe yapar: PDF dosyalarınızı analiz eder ve içerikle ilgili sorularınızı yanıtlar.\nÜcretsiz plan: Sayfa limitli ücretsiz kullanım.\n\n📋 <b>Örnek Komut:</b>\n<code>Bu dökümandaki en önemli 5 çıkarımı madde madde yaz.</code>"
+      "ig_caption": "Canlı internetten kaynak göstererek araştırma yapan ücretsiz yapay zeka: Perplexity AI ⚡\n\n📌 3 Hazır Araştırma Komutu:\n1) \"2026 yılındaki en güncel e-ticaret trendlerini kaynaklarıyla özetle.\"\n2) \"Bu iki ürünün teknik özelliklerini ve kullanıcı yorumlarını tabloda karşılaştır.\"\n3) \"Bu akademik konudaki son 1 yılın bilimsel makalelerini listele.\"\n\n💾 Kaybetmemek için kaydet, link için yoruma AI yaz!\n⚡ Yarınki yeni bölümü kaçırmamak için @aikisayol.ai profilini takip et.\n#yapayzeka #perplexity #aiaraçları #araştırma #teknoloji #aikisayol",
+      "first_comment": "🔗 Doğrudan site linki profildeki Telegram kanalımızda (t.me/aikisayol) sabitlendi! Linki DM'den almak için yoruma AI yaz ⚡",
+      "poll_q": "Araştırma yaparken hangisini daha çok kullanıyorsun?",
+      "poll_opts": ["Perplexity AI", "ChatGPT", "Gemini", "Klasik Google"],
+      "tg_text": "☀️ <b>ÜCRETSİZ AI ARACI: Perplexity AI</b>\n\nNe yapar: Canlı interneti tarar ve her bilginin yanına tıklanabilir kaynak linki koyar.\nÜcretsiz plan: Sınırsız hızlı arama + günlük Pro arama hakkı.\n\n📋 <b>Örnek Komut:</b>\n<code>Son 30 günde çıkan en popüler ücretsiz yapay zeka video araçlarını kaynaklarıyla karşılaştır.</code>"
     }
   ],
   "ogle": [
     {
-      "topic": "Feynman AI Öğrenme Komutu",
+      "topic": "Pareto 80/20 Hızlı Öğrenme Komutu",
       "url": "",
-      "hook": "Herhangi bir konuyu 5 dakikada öğreten gizli yapay zeka komutu",
-      "solution": "Karmaşık konuları sıfırdan benzetmelerle anlatır ve seni 3 soruyla test ederek kalıcı öğrenme sağlar.",
-      "ig_caption": "Herhangi bir konuyu, dersi veya yazılımı 5 dakikada mantığıyla kavramanı sağlayan Feynman AI prompt şablonu 🧠\n\n📌 Kopyala & Yapıştır Komut:\n1) \"Bana [KONU] konusunu hiç bilmeyen birine anlatır gibi en sade haliyle açıkla.\"\n2) \"Günlük hayattan 2 somut benzetme ver.\"\n3) \"Konuyu anlayıp anlamadığımı test etmek için bana 3 kısa soru sor ve cevaplarımı bekle.\"\n\n💾 Sınavda veya işte kullanmak için şimdi KAYDET!\n#yapayzeka #chatgpt #gemini #prompt #öğrenme",
+      "hook": "Herhangi bir konuyu 5 dakikada öğreten kopyala-yapıştır AI komutu",
+      "solution": "80/20 öğrenme komutuyla yeni bir beceriyi saatlerce video izlemeden kavra.",
+      "voice_scenes": [
+        "Yeni bir konuyu saatlerce video izlemeden beş dakikada öğrenmeni sağlayacak bir yapay zeka komutu var.",
+        "Konumuz Pareto öğrenme tekniği. Açıklamadaki komutu kopyalayıp ChatGPT veya Gemini'ye yapıştırman yeterli.",
+        "Kaybetmemek için videoyu kaydet ve yarınki yeni kısayolu kaçırmamak için takip etmeyi unutma."
+      ],
+      "ig_caption": "Herhangi bir konuyu 5 dakikada öğreten Pareto (80/20) yapay zeka komutu ⚡\n\n📌 Kopyala-Yapıştır Komut:\n\"Bana [KONU] konusunu sıfırdan öğret. Önce konunun %80'ini anlamamı sağlayacak en kritik %20'lik temel prensipleri maddeler halinde özetle. Ardından günlük hayattan somut bir benzetmeyle açıkla ve beni test etmek için 3 uygulamalı soru sor.\"\n\n💾 Kaybetmemek için kaydet!\n⚡ Yarınki yeni bölümü kaçırmamak için @aikisayol.ai profilini takip et.\n#yapayzeka #chatgpt #prompt #öğrenme #verimlilik #aikisayol",
       "first_comment": "📋 Komutu tek tıkla kopyalamak için profildeki Telegram kanalımıza (t.me/aikisayol) göz atabilirsin! Devamı için yoruma AI yaz ⚡",
-      "poll_q": "En çok hangi alanda hazır komut paylaşalım?",
-      "poll_opts": [
-        "İçerik & Sosyal Medya",
-        "Ders & Dil Öğrenme",
-        "E-Ticaret & Satış",
-        "Kodlama & Otomasyon"
-      ],
-      "tg_text": "🧠 <b>ÖĞLE KISAYOLU: Feynman AI Öğrenme Komutu</b>\n\nKarmaşık bir konuyu ezberlemeden 5 dakikada kavramak için bu şablonu ChatGPT veya Gemini'ye yapıştır:\n\n📋 <b>Kopyala & Yapıştır Prompt:</b>\n<code>Bana [KONU] konusunu hiç bilmeyen birine anlatır gibi en sade haliyle açıkla. Ardından günlük hayattan 2 somut benzetme ver. Son olarak konuyu gerçekten anlayıp anlamadığımı test etmek için bana 3 kısa soru sor; ben cevaplayana kadar doğru cevapları söyleme.</code>"
+      "poll_q": "Yarın öğle saatinde hangi alanda hazır komut gelsin?",
+      "poll_opts": ["İçerik Üretimi & Reels", "E-Ticaret & Satış", "Ders & Yabancı Dil", "Otomasyon & Kodlama"],
+      "tg_text": "🧠 <b>ÖĞLE KISAYOLU: Pareto 80/20 Hızlı Öğrenme Komutu</b>\n\n📋 <b>Kopyala & Yapıştır Prompt:</b>\n<code>Bana [KONU YAZ] konusunu sıfırdan öğret. Önce konunun %80'ini anlamamı sağlayacak en kritik %20'lik temel prensipleri maddeler halinde özetle. Ardından 12 yaşındaki birine anlatır gibi somut bir benzetmeyle açıkla ve beni test etmek için 3 uygulamalı soru sor.</code>"
     },
     {
-      "topic": "Mikro-Uzman Öğretmen",
+      "topic": "Viral Sosyal Medya Kanca Üretici Komutu",
       "url": "",
-      "hook": "Herhangi bir konuyu 5 dakikada öğreten uzman promptu",
-      "solution": "Karmaşık konuları seviyenize uygun şekilde parçalara ayırır.",
-      "ig_caption": "Öğrenme hızınızı 10 katına çıkaracak o özel komut.\n\n📌 Kopyala-Yapıştır Komutlar:\n1) [KONU] hakkında bana 10 yaşında birine anlatır gibi özet çıkar.\n2) Bu konudaki en kritik 3 kavramı açıkla.\n\n💾 Kaybetmemek için kaydet!\n#yapayzeka #chatgpt #öğrenme #eğitim",
-      "first_comment": "📋 Komutları tek tıkla kopyalamak için profildeki Telegram kanalımıza (t.me/aikisayol) göz atabilirsin! Devamı için yoruma AI yaz ⚡",
-      "poll_q": "En çok hangi alanda hazır komut gelsin?",
-      "poll_opts": [
-        "İçerik Üretimi",
-        "E-Ticaret & Satış",
-        "Ders & Dil Öğrenme",
-        "Kodlama & Otomasyon"
+      "hook": "İzleyiciyi ilk 2 saniyede ekrana kilitleyen başlık yazma komutu",
+      "solution": "Bu prompt ile videolarına ve gönderilerine yüksek tıklanma getiren 10 kanca başlık üret.",
+      "voice_scenes": [
+        "Videoların ilk iki saniyede geçiliyorsa sorun içerikte değil giriş cümlendedir.",
+        "Bu hazır yapay zeka komutuyla konuna özel merak uyandıran on farklı kanca başlığı saniyeler içinde üretebilirsin.",
+        "Komutu açıklamaya bıraktım. Kaydetmeyi unutma ve sonraki bölümü kaçırmamak için takip et."
       ],
-      "tg_text": "🧠 <b>ÖĞLE KISAYOLU: Mikro-Uzman Öğretmen</b>\n\n📋 <b>Kopyala & Yapıştır Prompt:</b>\n<code>Sen dünyanın en iyi öğretmenisin. [KONU] konusunu bana 5 dakikada anlayabileceğim şekilde, metaforlar kullanarak ve teknik terimlerden kaçınarak açıkla. Sonunda öğrenip öğrenmediğimi test etmek için bana 1 soru sor.</code>"
+      "ig_caption": "İzleyiciyi ilk 2 saniyede ekrana kilitleyen kanca başlık üretme komutu ⚡\n\n📌 Kopyala-Yapıştır Komut:\n\"Sen viral kısa video uzmanısın. [KONU] hakkında izleyiciyi ilk 2 saniyede durduracak 10 farklı kanca cümlesi yaz. Merak boşluğu, zaman tasarrufu ve somut sonuç psikolojisini kullan. Her cümle maksimum 8 kelime olsun.\"\n\n💾 Kaybetmemek için kaydet!\n⚡ Yarınki yeni bölümü kaçırmamak için @aikisayol.ai profilini takip et.\n#yapayzeka #içeriküretimi #prompt #sosyalmedya #reels #aikisayol",
+      "first_comment": "📋 Hazır komut arşivimiz profildeki Telegram kanalımızda (t.me/aikisayol) sabitlendi! Devamı için yoruma AI yaz ⚡",
+      "poll_q": "İçerik üretirken en çok nerede zorlanıyorsun?",
+      "poll_opts": ["Kanca Başlık Bulma", "Senaryo Yazma", "Video Kurgu", "Düzenli Paylaşım"],
+      "tg_text": "🧠 <b>ÖĞLE KISAYOLU: Viral Kanca Üretici Komut</b>\n\n📋 <b>Kopyala & Yapıştır Prompt:</b>\n<code>Sen viral kısa video uzmanısın. [KONU] hakkında izleyiciyi ilk 2 saniyede durduracak 10 farklı kanca cümlesi yaz. Merak boşluğu ve somut fayda psikolojisini kullan. Her cümle en fazla 8 kelime olsun.</code>"
     },
     {
-      "topic": "İkna Edici Satış Metni",
+      "topic": "Profesyonel E-Posta & Teklif Yazıcı Komut",
       "url": "",
-      "hook": "Okuyanı satın almaya zorlayan psikolojik satış metni promptu",
-      "solution": "PAS (Problem-Agitation-Solution) formülüyle metin yazar.",
-      "ig_caption": "Satışlarınızı artıracak profesyonel metin yazarı cebinizde.\n\n📌 Kopyala-Yapıştır Komutlar:\n1) [ÜRÜN] için aciliyet hissi yaratan bir metin yaz.\n2) Müşterinin en büyük korkusuna odaklanan bir giriş yap.\n\n💾 Kaybetmemek için kaydet!\n#yapayzeka #satış #pazarlama #copywriting",
-      "first_comment": "📋 Komutları tek tıkla kopyalamak için profildeki Telegram kanalımıza (t.me/aikisayol) göz atabilirsin! Devamı için yoruma AI yaz ⚡",
-      "poll_q": "En çok hangi alanda hazır komut gelsin?",
-      "poll_opts": [
-        "İçerik Üretimi",
-        "E-Ticaret & Satış",
-        "Ders & Dil Öğrenme",
-        "Kodlama & Otomasyon"
+      "hook": "Kaba taslak notlarını ikna edici iş teklifine çeviren AI komutu",
+      "solution": "Dağınık notlarını saniyeler içinde kurumsal ve ikna edici bir müşteri teklifine dönüştür.",
+      "voice_scenes": [
+        "Müşteriye veya yöneticiye mesaj yazarken dakikalarca cümle kurmaya uğraşmana gerek yok.",
+        "Açıklamadaki bu komutu yapıştırıp aklındakileri dağınık yazsan bile yapay zeka onu kusursuz bir teklife çeviriyor.",
+        "Kaybetmemek için videoyu kaydet ve yarınki kısayol için takip etmeyi unutma."
       ],
-      "tg_text": "🧠 <b>ÖĞLE KISAYOLU: İkna Edici Satış Metni</b>\n\n📋 <b>Kopyala & Yapıştır Prompt:</b>\n<code>PAS formülünü kullanarak [ÜRÜN/HİZMET] için bir satış metni yaz. Önce hedef kitlenin yaşadığı [PROBLEM]'i tanımla, sonra bu problemin çözülmezse yaratacağı stresi derinleştir (Agitation) ve son olarak mükemmel çözüm olarak ürünümü sun.</code>"
-    },
-    {
-      "topic": "Viral Tweet/Thread Dizisi",
-      "url": "",
-      "hook": "X (Twitter) üzerinde etkileşim rekoru kırdıracak flood promptu",
-      "solution": "Kancası güçlü ve okunabilirliği yüksek floodlar oluşturur.",
-      "ig_caption": "Düşüncelerinizi viral olma potansiyeli yüksek serilere dönüştürün.\n\n📌 Kopyala-Yapıştır Komutlar:\n1) [KONU] üzerine 5 tweetlik merak uyandıran bir seri yaz.\n2) İlk tweet mutlaka bir 'liste' vaadi içersin.\n\n💾 Kaybetmemek için kaydet!\n#yapayzeka #sosyalmedya #twitter #viral",
-      "first_comment": "📋 Komutları tek tıkla kopyalamak için profildeki Telegram kanalımıza (t.me/aikisayol) göz atabilirsin! Devamı için yoruma AI yaz ⚡",
-      "poll_q": "En çok hangi alanda hazır komut gelsin?",
-      "poll_opts": [
-        "İçerik Üretimi",
-        "E-Ticaret & Satış",
-        "Ders & Dil Öğrenme",
-        "Kodlama & Otomasyon"
-      ],
-      "tg_text": "🧠 <b>ÖĞLE KISAYOLU: Viral Tweet/Thread Dizisi</b>\n\n📋 <b>Kopyala & Yapıştır Prompt:</b>\n<code>[KONU] hakkında viral bir X thread'i oluştur. İlk tweet 'Hook' (Kanca) içermeli ve okuyucuyu durdurmalı. Diğer tweetler kısa, öz ve mermi maddeli olmalı. Son tweet bir soru ile etkileşim çağırmalı.</code>"
-    },
-    {
-      "topic": "Kritik Karar Analizi",
-      "url": "",
-      "hook": "Hata payını sıfırlayan 360 derece karar verme promptu",
-      "solution": "Kararınızı risk, fırsat ve uzun vade etkileriyle analiz eder.",
-      "ig_caption": "Hayatınızın en önemli kararlarını alırken yapay zekaya danışın.\n\n📌 Kopyala-Yapıştır Komutlar:\n1) [KARAR] durumunun gizli risklerini listele.\n2) Bu kararın 5 yıl sonraki etkileri ne olur?\n\n💾 Kaybetmemek için kaydet!\n#yapayzeka #kararverme #strateji #başarı",
-      "first_comment": "📋 Komutları tek tıkla kopyalamak için profildeki Telegram kanalımıza (t.me/aikisayol) göz atabilirsin! Devamı için yoruma AI yaz ⚡",
-      "poll_q": "En çok hangi alanda hazır komut gelsin?",
-      "poll_opts": [
-        "İçerik Üretimi",
-        "E-Ticaret & Satış",
-        "Ders & Dil Öğrenme",
-        "Kodlama & Otomasyon"
-      ],
-      "tg_text": "🧠 <b>ÖĞLE KISAYOLU: Kritik Karar Analizi</b>\n\n📋 <b>Kopyala & Yapıştır Prompt:</b>\n<code>Şu an [KARAR] aşamasındayım. Bana bu kararın 10-10-10 analizini yap: 10 dakika, 10 ay ve 10 yıl sonra bu karar beni nasıl etkileyecek? Ayrıca seçmediğim yolun 'fırsat maliyetini' açıkla.</code>"
-    },
-    {
-      "topic": "YouTube Video Scripti",
-      "url": "",
-      "hook": "İzlenme süresini artıran profesyonel video senaryo promptu",
-      "solution": "Giriş, gelişme ve CTA bölümleriyle tam senaryo hazırlar.",
-      "ig_caption": "YouTube kanalınız için profesyonel içerik planı cebinizde.\n\n📌 Kopyala-Yapıştır Komutlar:\n1) [KONU] hakkında 8 dakikalık video taslağı çıkar.\n2) Videonun ilk 15 saniyesi için 3 farklı kanca yaz.\n\n💾 Kaybetmemek için kaydet!\n#yapayzeka #youtube #içeriküretimi #senaryo",
-      "first_comment": "📋 Komutları tek tıkla kopyalamak için profildeki Telegram kanalımıza (t.me/aikisayol) göz atabilirsin! Devamı için yoruma AI yaz ⚡",
-      "poll_q": "En çok hangi alanda hazır komut gelsin?",
-      "poll_opts": [
-        "İçerik Üretimi",
-        "E-Ticaret & Satış",
-        "Ders & Dil Öğrenme",
-        "Kodlama & Otomasyon"
-      ],
-      "tg_text": "🧠 <b>ÖĞLE KISAYOLU: YouTube Video Scripti</b>\n\n📋 <b>Kopyala & Yapıştır Prompt:</b>\n<code>[KONU] hakkında bir YouTube video senaryosu yaz. Format şunları içermeli: 1. Merak uyandıran Hook, 2. Değer önerisi, 3. Adım adım anlatım, 4. İzleyiciyi abone olmaya yönlendiren doğal bir CTA. Dil samimi ve akıcı olsun.</code>"
-    },
-    {
-      "topic": "Stratejik Rakip Analizi",
-      "url": "",
-      "hook": "Rakiplerinin zayıf noktalarını tek komutla önüne seren prompt",
-      "solution": "Rakiplerinizin müşteri yorumlarını ve stratejilerini analiz ederek size açık kapıları gösterir.",
-      "ig_caption": "Sektörde öne geçmek için rakiplerini yapay zekaya analiz ettir! \n\n📌 Kopyala-Yapıştır Komutlar:\n1) [Sektör] alanındaki en büyük 3 rakibimin müşteri şikayetlerini analiz et ve çözüm öner.\n2) [Rakip Adı] markasının fiyatlandırma politikasındaki açıkları bul.\n\n💾 Kaybetmemek için kaydet!\n#yapayzeka #pazarlama #işstratejisi #rakipanalizi #chatgpt",
-      "first_comment": "📋 Komutları tek tıkla kopyalamak için profildeki Telegram kanalımıza (t.me/aikisayol) göz atabilirsin! Devamı için yoruma AI yaz ⚡",
-      "poll_q": "En çok hangi alanda hazır komut gelsin?",
-      "poll_opts": [
-        "İçerik Üretimi",
-        "E-Ticaret & Satış",
-        "Ders & Dil Öğrenme",
-        "Kodlama & Otomasyon"
-      ],
-      "tg_text": "🧠 <b>ÖĞLE KISAYOLU: Stratejik Rakip Analizi</b>\n\n📋 <b>Kopyala & Yapıştır Prompt:</b>\n<code>Sen bir kıdemli iş stratejistisin. [Sektör] sektöründe faaliyet gösteren [Rakip Adı] firmasının sunduğu hizmetleri ve kullanıcı geri bildirimlerini analiz et. Müşterilerin en çok yakındığı 3 noktayı belirle ve benim bu boşlukları doldurarak nasıl öne geçebileceğime dair bir eylem planı oluştur.</code>"
-    },
-    {
-      "topic": "Kusursuz İtiraz Karşılayıcı",
-      "url": "",
-      "hook": "Müşterinin 'Çok pahalı' demesini satışa döndüren formül",
-      "solution": "Satış sürecindeki en zorlu itirazları profesyonel ve ikna edici yanıtlara dönüştürür.",
-      "ig_caption": "Satış kapatma oranınızı artıracak o sihirli cümleler burada.\n\n📌 Kopyala-Yapıştır Komutlar:\n1) Müşteri 'Daha sonra düşüneceğim' dediğinde ne demeliyim?\n2) 'Bütçemiz buna uygun değil' itirazına 3 farklı yaklaşım yaz.\n\n💾 Kaybetmemek için kaydet!\n#yapayzeka #satış #ikna #pazarlama #girişimcilik",
-      "first_comment": "📋 Komutları tek tıkla kopyalamak için profildeki Telegram kanalımıza (t.me/aikisayol) göz atabilirsin! Devamı için yoruma AI yaz ⚡",
-      "poll_q": "Satışta en çok hangi itirazı alıyorsun?",
-      "poll_opts": [
-        "Çok pahalı",
-        "Düşünmem lazım",
-        "Rakipler daha ucuz",
-        "Şu an zamanı değil"
-      ],
-      "tg_text": "🧠 <b>ÖĞLE KISAYOLU: Kusursuz İtiraz Karşılayıcı</b>\n\n📋 <b>Kopyala & Yapıştır Prompt:</b>\n<code>Bir potansiyel müşteri [Ürün/Hizmet] için '[İtiraz Cümlesi]' dedi. Bu itirazı kırmadan, ürünün değerine odaklanan ve müşteriyi 'Evet' demeye yaklaştıran 3 farklı profesyonel yanıt taslağı oluştur.</code>"
-    },
-    {
-      "topic": "Viral Kanca Jeneratörü",
-      "url": "",
-      "hook": "Videonun izlenme süresini ikiye katlayan 10 kanca önerisi",
-      "solution": "Sosyal medya videolarınız için merak uyandıran giriş cümleleri hazırlar.",
-      "ig_caption": "İzlenmeyen videoların sebebi kötü kancalardır. İşte çözüm!\n\n📌 Kopyala-Yapıştır Komutlar:\n1) [Konu] hakkında merak uyandıran 5 kısa video başlığı yaz.\n2) 'Bunu biliyor muydunuz?' yerine kullanılabilecek 3 alternatif üret.\n\n💾 Kaybetmemek için kaydet!\n#yapayzeka #içeriküretimi #sosyalmedya #viral #reels",
-      "first_comment": "📋 Komutları tek tıkla kopyalamak için profildeki Telegram kanalımıza (t.me/aikisayol) göz atabilirsin! Devamı için yoruma AI yaz ⚡",
-      "poll_q": "En çok nerede izlenmek istersin?",
-      "poll_opts": [
-        "Instagram Reels",
-        "TikTok",
-        "YouTube Shorts",
-        "LinkedIn"
-      ],
-      "tg_text": "🧠 <b>ÖĞLE KISAYOLU: Viral Kanca Jeneratörü</b>\n\n📋 <b>Kopyala & Yapıştır Prompt:</b>\n<code>[Konu] hakkında bir kısa video hazırlıyorum. İzleyiciyi ilk 2 saniyede durduracak, negatif bir durumdan bahseden 3 ve pozitif bir vaat veren 3 olmak üzere toplam 6 farklı 'Hook' (kanca) cümlesi yaz.</code>"
-    },
-    {
-      "topic": "Akademik Dil Basitleştirici",
-      "url": "",
-      "hook": "En zor makaleleri 5 yaşındaki çocuğa anlatır gibi açıklar",
-      "solution": "Karmaşık terimleri ve ağır dili herkesin anlayabileceği basit bir seviyeye indirger.",
-      "ig_caption": "Öğrenmeyi kolaylaştırın! Ağır akademik metinleri saniyeler içinde sadeleştirin.\n\n📌 Kopyala-Yapıştır Komutlar:\n1) Bu paragrafı temel kavramları koruyarak basitleştir.\n2) [Konu] kavramını bir hikaye üzerinden anlat.\n\n💾 Kaybetmemek için kaydet!\n#yapayzeka #öğrenme #eğitim #kitap #çalışma",
-      "first_comment": "📋 Komutları tek tıkla kopyalamak için profildeki Telegram kanalımıza (t.me/aikisayol) göz atabilirsin! Devamı için yoruma AI yaz ⚡",
-      "poll_q": "Hangi konuyu anlamakta zorlanıyorsun?",
-      "poll_opts": [
-        "Teknoloji",
-        "Finans/Ekonomi",
-        "Felsefe",
-        "Bilim"
-      ],
-      "tg_text": "🧠 <b>ÖĞLE KISAYOLU: Akademik Dil Basitleştirici</b>\n\n📋 <b>Kopyala & Yapıştır Prompt:</b>\n<code>Aşağıdaki metni, konuya dair hiçbir bilgisi olmayan birine anlatıyormuş gibi, teknik terimlerden arındırarak ve günlük hayattan örnekler vererek yeniden yaz: [Metni Buraya Yapıştır]</code>"
-    },
-    {
-      "topic": "Zaman Yönetimi Denetçisi",
-      "url": "",
-      "hook": "Günlük iş listeni verimlilik canavarına dönüştüren analiz promptu",
-      "solution": "Görevlerinizi önceliklendirir ve gününüzü en verimli şekilde planlar.",
-      "ig_caption": "Meşgul olmayı değil, verimli olmayı seçin. Gününüzü AI planlasın.\n\n📌 Kopyala-Yapıştır Komutlar:\n1) Bugün yapmam gereken [İşler] listesini önem sırasına koy.\n2) Odaklanma sürelerimi de içeren bir günlük program hazırla.\n\n💾 Kaybetmemek için kaydet!\n#yapayzeka #verimlilik #zamyönetimi #planlama #başarı",
-      "first_comment": "📋 Komutları tek tıkla kopyalamak için profildeki Telegram kanalımıza (t.me/aikisayol) göz atabilirsin! Devamı için yoruma AI yaz ⚡",
-      "poll_q": "Günün en verimli saati hangisi?",
-      "poll_opts": [
-        "Sabah erken",
-        "Öğle arası",
-        "Akşam saatleri",
-        "Gece kuşu"
-      ],
-      "tg_text": "🧠 <b>ÖĞLE KISAYOLU: Zaman Yönetimi Denetçisi</b>\n\n📋 <b>Kopyala & Yapıştır Prompt:</b>\n<code>Bugün bitirmem gereken görevler şunlar: [Görev Listesi]. Bu görevleri Eisenhower Matrisi'ne göre sınıflandır, en yüksek enerji gerektiren işleri sabah saatlerine koy ve mola zamanlarını da içeren 09:00 - 18:00 arası bir program çıkar.</code>"
+      "ig_caption": "Dağınık notlarını ikna edici kurumsal teklife ve e-postaya çeviren AI komutu ⚡\n\n📌 Kopyala-Yapıştır Komut:\n\"Aşağıdaki dağınık notlarımı müşteriyi ikna edecek, net, güven veren ve harekete geçirici bir iş teklifi mesajına dönüştür. Gereksiz uzatmaları çıkar, madde işaretleri kullan ve net bir kapanış sorusu ekle: [NOTLARINI YAPIŞTIR]\"\n\n💾 Kaybetmemek için kaydet!\n⚡ Yarınki yeni bölümü kaçırmamak için @aikisayol.ai profilini takip et.\n#yapayzeka #işhayatı #prompt #verimlilik #chatgpt #aikisayol",
+      "first_comment": "📋 Komutları tek tıkla kopyalamak için Telegram kanalımıza (t.me/aikisayol) bekleriz! Devamı için yoruma AI yaz ⚡",
+      "poll_q": "İş hayatında yapay zekayı en çok ne için kullanıyorsun?",
+      "poll_opts": ["E-Posta & Teklif Yazma", "Excel & Veri Analizi", "Sunum Hazırlama", "Henüz Kullanmıyorum"],
+      "tg_text": "🧠 <b>ÖĞLE KISAYOLU: Kurumsal Teklif & E-Posta Komutu</b>\n\n📋 <b>Kopyala & Yapıştır Prompt:</b>\n<code>Aşağıdaki dağınık notlarımı müşteriyi ikna edecek, net, güven veren ve harekete geçirici bir iş teklifi mesajına dönüştür. Gereksiz uzatmaları çıkar ve net bir kapanış sorusu ekle: [NOTLAR]</code>"
     }
   ],
   "aksam": [
     {
-      "topic": "Leiapix",
-      "url": "https://www.leiapix.com",
-      "hook": "Sıradan fotoğrafları 3D derinlikli videolara dönüştüren araç",
-      "solution": "2D görsellere derinlik katarak hareketli animasyon yapar.",
-      "ig_caption": "Fotoğraflarınıza hayat verin ve derinlik katın.\n\n📌 3 Hazır Komut:\n1) Manzara fotoğrafına yatay hareket ekle.\n2) Portre fotoğrafında odak noktasını belirle.\n3) Animasyon hızını yavaşlatarak dramatik etki yarat.\n\n💾 Kaybetmeyi unutma, link için yoruma AI yaz!\n#yapayzeka #3d #leiapix #tasarım #animasyon",
-      "first_comment": "🔥 Bu aracın doğrudan bağlantısı ve kopyalanabilir promptları profildeki Telegram kanalımızda (t.me/aikisayol) sabitlendi! DM için yoruma AI yaz 👇",
-      "poll_q": "Bu tarz araçların devamı gelsin mi?",
-      "poll_opts": [
-        "Kesinlikle evet 🔥",
-        "Video araçları ağırlıklı olsun",
-        "Görsel/Tasarım ağırlıklı olsun",
-        "Hepsi harika"
+      "topic": "NotebookLM Google",
+      "url": "https://notebooklm.google.com",
+      "hook": "Yüklediğin PDF dosyasını Türkçe podcast yayınına çeviren ücretsiz AI",
+      "solution": "Google NotebookLM ile ders notlarını ve PDF'lerini iki sunucunun tartıştığı sese dönüştür.",
+      "voice_scenes": [
+        "Yüklediğin PDF dosyasını iki sunucunun tartıştığı gerçekçi bir Türkçe podcaste çeviren ücretsiz bir araç var.",
+        "Aracın adı Google NotebookLM. Kaynaklarını yüklüyorsun, uydurma bilgi olmadan özetleyip seslendiriyor.",
+        "Hazır komutları açıklamaya bıraktım. Kaydetmeyi unutma, yoruma AI yaz linki göndereyim ve takip et."
       ],
-      "tg_text": "🔥 <b>GÜNÜN VİRAL ARACI: Leiapix</b>\n\nNe yapar: Statik resimleri 3D derinlikli videolara çevirir.\n\n📋 <b>Örnek Komut:</b>\n<code>Görseli yükle ve 'Depth Map' ayarlarıyla derinliği özelleştir.</code>"
+      "ig_caption": "PDF dosyalarını ve YouTube videolarını Türkçe podcast yayınına çeviren ücretsiz Google aracı: NotebookLM ⚡\n\n📌 3 Hazır Kullanım Komutu:\n1) \"Yüklediğim tüm kaynaklardaki en kritik 5 maddeyi çıkar.\"\n2) \"Bu belgelerden sınavda çıkabilecek 10 soru ve cevabı hazırla.\"\n3) \"Kaynaklar arasındaki çelişkileri ve ortak noktaları tablolaştır.\"\n\n💾 Kaybetmemek için kaydet, link için yoruma AI yaz!\n⚡ Yarınki yeni bölümü kaçırmamak için @aikisayol.ai profilini takip et.\n#yapayzeka #notebooklm #googleai #aiaraçları #ücretsizai #aikisayol",
+      "first_comment": "🔥 NotebookLM doğrudan bağlantısı profildeki Telegram kanalımızda (t.me/aikisayol) sabitlendi! Linki DM'den almak için yoruma AI yaz 👇",
+      "poll_q": "NotebookLM'in sesli podcast özelliğini denedin mi?",
+      "poll_opts": ["Evet, efsane çalışıyor 🔥", "İlk defa duydum deneyeceğim", "Ders çalışırken kullanıyorum", "Sadece özet için kullanıyorum"],
+      "tg_text": "🔥 <b>GÜNÜN VİRAL ARACI: Google NotebookLM</b>\n\nNe yapar: PDF, web linki ve YouTube videolarını iki sunucunun tartıştığı Türkçe sesli özete dönüştürür.\n\n📋 <b>Örnek Komut:</b>\n<code>Yüklediğim bu kaynaklardaki en kritik 5 maddeyi çıkar ve bana 1 haftalık uygulama planı hazırla.</code>"
     },
     {
-      "topic": "Spline AI",
-      "url": "https://spline.design",
-      "hook": "Sadece yazarak 3D tasarımlar ve dünyalar oluşturun",
-      "solution": "Yapay zeka destekli kolay 3D modelleme aracıdır.",
-      "ig_caption": "3D tasarım öğrenmek hiç bu kadar kolay olmamıştı.\n\n📌 3 Hazır Komut:\n1) Yuvarlak köşeli modern bir koltuk tasarla.\n2) Parlak metalik bir küre oluştur.\n3) Hareketli bir 3D buton tasarımı yap.\n\n💾 Kaybetmeyi unutma, link için yoruma AI yaz!\n#yapayzeka #3d #tasarım #spline #teknoloji",
-      "first_comment": "🔥 Bu aracın doğrudan bağlantısı ve kopyalanabilir promptları profildeki Telegram kanalımızda (t.me/aikisayol) sabitlendi! DM için yoruma AI yaz 👇",
-      "poll_q": "Bu tarz araçların devamı gelsin mi?",
-      "poll_opts": [
-        "Kesinlikle evet 🔥",
-        "Video araçları ağırlıklı olsun",
-        "Görsel/Tasarım ağırlıklı olsun",
-        "Hepsi harika"
+      "topic": "Ideogram AI",
+      "url": "https://ideogram.ai",
+      "hook": "Görsellerin içine hatasız Türkçe yazı yazabilen ücretsiz AI tasarım aracı",
+      "solution": "Ideogram AI ile afiş, logo ve tişört tasarımlarına kusursuz tipografi ekle.",
+      "voice_scenes": [
+        "Diğer yapay zekaların aksine görsellerin içine hatasız yazı yazabilen ücretsiz bir tasarım aracı var.",
+        "Aracın adı Ideogram AI. Saniyeler içinde profesyonel poster, logo ve sosyal medya kapağı üretiyor.",
+        "Hazır komutları açıklamaya bıraktım. Kaydetmeyi unutma, yoruma AI yaz linki göndereyim ve takip et."
       ],
-      "tg_text": "🔥 <b>GÜNÜN VİRAL ARACI: Spline AI</b>\n\nNe yapar: Metin komutlarıyla 3D objeler ve sahneler üretir.\n\n📋 <b>Örnek Komut:</b>\n<code>Generate a 3D futuristic house with glass walls.</code>"
+      "ig_caption": "Görsellerin içine hatasız yazı ve logo yerleştirebilen ücretsiz tasarım aracı: Ideogram AI ⚡\n\n📌 3 Hazır Görsel Komutu:\n1) \"Minimalist kahve dükkanı logosu, ortasında net 'KAHVE ATÖLYESİ' yazısı.\"\n2) \"Koyu neon arka planda 'AI KISAYOL' yazılı fütüristik YouTube kapağı.\"\n3) \"Vintage poster tasarımı, üstünde net tipografiyle 'İSTANBUL' yazısı.\"\n\n💾 Kaybetmemek için kaydet, link için yoruma AI yaz!\n⚡ Yarınki yeni bölümü kaçırmamak için @aikisayol.ai profilini takip et.\n#yapayzeka #ideogram #tasarım #logo #aiaraçları #aikisayol",
+      "first_comment": "🔥 Ideogram AI doğrudan linki profildeki Telegram kanalımızda (t.me/aikisayol) sabitlendi! DM için yoruma AI yaz 👇",
+      "poll_q": "Görsel üretmek için en çok hangi aracı beğeniyorsun?",
+      "poll_opts": ["Ideogram AI", "Midjourney", "ChatGPT / DALL-E", "Canva AI"],
+      "tg_text": "🔥 <b>GÜNÜN VİRAL ARACI: Ideogram AI</b>\n\nNe yapar: Görsellerin içine harf hatası yapmadan profesyonel yazı, logo ve afiş tasarlar.\n\n📋 <b>Örnek Komut:</b>\n<code>Modern e-ticaret markası için siyah ve altın renklerde minimalist amblem logo tasarımı.</code>"
     },
     {
-      "topic": "Kyber",
-      "url": "https://kyber.ai",
-      "hook": "Müzik ritmine göre otomatik video klipler üreten AI",
-      "solution": "Yüklediğiniz müzik ve görselleri ritimle senkronize edilmiş sinematik videolara dönüştürür.",
-      "ig_caption": "Kendi müzik klibinizi çekmek hiç bu kadar kolay olmamıştı! Müziği yükle, tarzını seç, videon hazır.\n\n📌 3 Hazır Komut:\n1) Cyberpunk tarzında neon ışıklı bir şehir videosu.\n2) Yağlı boya tablosu stilinde doğa görüntüleri.\n3) 3D render tarzında fütüristik bir dans videosu.\n\n💾 Kaybetmeyi unutma, link için yoruma AI yaz!\n#yapayzeka #videoüretimi #müzik #klip #kyberai",
-      "first_comment": "🔥 Bu aracın doğrudan bağlantısı ve kopyalanabilir promptları profildeki Telegram kanalımızda (t.me/aikisayol) sabitlendi! DM için yoruma AI yaz 👇",
-      "poll_q": "Hangi video tarzı daha ilgi çekici?",
-      "poll_opts": [
-        "Cyberpunk/Neon",
-        "Anime/Çizim",
-        "Gerçekçi/Sinematik",
-        "Soyut/Art"
+      "topic": "Recraft AI",
+      "url": "https://www.recraft.ai",
+      "hook": "Tasarımcıların gizli tuttuğu vektörel SVG ve ikon üreten ücretsiz AI",
+      "solution": "Recraft AI ile kalitesi bozulmayan vektörel illüstrasyon, ikon seti ve mockup üret.",
+      "voice_scenes": [
+        "Profesyonel grafik tasarımcıların gizli tuttuğu, vektörel çizim üreten ücretsiz bir yapay zeka var.",
+        "Aracın adı Recraft AI. Yakınlaştırdıkça kalitesi bozulmayan SVG ikonlar ve marka setleri çıkarıyor.",
+        "Hazır komutları açıklamaya bıraktım. Kaydetmeyi unutma, yoruma AI yaz linki göndereyim ve takip et."
       ],
-      "tg_text": "🔥 <b>GÜNÜN VİRAL ARACI: Kyber AI</b>\n\nNe yapar: Müzik ve metin girdilerini yapay zeka animasyonlarına dönüştürür.\n\n📋 <b>Örnek Komut:</b>\n<code>Ethereal, dreamlike forest with glowing plants, cinematic lighting, 4k.</code>"
-    },
-    {
-      "topic": "Veed.io",
-      "url": "https://www.veed.io",
-      "hook": "Videolara tek tıkla viral altyazılar ve efektler ekleyin",
-      "solution": "Sosyal medya videolarınız için otomatik altyazı, stok video ve ses düzenleme sunar.",
-      "ig_caption": "Altyazı yazmakla vakit kaybetmeyin! Veed ile videolarınızı profesyonel seviyeye taşıyın.\n\n📌 3 Hazır Komut:\n1) Videodaki sesi otomatik olarak Türkçe altyazıya çevir.\n2) Videonun arka planına uygun telifsiz müzik ekle.\n3) Videoyu Instagram Reels formatına (9:16) göre kırp.\n\n💾 Kaybetmeyi unutma, link için yoruma AI yaz!\n#yapayzeka #videoedit #içeriküretici #veed #altyazı",
-      "first_comment": "🔥 Bu aracın doğrudan bağlantısı ve kopyalanabilir promptları profildeki Telegram kanalımızda (t.me/aikisayol) sabitlendi! DM için yoruma AI yaz 👇",
-      "poll_q": "Video düzenlerken en çok ne yoruyor?",
-      "poll_opts": [
-        "Altyazı Yazmak",
-        "Müzik Bulmak",
-        "Kesme/Biçme",
-        "Renk Ayarı"
-      ],
-      "tg_text": "🔥 <b>GÜNÜN VİRAL ARACI: Veed.io</b>\n\nNe yapar: Online video düzenleyici, özellikle AI altyazı özelliği çok güçlüdür.\n\n📋 <b>Örnek Komut:</b>\n<code>Otomatik altyazı oluştur ve 'Karaoke' stilini uygula.</code>"
-    },
-    {
-      "topic": "Skybox AI",
-      "url": "https://skybox.blockadelabs.com",
-      "hook": "Tek cümleyle 360 derece sanal dünyalar oluşturun",
-      "solution": "Yazdığınız metni içine girip gezebileceğiniz 360 derecelik panoramik dünyalara dönüştürür.",
-      "ig_caption": "Kendi Metaverse dünyanı saniyeler içinde tasarla! Oyun geliştiriciler ve tasarımcılar için devrim.\n\n📌 3 Hazır Komut:\n1) Mars üzerinde terk edilmiş bir uzay üssü.\n2) Orta çağ temalı bir pazar yeri.\n3) Su altında parlayan mercan kayalıkları.\n\n💾 Kaybetmeyi unutma, link için yoruma AI yaz!\n#yapayzeka #3d #tasarım #metaverse #skybox",
-      "first_comment": "🔥 Bu aracın doğrudan bağlantısı ve kopyalanabilir promptları profildeki Telegram kanalımızda (t.me/aikisayol) sabitlendi! DM için yoruma AI yaz 👇",
-      "poll_q": "Hangi dünyada gezmek isterdin?",
-      "poll_opts": [
-        "Geleceğin Şehri",
-        "Antik Mısır",
-        "Başka bir Gezegen",
-        "Fantezi Ormanı"
-      ],
-      "tg_text": "🔥 <b>GÜNÜN VİRAL ARACI: Skybox AI</b>\n\nNe yapar: Metinden 360 derece panoramik görseller ve çevreler üretir.\n\n📋 <b>Örnek Komut:</b>\n<code>Cyberpunk city street at night, heavy rain, neon signs, highly detailed.</code>"
-    },
-    {
-      "topic": "Mubert",
-      "url": "https://mubert.com",
-      "hook": "Videonun havasına göre telifsiz ve özgün müzik üretin",
-      "solution": "İçerik üreticileri için telif sorunu olmayan, AI yapımı müzikler sunar.",
-      "ig_caption": "Telif hakkı uyarısı almaya son! Videonuzun türünü yazın, müziği AI bestelesin.\n\n📌 3 Hazır Komut:\n1) YouTube vlogu için neşeli ve enerjik bir parça.\n2) Odaklanma videosu için lo-fi beat üret.\n3) Korku kısa filmi için gerilimli ambiyans müziği.\n\n💾 Kaybetmeyi unutma, link için yoruma AI yaz!\n#yapayzeka #müzik #telifsizmüzik #içeriküretimi #mubert",
-      "first_comment": "🔥 Bu aracın doğrudan bağlantısı ve kopyalanabilir promptları profildeki Telegram kanalımızda (t.me/aikisayol) sabitlendi! DM için yoruma AI yaz 👇",
-      "poll_q": "En çok hangi tarz müzik kullanıyorsun?",
-      "poll_opts": [
-        "Lo-Fi / Sakin",
-        "Enerjik / Hızlı",
-        "Kurumsal / Sade",
-        "Sinematik / Epik"
-      ],
-      "tg_text": "🔥 <b>GÜNÜN VİRAL ARACI: Mubert</b>\n\nNe yapar: Belirlenen tür ve ruh haline göre gerçek zamanlı AI müziği üretir.\n\n📋 <b>Örnek Komut:</b>\n<code>Cinematic, uplifting, corporate tech, 120 BPM.</code>"
-    },
-    {
-      "topic": "LeiaPix",
-      "url": "https://convert.leiapix.com",
-      "hook": "Sıradan fotoğrafları 3D derinlikli hareketli videolara dönüştürün",
-      "solution": "2D görsellerinize derinlik haritası ekleyerek onları büyüleyici animasyonlara çevirir.",
-      "ig_caption": "Fotoğraflarınız canlansın! Derinlik efektiyle görsellerinize profesyonel bir hava katın.\n\n📌 3 Hazır Komut:\n1) Yatay kamera hareketiyle derinlik ekle.\n2) Dairesel odaklanma efekti uygula.\n3) Animasyon hızını yavaşlatarak dramatik bir etki yarat.\n\n💾 Kaybetmeyi unutma, link için yoruma AI yaz!\n#yapayzeka #fotoğraf #3danimasyon #tasarım #leiapix",
-      "first_comment": "🔥 Bu aracın doğrudan bağlantısı ve kopyalanabilir promptları profildeki Telegram kanalımızda (t.me/aikisayol) sabitlendi! DM için yoruma AI yaz 👇",
-      "poll_q": "Bu efekti en çok nerede kullanırsın?",
-      "poll_opts": [
-        "Profil Fotoğrafı",
-        "Ürün Tanıtımı",
-        "Manzara Fotoğrafları",
-        "Dijital Sanat"
-      ],
-      "tg_text": "🔥 <b>GÜNÜN VİRAL ARACI: LeiaPix</b>\n\nNe yapar: Statik görselleri 'Depth Animation' (Derinlik Animasyonu) ile hareketlendirir.\n\n📋 <b>Örnek Komut:</b>\n<code>Animation style: Wide Circle, Motion Amplitude: 4.</code>"
+      "ig_caption": "Kalitesi hiç bozulmayan vektörel SVG çizim ve ikon seti üreten ücretsiz araç: Recraft AI ⚡\n\n📌 3 Hazır Tasarım Komutu:\n1) \"Mobil uygulama için aynı stilde 6 adet minimalist 3D finans ikonu.\"\n2) \"Web sitesi ana sayfası için modern vektörel teknoloji illüstrasyonu.\"\n3) \"Marka renklerime uygun sade ve ölçeklenebilir vektör logo.\"\n\n💾 Kaybetmemek için kaydet, link için yoruma AI yaz!\n⚡ Yarınki yeni bölümü kaçırmamak için @aikisayol.ai profilini takip et.\n#yapayzeka #recraft #grafiktasarım #aiaraçları #ücretsizai #aikisayol",
+      "first_comment": "🔥 Recraft AI doğrudan bağlantısı profildeki Telegram kanalımızda (t.me/aikisayol) sabitlendi! DM için yoruma AI yaz 👇",
+      "poll_q": "Tasarım yaparken en çok neye ihtiyacın oluyor?",
+      "poll_opts": ["Logo & Marka Kimliği", "Sosyal Medya Görseli", "İkon & İllüstrasyon", "Ürün Mockup"],
+      "tg_text": "🔥 <b>GÜNÜN VİRAL ARACI: Recraft AI</b>\n\nNe yapar: Sonsuz büyütülebilen vektörel SVG çizimler, tutarlı ikon setleri ve mockuplar üretir.\n\n📋 <b>Örnek Komut:</b>\n<code>Modern yapay zeka girişimi için koyu lacivert ve camgöbeği tonlarında vektörel illüstrasyon.</code>"
     }
   ]
 }
