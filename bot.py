@@ -1585,27 +1585,66 @@ def run_prepare_carousel():
     print(f"PREPARE CAROUSEL TAMAMLANDI -> {len(slide_files)} slayt hazırlandı.")
 
 
-def publish_instagram_carousel(slide_urls: list, caption: str, first_comment: str = "") -> str:
-    if not IG_USER_ID or not IG_ACCESS_TOKEN or len(slide_urls) < 2:
+def upload_binary_to_ig_resumable(local_path: str, media_type: str, caption: str = "", is_carousel_item: bool = False) -> str:
+    if not IG_USER_ID or not IG_ACCESS_TOKEN or not os.path.exists(local_path):
+        return ""
+
+    file_size = os.path.getsize(local_path)
+    create_url = f"https://graph.facebook.com/v21.0/{IG_USER_ID}/media"
+
+    data = {
+        "media_type": media_type,
+        "upload_type": "resumable",
+        "access_token": IG_ACCESS_TOKEN
+    }
+    if caption:
+        data["caption"] = caption[:2200]
+    if media_type == "REELS":
+        data["share_to_feed"] = "true"
+    if is_carousel_item:
+        data["is_carousel_item"] = "true"
+
+    res = HTTP.post(create_url, data=data, timeout=45)
+    if not res.ok:
+        print(f"IG Resumable konteyner oluşturma hatası ({media_type}):", res.text)
+        return ""
+
+    res_json = res.json()
+    creation_id = res_json.get("id", "")
+    upload_uri = res_json.get("uri", f"https://rupload.facebook.com/ig-api-upload/v21.0/{creation_id}")
+
+    if not creation_id:
+        return ""
+
+    with open(local_path, "rb") as f:
+        binary_data = f.read()
+
+    up_headers = {
+        "Authorization": f"OAuth {IG_ACCESS_TOKEN}",
+        "offset": "0",
+        "file_size": str(file_size),
+        "Content-Type": "application/octet-stream"
+    }
+    up_res = HTTP.post(upload_uri, headers=up_headers, data=binary_data, timeout=120)
+    if not up_res.ok:
+        print(f"IG Resumable dosya yükleme hatası ({local_path}):", up_res.status_code, up_res.text)
+        return ""
+
+    if not wait_for_ig_container(creation_id, max_wait_sec=120):
+        return ""
+
+    return creation_id
+
+
+def publish_instagram_carousel(slide_files: list, caption: str, first_comment: str = "") -> str:
+    if not IG_USER_ID or not IG_ACCESS_TOKEN or len(slide_files) < 2:
         return ""
 
     child_ids = []
-    for idx, surl in enumerate(slide_urls, 1):
-        wait_for_public_url_ready(surl, max_wait_sec=20)
-        res = HTTP.post(
-            f"https://graph.facebook.com/v21.0/{IG_USER_ID}/media",
-            data={
-                "image_url": surl,
-                "is_carousel_item": "true",
-                "access_token": IG_ACCESS_TOKEN
-            },
-            timeout=35
-        )
-        if not res.ok:
-            print(f"Carousel slayt {idx} konteyner hatası:", res.text)
-            return ""
-        cid = res.json().get("id", "")
-        if not cid or not wait_for_ig_container(cid, max_wait_sec=60):
+    for idx, sfile in enumerate(slide_files, 1):
+        cid = upload_binary_to_ig_resumable(sfile, media_type="IMAGE", is_carousel_item=True)
+        if not cid:
+            print(f"Carousel slayt {idx} yüklenemedi: {sfile}")
             return ""
         child_ids.append(cid)
 
@@ -1656,16 +1695,11 @@ def run_publish_carousel():
     caption = cdata.get("caption", "")
     tools = cdata.get("tools", [])
 
-    branch_name = os.environ.get("GITHUB_REF_NAME", "main").strip() or "main"
-    raw_base = f"https://raw.githubusercontent.com/{GITHUB_REPO}/{branch_name}"
-    ts = int(time.time())
-    slide_urls = [f"{raw_base}/{sf}?v={ts}" for sf in slide_files]
-
     first_comment = (
         "🔗 Listedeki 5 aracın doğrudan tıklanabilir linkleri profildeki Telegram kanalımızda (t.me/aikisayol) "
         "tek mesajda sabitlendi! Linkleri DM'den almak için yoruma AI yazabilirsin ⚡"
     )
-    media_id = publish_instagram_carousel(slide_urls, caption, first_comment=first_comment)
+    media_id = publish_instagram_carousel(slide_files, caption, first_comment=first_comment)
 
     tg_lines = ["🏆 <b>HAFTANIN EN İYİ 5 ÜCRETSİZ AI ARACI</b>\n"]
     for idx, t in enumerate(tools, 1):
@@ -1744,19 +1778,6 @@ def send_telegram_message(text: str, tool_url: str = "", pin_this: bool = False)
         except Exception as e:
             print("Telegram gönderim denemesi", attempt, "başarısız:", e)
             time.sleep(3)
-    return False
-
-
-def wait_for_public_url_ready(public_url: str, max_wait_sec: int = 25) -> bool:
-    start = time.time()
-    while time.time() - start < max_wait_sec:
-        try:
-            r = FAST_HTTP.head(public_url, timeout=6)
-            if r.ok and int(r.headers.get("Content-Length", "60000")) > 15000:
-                return True
-        except Exception:
-            pass
-        time.sleep(2)
     return False
 
 
@@ -2032,34 +2053,13 @@ def run_instagram_comment_auto_responder(max_replies: int = 20):
         print("IG Yorum Yanıtlayıcı hatası:", e)
 
 
-def publish_instagram_reels(video_public_url: str, caption: str, first_comment: str = "", cover_public_url: str = "") -> tuple:
-    if not IG_USER_ID or not IG_ACCESS_TOKEN:
-        print("Bilgi: Instagram bilgileri eksik, Reels paylaşımı atlandı.")
+def publish_instagram_reels_direct(local_video_path: str, caption: str, first_comment: str = "") -> tuple:
+    if not IG_USER_ID or not IG_ACCESS_TOKEN or not os.path.exists(local_video_path):
+        print("Bilgi: Instagram bilgileri veya video dosyası eksik, Reels paylaşımı atlandı.")
         return "", ""
-    wait_for_public_url_ready(video_public_url, max_wait_sec=25)
-    create_url = f"https://graph.facebook.com/v21.0/{IG_USER_ID}/media"
 
-    payload = {
-        "media_type": "REELS",
-        "video_url": video_public_url,
-        "caption": caption[:2200],
-        "share_to_feed": "true",
-        "access_token": IG_ACCESS_TOKEN
-    }
-    if cover_public_url and wait_for_public_url_ready(cover_public_url, max_wait_sec=12):
-        payload["cover_url"] = cover_public_url
-
-    res = HTTP.post(create_url, data=payload, timeout=45)
-    if not res.ok and "cover_url" in payload:
-        print("Kapak URL uyarısı, kapaksız devam ediliyor:", res.text)
-        payload.pop("cover_url", None)
-        res = HTTP.post(create_url, data=payload, timeout=45)
-
-    if not res.ok:
-        print("IG Reels konteyner oluşturma hatası:", res.text)
-        return "", ""
-    creation_id = res.json().get("id")
-    if not creation_id or not wait_for_ig_container(creation_id):
+    creation_id = upload_binary_to_ig_resumable(local_video_path, media_type="REELS", caption=caption)
+    if not creation_id:
         return "", ""
 
     pub_url = f"https://graph.facebook.com/v21.0/{IG_USER_ID}/media_publish"
@@ -2076,21 +2076,12 @@ def publish_instagram_reels(video_public_url: str, caption: str, first_comment: 
     return media_id, comment_id
 
 
-def publish_instagram_story(image_public_url: str) -> str:
-    if not IG_USER_ID or not IG_ACCESS_TOKEN:
+def publish_instagram_story_direct(local_image_path: str) -> str:
+    if not IG_USER_ID or not IG_ACCESS_TOKEN or not os.path.exists(local_image_path):
         return ""
-    wait_for_public_url_ready(image_public_url, max_wait_sec=15)
-    create_url = f"https://graph.facebook.com/v21.0/{IG_USER_ID}/media"
-    res = HTTP.post(create_url, data={
-        "media_type": "STORIES",
-        "image_url": image_public_url,
-        "access_token": IG_ACCESS_TOKEN
-    }, timeout=45)
-    if not res.ok:
-        print("IG Story konteyner oluşturma hatası:", res.text)
-        return ""
-    creation_id = res.json().get("id")
-    if not creation_id or not wait_for_ig_container(creation_id, max_wait_sec=60):
+
+    creation_id = upload_binary_to_ig_resumable(local_image_path, media_type="STORIES")
+    if not creation_id:
         return ""
 
     pub_url = f"https://graph.facebook.com/v21.0/{IG_USER_ID}/media_publish"
@@ -2726,18 +2717,10 @@ def run_publish(slot_name: str):
     first_comment = pending.get("first_comment", build_ig_first_comment(item))
 
     topic = item.get("topic", "AI Kısayol")
-    branch_name = os.environ.get("GITHUB_REF_NAME", "main").strip() or "main"
-    raw_base = f"https://raw.githubusercontent.com/{GITHUB_REPO}/{branch_name}"
-    cache_bust = int(time.time())
+    print(f"Instagram Resumable Upload başlatılıyor -> {reels_file} & {story_file}")
 
-    video_url = f"{raw_base}/{reels_file}?v={cache_bust}"
-    story_url = f"{raw_base}/{story_file}?v={cache_bust}"
-    cover_url = f"{raw_base}/{cover_file}?v={cache_bust}"
-
-    print(f"Instagram'a gonderilen benzersiz video URL: {video_url}")
-
-    ig_reels_id, ig_comment_id = publish_instagram_reels(video_url, ig_caption, first_comment, cover_public_url=cover_url)
-    ig_story_id = publish_instagram_story(story_url)
+    ig_reels_id, ig_comment_id = publish_instagram_reels_direct(reels_file, ig_caption, first_comment)
+    ig_story_id = publish_instagram_story_direct(story_file)
 
     tg_text = item.get("tg_text", f"⚡ <b>{html.escape(topic)}</b>\n\n{html.escape(item.get('solution', ''))}")
     tg_ok = send_telegram_message(tg_text, tool_url=tool_url, pin_this=(slot_name == "aksam"))
