@@ -6,7 +6,7 @@ on:
       slot:
         description: "Calisma modunu secin"
         required: true
-        default: "aksam"
+        default: "ogle"
         type: choice
         options:
           - sabah
@@ -33,6 +33,16 @@ jobs:
     steps:
       - name: Depoyu Cek
         uses: actions/checkout@v4
+
+      - name: Eski Kalinti Dosyalari Zorla Temizle
+        run: |
+          git config user.name "AI Kisayol Bot"
+          git config user.email "bot@aikisayol.ai"
+          git rm -f reels_output.mp4 story_output.jpg cover_output.jpg pending_post.json carousel_pending.json 2>/dev/null || true
+          if ! git diff --staged --quiet; then
+            git commit -m "chore: eski Tome AI kalinti dosyalari zorla silindi"
+            git push origin HEAD:"${{ github.ref_name }}"
+          fi
 
       - name: Zaman Dilimini Belirle
         id: vars
@@ -76,6 +86,7 @@ jobs:
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
           GITHUB_REPO: ${{ github.repository }}
+          GITHUB_REF_NAME: ${{ github.ref_name }}
         run: |
           if [ "${{ steps.vars.outputs.slot }}" = "carousel" ]; then
             python bot.py aksam prepare-carousel
@@ -88,12 +99,12 @@ jobs:
         run: |
           git config user.name "AI Kisayol Bot"
           git config user.email "bot@aikisayol.ai"
-          git add reels_output.mp4 story_output.jpg cover_output.jpg carousel_slide_*.jpg pin_*.jpg pending_post.json carousel_pending.json affiliate_links.json insights_summary.json kuyruk.json 2>/dev/null || true
+          git add reels_ep_*.mp4 story_ep_*.jpg cover_ep_*.jpg carousel_slide_*.jpg pin_*.jpg pending_post.json carousel_pending.json affiliate_links.json insights_summary.json kuyruk.json 2>/dev/null || true
           if ! git diff --staged --quiet; then
-            git commit -m "chore: medya kapak ve carousel gorselleri hazirlandi"
-            git pull -X ours --no-edit origin main || true
-            git push
-            sleep 5
+            git commit -m "chore: benzersiz medya kapak ve carousel gorselleri hazirlandi"
+            git pull --rebase origin "${{ github.ref_name }}" || true
+            git push origin HEAD:"${{ github.ref_name }}"
+            sleep 6
           fi
 
       - name: Instagram ve Telegram Yayinini Tamamla
@@ -106,6 +117,7 @@ jobs:
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
           GITHUB_REPO: ${{ github.repository }}
+          GITHUB_REF_NAME: ${{ github.ref_name }}
         run: |
           if [ "${{ steps.vars.outputs.slot }}" = "s4s" ]; then
             python bot.py aksam s4s
@@ -120,10 +132,10 @@ jobs:
         run: |
           git config user.name "AI Kisayol Bot"
           git config user.email "bot@aikisayol.ai"
+          git rm -f pending_post.json carousel_pending.json reels_ep_*.mp4 story_ep_*.jpg cover_ep_*.jpg 2>/dev/null || true
           git add kuyruk.json gecmis.txt gecmis_detay.json insights_summary.json ig_replied_comments.txt s4s_gecmis.txt s4s_raporlanan.txt 2>/dev/null || true
-          git rm -f pending_post.json carousel_pending.json 2>/dev/null || true
           if ! git diff --staged --quiet; then
             git commit -m "chore: yayin sonrasi kuyruk ve gecmis guncellendi"
-            git pull -X ours --no-edit origin main || true
-            git push
+            git pull --rebase origin "${{ github.ref_name }}" || true
+            git push origin HEAD:"${{ github.ref_name }}"
           fi
