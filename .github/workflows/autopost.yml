@@ -40,7 +40,7 @@ jobs:
           git config user.email "bot@aikisayol.ai"
           git rm -f reels_output.mp4 story_output.jpg cover_output.jpg pending_post.json carousel_pending.json 2>/dev/null || true
           if ! git diff --staged --quiet; then
-            git commit -m "chore: eski Tome AI kalinti dosyalari zorla silindi"
+            git commit -m "chore: eski kalinti dosyalari zorla silindi"
             git push origin HEAD:"${{ github.ref_name }}"
           fi
 
