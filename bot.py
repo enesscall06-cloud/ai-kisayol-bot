@@ -248,6 +248,57 @@ SLOT_TAGS = {
     "aksam": "VİRAL AI KISAYOLU"
 }
 
+FALLBACK_ITEMS = {
+    "sabah": {
+        "topic": "Napkin AI",
+        "url": "https://www.napkin.ai",
+        "hook": "Yazdığın metni saniyeler içinde profesyonel infografiğe çeviren site",
+        "solution": "Napkin AI ile ders notlarını ve iş metinlerini tek tıkla akış şemasına dönüştür.",
+        "voice_scenes": [
+            "Uzun metinleri saniyeler içinde profesyonel infografiklere çeviren ücretsiz bir yapay zeka çıktı.",
+            "Aracın adı Napkin AI. Metnini yapıştırıyorsun ve sana onlarca hazır diyagram tasarımı sunuyor.",
+            "Hazır komutları açıklamaya bıraktım. Kaydetmeyi unutma, yoruma AI yaz linki göndereyim ve sonraki bölümü kaçırmamak için takip et."
+        ],
+        "ig_caption": "Uzun metinleri tek tıkla profesyonel infografiklere dönüştüren ücretsiz araç: Napkin AI ⚡\n\n📌 3 Hazır Kullanım Komutu:\n1) \"Bu 5 adımlı iş sürecini oklarla ilerleyen bir diyagrama çevir.\"\n2) \"Bu ders özetini karşılaştırmalı tablo ve ikonlarla görselleştir.\"\n3) \"Sunumum için bu verileri modern bir zaman çizelgesi haline getir.\"\n\n💾 Kaybetmemek için kaydet, link için yoruma AI yaz!\n⚡ Yarınki yeni bölümü kaçırmamak için @aikisayol.ai profilini takip et.\n#yapayzeka #aiaraçları #tasarım #verimlilik #ücretsizai #aikisayol",
+        "first_comment": "🔗 Doğrudan site linki ve ücretsiz arşivimiz profildeki Telegram kanalımızda (t.me/aikisayol) sabitlendi! Linki DM'den almak için yoruma AI yazabilirsin ⚡",
+        "poll_q": "Napkin AI'yi en çok hangi işinde kullanırsın?",
+        "poll_opts": ["Sunum & İş Raporu", "İçerik & Sosyal Medya", "Ders Notu & Özet", "Merak ettim deneyeceğim"],
+        "tg_text": "☀️ <b>ÜCRETSİZ AI ARACI: Napkin AI</b>\n\nNe yapar: Metinleri tek tıkla düzenlenebilir infografik ve diyagramlara çevirir.\nÜcretsiz plan: Haftalık ücretsiz tasarım kredisi.\n\n📋 <b>Örnek Metin:</b>\n<code>Bir müşterinin web sitesine girişinden satın alma aşamasına kadar geçen 4 adımlı satış hunisi.</code>"
+    },
+    "ogle": {
+        "topic": "Pareto 80/20 Hızlı Öğrenme Komutu",
+        "url": "",
+        "hook": "Herhangi bir konuyu 5 dakikada öğreten kopyala-yapıştır AI komutu",
+        "solution": "80/20 öğrenme komutuyla yeni bir beceriyi saatlerce video izlemeden kavra.",
+        "voice_scenes": [
+            "Yeni bir konuyu saatlerce video izlemeden beş dakikada öğrenmeni sağlayacak bir yapay zeka komutu var.",
+            "Konumuz Pareto öğrenme tekniği. Açıklamadaki komutu kopyalayıp ChatGPT veya Gemini'ye yapıştırman yeterli.",
+            "Kaybetmemek için videoyu kaydet ve yarınki yeni kısayolu kaçırmamak için takip etmeyi unutma."
+        ],
+        "ig_caption": "Herhangi bir konuyu 5 dakikada öğreten Pareto (80/20) yapay zeka komutu ⚡\n\n📌 Kopyala-Yapıştır Komut:\n\"Bana [KONU] konusunu sıfırdan öğret. Önce konunun %80'ini anlamamı sağlayacak en kritik %20'lik temel prensipleri maddeler halinde özetle. Ardından günlük hayattan somut bir benzetmeyle açıkla ve beni test etmek için 3 uygulamalı soru sor.\"\n\n💾 Kaybetmemek için kaydet!\n⚡ Yarınki yeni bölümü kaçırmamak için @aikisayol.ai profilini takip et.\n#yapayzeka #chatgpt #prompt #öğrenme #verimlilik #aikisayol",
+        "first_comment": "📋 Komutu tek tıkla kopyalamak için profildeki Telegram kanalımıza (t.me/aikisayol) göz atabilirsin! Devamı için yoruma AI yaz ⚡",
+        "poll_q": "Yarın öğle saatinde hangi alanda hazır komut gelsin?",
+        "poll_opts": ["İçerik Üretimi & Reels", "E-Ticaret & Satış", "Ders & Yabancı Dil", "Otomasyon & Kodlama"],
+        "tg_text": "🧠 <b>ÖĞLE KISAYOLU: Pareto 80/20 Hızlı Öğrenme Komutu</b>\n\n📋 <b>Kopyala & Yapıştır Prompt:</b>\n<code>Bana [KONU YAZ] konusunu sıfırdan öğret. Önce konunun %80'ini anlamamı sağlayacak en kritik %20'lik temel prensipleri maddeler halinde özetle. Ardından 12 yaşındaki birine anlatır gibi somut bir benzetmeyle açıkla ve beni test etmek için 3 uygulamalı soru sor.</code>"
+    },
+    "aksam": {
+        "topic": "NotebookLM Google",
+        "url": "https://notebooklm.google.com",
+        "hook": "Yüklediğin PDF dosyasını Türkçe podcast yayınına çeviren ücretsiz AI",
+        "solution": "Google NotebookLM ile ders notlarını ve PDF'lerini iki sunucunun tartıştığı sese dönüştür.",
+        "voice_scenes": [
+            "Yüklediğin PDF dosyasını iki sunucunun tartıştığı gerçekçi bir Türkçe podcaste çeviren ücretsiz bir araç var.",
+            "Aracın adı Google NotebookLM. Kaynaklarını yüklüyorsun, uydurma bilgi olmadan özetleyip seslendiriyor.",
+            "Hazır komutları açıklamaya bıraktım. Kaydetmeyi unutma, yoruma AI yaz linki göndereyim ve takip et."
+        ],
+        "ig_caption": "PDF dosyalarını ve YouTube videolarını Türkçe podcast yayınına çeviren ücretsiz Google aracı: NotebookLM ⚡\n\n📌 3 Hazır Kullanım Komutu:\n1) \"Yüklediğim tüm kaynaklardaki en kritik 5 maddeyi çıkar.\"\n2) \"Bu belgelerden sınavda çıkabilecek 10 soru ve cevabı hazırla.\"\n3) \"Kaynaklar arasındaki çelişkileri ve ortak noktaları tablolaştır.\"\n\n💾 Kaybetmemek için kaydet, link için yoruma AI yaz!\n⚡ Yarınki yeni bölümü kaçırmamak için @aikisayol.ai profilini takip et.\n#yapayzeka #notebooklm #googleai #aiaraçları #ücretsizai #aikisayol",
+        "first_comment": "🔥 NotebookLM doğrudan bağlantısı profildeki Telegram kanalımızda (t.me/aikisayol) sabitlendi! Linki DM'den almak için yoruma AI yaz 👇",
+        "poll_q": "NotebookLM'in sesli podcast özelliğini denedin mi?",
+        "poll_opts": ["Evet, efsane çalışıyor 🔥", "İlk defa duydum deneyeceğim", "Ders çalışırken kullanıyorum", "Sadece özet için kullanıyorum"],
+        "tg_text": "🔥 <b>GÜNÜN VİRAL ARACI: Google NotebookLM</b>\n\nNe yapar: PDF, web linki ve YouTube videolarını iki sunucunun tartıştığı Türkçe sesli özete dönüştürür.\n\n📋 <b>Örnek Komut:</b>\n<code>Yüklediğim bu kaynaklardaki en kritik 5 maddeyi çıkar ve bana 1 haftalık uygulama planı hazırla.</code>"
+    }
+}
+
 
 def load_history_list(filepath: str = HISTORY_FILE) -> list:
     if not os.path.exists(filepath):
@@ -726,8 +777,11 @@ def peek_queue(slot_name: str) -> tuple:
     past_set = {p.lower().strip() for p in load_history_list(HISTORY_FILE)}
     items = data.get(slot_name, [])
 
-    # Daha once gecmis.txt'ye yazilmis ama kuyruktan dusmemis icerikleri otomatik temizle
-    cleaned_items = [it for it in items if it.get("topic", "").lower().strip() not in past_set]
+    cleaned_items = [
+        it for it in items
+        if it.get("topic", "").lower().strip() not in past_set
+        and "tome" not in it.get("topic", "").lower()
+    ]
     if len(cleaned_items) != len(items):
         data[slot_name] = cleaned_items
         with open(QUEUE_FILE, "w", encoding="utf-8") as f:
@@ -738,11 +792,14 @@ def peek_queue(slot_name: str) -> tuple:
         auto_refill_queue_if_low(min_threshold=5)
         with open(QUEUE_FILE, "r", encoding="utf-8") as f:
             data = json.load(f)
-        items = [it for it in data.get(slot_name, []) if it.get("topic", "").lower().strip() not in past_set]
+        items = [
+            it for it in data.get(slot_name, [])
+            if it.get("topic", "").lower().strip() not in past_set
+            and "tome" not in it.get("topic", "").lower()
+        ]
 
     if not items:
-        send_admin_alert("🚨 <b>Kuyruk Boşaldı!</b> " + html.escape(slot_name.upper()) + " için yeni içerik kalmadı.")
-        raise RuntimeError("UYARI: Kuyruk boşaldı -> " + slot_name)
+        return FALLBACK_ITEMS.get(slot_name, FALLBACK_ITEMS["sabah"]), 0
 
     return items[0], len(items) - 1
 
@@ -1599,7 +1656,8 @@ def run_publish_carousel():
     caption = cdata.get("caption", "")
     tools = cdata.get("tools", [])
 
-    raw_base = f"https://raw.githubusercontent.com/{GITHUB_REPO}/main"
+    branch_name = os.environ.get("GITHUB_REF_NAME", "main").strip() or "main"
+    raw_base = f"https://raw.githubusercontent.com/{GITHUB_REPO}/{branch_name}"
     ts = int(time.time())
     slide_urls = [f"{raw_base}/{sf}?v={ts}" for sf in slide_files]
 
@@ -2603,22 +2661,34 @@ def run_prepare(slot_name: str):
     ensure_pinned_showcase_covers()
 
     item, remaining = peek_queue(slot_name)
+    if "tome" in item.get("topic", "").lower() or "tome.app" in item.get("url", "").lower():
+        item = FALLBACK_ITEMS.get(slot_name, FALLBACK_ITEMS["sabah"])
+
     ep_num = get_next_episode_number()
+    ts_tag = int(time.time())
+
+    reels_file = f"reels_ep_{ep_num}_{ts_tag}.mp4"
+    story_file = f"story_ep_{ep_num}_{ts_tag}.jpg"
+    cover_file = f"cover_ep_{ep_num}_{ts_tag}.jpg"
+
     raw_url = extract_tool_url(item)
     monetized_url = resolve_monetized_url(raw_url, item.get("topic", ""))
     ig_caption = build_ig_caption(item, raw_url, ep_num)
     first_comment = build_ig_first_comment(item)
     theme = pick_dynamic_theme(slot_name, ep_num)
 
-    has_voice = create_high_retention_loop_reels(item, REELS_OUTPUT, slot_name, theme)
-    create_magazine_reels_cover(item, COVER_OUTPUT, theme)
-    create_autonomous_story_image(item, STORY_OUTPUT, slot_name, theme)
+    has_voice = create_high_retention_loop_reels(item, reels_file, slot_name, theme)
+    create_magazine_reels_cover(item, cover_file, theme)
+    create_autonomous_story_image(item, story_file, slot_name, theme)
 
     pending_payload = {
         "slot": slot_name,
         "episode": ep_num,
         "theme_name": theme["name"],
         "has_voice": has_voice,
+        "reels_file": reels_file,
+        "story_file": story_file,
+        "cover_file": cover_file,
         "item": item,
         "tool_url": monetized_url or raw_url,
         "raw_url": raw_url,
@@ -2629,37 +2699,42 @@ def run_prepare(slot_name: str):
     with open(PENDING_FILE, "w", encoding="utf-8") as f:
         json.dump(pending_payload, f, ensure_ascii=False, indent=2)
 
-    print(f"PREPARE TAMAMLANDI -> Bölüm #{ep_num} | Slot: {slot_name} | Tema: {theme['name']} | Erkek Ses: {has_voice} | Konu: {item.get('topic')} | Kalan: {remaining}")
+    print(f"PREPARE TAMAMLANDI -> Bölüm #{ep_num} | Dosya: {reels_file} | Konu: {item.get('topic')}")
 
 
 def run_publish(slot_name: str):
-    theme_name = "Dinamik"
-    has_voice = False
-    ep_num = get_next_episode_number()
-    if os.path.exists(PENDING_FILE):
-        with open(PENDING_FILE, "r", encoding="utf-8") as f:
-            pending = json.load(f)
-        item = pending["item"]
-        ep_num = pending.get("episode", ep_num)
-        theme_name = pending.get("theme_name", "Dinamik")
-        has_voice = pending.get("has_voice", False)
-        raw_url = pending.get("raw_url", extract_tool_url(item))
-        tool_url = pending.get("tool_url", resolve_monetized_url(raw_url, item.get("topic", "")))
-        ig_caption = pending.get("ig_caption", build_ig_caption(item, raw_url, ep_num))
-        first_comment = pending.get("first_comment", build_ig_first_comment(item))
-    else:
-        item, _ = peek_queue(slot_name)
-        raw_url = extract_tool_url(item)
-        tool_url = resolve_monetized_url(raw_url, item.get("topic", ""))
-        ig_caption = build_ig_caption(item, raw_url, ep_num)
-        first_comment = build_ig_first_comment(item)
+    if not os.path.exists(PENDING_FILE):
+        raise RuntimeError("HATA: pending_post.json bulunamadi, prepare adimi basarisiz olmus olabilir!")
+
+    with open(PENDING_FILE, "r", encoding="utf-8") as f:
+        pending = json.load(f)
+
+    item = pending["item"]
+    if "tome" in item.get("topic", "").lower() or "tome.app" in item.get("url", "").lower():
+        item = FALLBACK_ITEMS.get(slot_name, FALLBACK_ITEMS["sabah"])
+
+    ep_num = pending.get("episode", get_next_episode_number())
+    theme_name = pending.get("theme_name", "Dinamik")
+    has_voice = pending.get("has_voice", False)
+    reels_file = pending.get("reels_file", REELS_OUTPUT)
+    story_file = pending.get("story_file", STORY_OUTPUT)
+    cover_file = pending.get("cover_file", COVER_OUTPUT)
+
+    raw_url = pending.get("raw_url", extract_tool_url(item))
+    tool_url = pending.get("tool_url", resolve_monetized_url(raw_url, item.get("topic", "")))
+    ig_caption = pending.get("ig_caption", build_ig_caption(item, raw_url, ep_num))
+    first_comment = pending.get("first_comment", build_ig_first_comment(item))
 
     topic = item.get("topic", "AI Kısayol")
-    raw_base = f"https://raw.githubusercontent.com/{GITHUB_REPO}/main"
+    branch_name = os.environ.get("GITHUB_REF_NAME", "main").strip() or "main"
+    raw_base = f"https://raw.githubusercontent.com/{GITHUB_REPO}/{branch_name}"
     cache_bust = int(time.time())
-    video_url = f"{raw_base}/{REELS_OUTPUT}?v={cache_bust}"
-    story_url = f"{raw_base}/{STORY_OUTPUT}?v={cache_bust}"
-    cover_url = f"{raw_base}/{COVER_OUTPUT}?v={cache_bust}"
+
+    video_url = f"{raw_base}/{reels_file}?v={cache_bust}"
+    story_url = f"{raw_base}/{story_file}?v={cache_bust}"
+    cover_url = f"{raw_base}/{cover_file}?v={cache_bust}"
+
+    print(f"Instagram'a gonderilen benzersiz video URL: {video_url}")
 
     ig_reels_id, ig_comment_id = publish_instagram_reels(video_url, ig_caption, first_comment, cover_public_url=cover_url)
     ig_story_id = publish_instagram_story(story_url)
@@ -2675,8 +2750,12 @@ def run_publish(slot_name: str):
     save_to_history(item, tool_url=raw_url)
     commit_queue_pop(slot_name, published_topic=topic)
 
-    if os.path.exists(PENDING_FILE):
-        os.remove(PENDING_FILE)
+    for tmp_f in [PENDING_FILE, reels_file, story_file, cover_file]:
+        if os.path.exists(tmp_f):
+            try:
+                os.remove(tmp_f)
+            except Exception:
+                pass
 
     top_hooks = analyze_ig_insights_for_ai_learning()
     audio_label = "Erkek AI Ses + Efekt + Müzik" if has_voice else "Dinamik Müzik + Efekt"
