@@ -129,6 +129,7 @@ if CHANNEL_ID and not CHANNEL_ID.startswith("@") and not CHANNEL_ID.startswith("
 QUEUE_FILE = "kuyruk.json"
 HISTORY_FILE = "gecmis.txt"
 HISTORY_DETAIL_FILE = "gecmis_detay.json"
+EPISODE_COUNTER_FILE = "episode_counter.txt"
 INSIGHTS_FILE = "insights_summary.json"
 AFFILIATE_FILE = "affiliate_links.json"
 S4S_VISITED_FILE = "s4s_gecmis.txt"
@@ -259,7 +260,7 @@ FALLBACK_ITEMS = {
             "Aracın adı Napkin AI. Metnini yapıştırıyorsun ve sana onlarca hazır diyagram tasarımı sunuyor.",
             "Hazır komutları açıklamaya bıraktım. Kaydetmeyi unutma, yoruma AI yaz linki göndereyim ve sonraki bölümü kaçırmamak için takip et."
         ],
-        "ig_caption": "Uzun metinleri tek tıkla profesyonel infografiklere dönüştüren ücretsiz araç: Napkin AI ⚡\n\n📌 3 Hazır Kullanım Komutu:\n1) \"Bu 5 adımlı iş sürecini oklarla ilerleyen bir diyagrama çevir.\"\n2) \"Bu ders özetini karşılaştırmalı tablo ve ikonlarla görselleştir.\"\n3) \"Sunumum için bu verileri modern bir zaman çizelgesi haline getir.\"\n\n💾 Kaybetmemek için kaydet, link için yoruma AI yaz!\n⚡ Yarınki yeni bölümü kaçırmamak için @aikisayol.ai profilini takip et.\n#yapayzeka #aiaraçları #tasarım #verimlilik #ücretsizai #aikisayol",
+        "ig_caption": "Uzun metinleri tek tıkla profesyonel infografiklere dönüştüren ücretsiz araç: Napkin AI ⚡\n\n📌 3 Hazır Kullanım Komutu:\n1) \"Bu 5 adımlı iş sürecini oklarla ilerleyen bir diyagrama çevir.\"\n2) \"Bu ders özetini karşılaştırmalı tablo ve ikonlarla görselleştir.\"\n3) \"Sunumum için bu verileri modern bir zaman çizelgesi haline getir.\"\n\n💾 Kaybetmemek için kaydet, link için yoruma AI yaz!\n⚡ Yarınki yeni bölümü kaçırmamak için @aikisayol.ai profilini takip et.",
         "first_comment": "🔗 Doğrudan site linki ve ücretsiz arşivimiz profildeki Telegram kanalımızda (t.me/aikisayol) sabitlendi! Linki DM'den almak için yoruma AI yazabilirsin ⚡",
         "poll_q": "Napkin AI'yi en çok hangi işinde kullanırsın?",
         "poll_opts": ["Sunum & İş Raporu", "İçerik & Sosyal Medya", "Ders Notu & Özet", "Merak ettim deneyeceğim"],
@@ -275,7 +276,7 @@ FALLBACK_ITEMS = {
             "Konumuz Pareto öğrenme tekniği. Açıklamadaki komutu kopyalayıp ChatGPT veya Gemini'ye yapıştırman yeterli.",
             "Kaybetmemek için videoyu kaydet ve yarınki yeni kısayolu kaçırmamak için takip etmeyi unutma."
         ],
-        "ig_caption": "Herhangi bir konuyu 5 dakikada öğreten Pareto (80/20) yapay zeka komutu ⚡\n\n📌 Kopyala-Yapıştır Komut:\n\"Bana [KONU] konusunu sıfırdan öğret. Önce konunun %80'ini anlamamı sağlayacak en kritik %20'lik temel prensipleri maddeler halinde özetle. Ardından günlük hayattan somut bir benzetmeyle açıkla ve beni test etmek için 3 uygulamalı soru sor.\"\n\n💾 Kaybetmemek için kaydet!\n⚡ Yarınki yeni bölümü kaçırmamak için @aikisayol.ai profilini takip et.\n#yapayzeka #chatgpt #prompt #öğrenme #verimlilik #aikisayol",
+        "ig_caption": "Herhangi bir konuyu 5 dakikada öğreten Pareto (80/20) yapay zeka komutu ⚡\n\n📌 Kopyala-Yapıştır Komut:\n\"Bana [KONU] konusunu sıfırdan öğret. Önce konunun %80'ini anlamamı sağlayacak en kritik %20'lik temel prensipleri maddeler halinde özetle. Ardından günlük hayattan somut bir benzetmeyle açıkla ve beni test etmek için 3 uygulamalı soru sor.\"\n\n💾 Kaybetmemek için kaydet!\n⚡ Yarınki yeni bölümü kaçırmamak için @aikisayol.ai profilini takip et.",
         "first_comment": "📋 Komutu tek tıkla kopyalamak için profildeki Telegram kanalımıza (t.me/aikisayol) göz atabilirsin! Devamı için yoruma AI yaz ⚡",
         "poll_q": "Yarın öğle saatinde hangi alanda hazır komut gelsin?",
         "poll_opts": ["İçerik Üretimi & Reels", "E-Ticaret & Satış", "Ders & Yabancı Dil", "Otomasyon & Kodlama"],
@@ -291,7 +292,7 @@ FALLBACK_ITEMS = {
             "Aracın adı Google NotebookLM. Kaynaklarını yüklüyorsun, uydurma bilgi olmadan özetleyip seslendiriyor.",
             "Hazır komutları açıklamaya bıraktım. Kaydetmeyi unutma, yoruma AI yaz linki göndereyim ve takip et."
         ],
-        "ig_caption": "PDF dosyalarını ve YouTube videolarını Türkçe podcast yayınına çeviren ücretsiz Google aracı: NotebookLM ⚡\n\n📌 3 Hazır Kullanım Komutu:\n1) \"Yüklediğim tüm kaynaklardaki en kritik 5 maddeyi çıkar.\"\n2) \"Bu belgelerden sınavda çıkabilecek 10 soru ve cevabı hazırla.\"\n3) \"Kaynaklar arasındaki çelişkileri ve ortak noktaları tablolaştır.\"\n\n💾 Kaybetmemek için kaydet, link için yoruma AI yaz!\n⚡ Yarınki yeni bölümü kaçırmamak için @aikisayol.ai profilini takip et.\n#yapayzeka #notebooklm #googleai #aiaraçları #ücretsizai #aikisayol",
+        "ig_caption": "PDF dosyalarını ve YouTube videolarını Türkçe podcast yayınına çeviren ücretsiz Google aracı: NotebookLM ⚡\n\n📌 3 Hazır Kullanım Komutu:\n1) \"Yüklediğim tüm kaynaklardaki en kritik 5 maddeyi çıkar.\"\n2) \"Bu belgelerden sınavda çıkabilecek 10 soru ve cevabı hazırla.\"\n3) \"Kaynaklar arasındaki çelişkileri ve ortak noktaları tablolaştır.\"\n\n💾 Kaybetmemek için kaydet, link için yoruma AI yaz!\n⚡ Yarınki yeni bölümü kaçırmamak için @aikisayol.ai profilini takip et.",
         "first_comment": "🔥 NotebookLM doğrudan bağlantısı profildeki Telegram kanalımızda (t.me/aikisayol) sabitlendi! Linki DM'den almak için yoruma AI yaz 👇",
         "poll_q": "NotebookLM'in sesli podcast özelliğini denedin mi?",
         "poll_opts": ["Evet, efsane çalışıyor 🔥", "İlk defa duydum deneyeceğim", "Ders çalışırken kullanıyorum", "Sadece özet için kullanıyorum"],
@@ -307,13 +308,65 @@ def load_history_list(filepath: str = HISTORY_FILE) -> list:
         return [line.strip() for line in f if line.strip()]
 
 
+def load_past_domains() -> set:
+    domains = set()
+    if os.path.exists(HISTORY_DETAIL_FILE):
+        try:
+            with open(HISTORY_DETAIL_FILE, "r", encoding="utf-8") as f:
+                records = json.load(f)
+            for rec in records:
+                u = str(rec.get("url", "")).lower().strip()
+                if u:
+                    clean_d = re.sub(r"^https?://(www\.)?", "", u).split("/")[0].strip()
+                    if clean_d and len(clean_d) > 3:
+                        domains.add(clean_d)
+        except Exception:
+            pass
+    return domains
+
+
+def is_item_already_used(item: dict, past_topics_lower: set, past_domains: set) -> bool:
+    topic = str(item.get("topic", "")).lower().strip()
+    if not topic or "tome" in topic:
+        return True
+    if topic in past_topics_lower:
+        return True
+    for pt in past_topics_lower:
+        if len(pt) >= 5 and (pt in topic or topic in pt):
+            return True
+    url = str(item.get("url", "")).lower().strip()
+    if url:
+        clean_d = re.sub(r"^https?://(www\.)?", "", url).split("/")[0].strip()
+        if clean_d in past_domains or "tome.app" in clean_d:
+            return True
+    return False
+
+
 def get_next_episode_number() -> int:
+    if os.path.exists(EPISODE_COUNTER_FILE):
+        try:
+            with open(EPISODE_COUNTER_FILE, "r", encoding="utf-8") as f:
+                val = int(f.read().strip())
+                if val > 0:
+                    return val + 1
+        except Exception:
+            pass
     history = load_history_list(HISTORY_FILE)
-    return max(1, len(history) + 1)
+    return max(75, len(history) + 1)
+
+
+def save_episode_counter(ep_num: int):
+    try:
+        with open(EPISODE_COUNTER_FILE, "w", encoding="utf-8") as f:
+            f.write(str(int(ep_num)))
+    except Exception as e:
+        print("Bölüm sayacı kaydedilemedi:", e)
 
 
 def pick_dynamic_theme(slot_name: str, episode_num: int) -> dict:
-    palette = DYNAMIC_COLOR_PALETTES[episode_num % len(DYNAMIC_COLOR_PALETTES)].copy()
+    slot_offset = {"sabah": 0, "ogle": 3, "aksam": 5}.get(slot_name, 0)
+    idx = (episode_num + slot_offset) % len(DYNAMIC_COLOR_PALETTES)
+    palette = DYNAMIC_COLOR_PALETTES[idx].copy()
     base_tag = SLOT_TAGS.get(slot_name, "AI KISAYOL")
     palette["tag"] = f"BÖLÜM #{episode_num} • {base_tag}"
     palette["episode"] = episode_num
@@ -536,7 +589,7 @@ def auto_refill_queue_if_low(min_threshold: int = 3):
     for s in ["sabah", "ogle", "aksam"]:
         for it in data.get(s, []):
             past_topics.append(it.get("topic", ""))
-    past_str = ", ".join(list(dict.fromkeys([p for p in past_topics if p]))[-80:])
+    past_str = ", ".join(list(dict.fromkeys([p for p in past_topics if p]))[-120:])
     past_str = f"Tome AI, tome.app, {past_str}" if past_str else "Tome AI, tome.app"
 
     learning_instruction = ""
@@ -561,11 +614,11 @@ Aşağıdaki JSON şemasına birebir uyan Türkçe içerikler üret:
 
 KURALLAR:
 1. Sadece gerçekte var olan ve ücretsiz kullanımı bulunan AI sitelerini yaz (asla uydurma URL yazma ve Tome AI yazma).
-2. "hook" alanı maksimum 8 kelime olsun; site adını gizlesin ama SOMUT ÇIKTIYI söylesin (Örn: "Yüklediğin PDF dosyasını Türkçe podcaste çeviren ücretsiz site").
+2. "hook" alanı maksimum 8 kelime olsun; site adını gizlesin ama SOMUT ÇIKTIYI söylesin.
 3. "voice_scenes" alanı 3 elemanlı bir dizi olsun: Reels erkek dış seslendirmesi için akıcı, doğal, heyecan uyandıran 3 kısa cümle.
-4. "ig_caption" alanı Instagram açıklaması içindir: Aracın 1 cümlelik özetini, hemen altında kopyalanabilir 3 hazır kullanım komutunu (1, 2, 3), takip + kaydetme çağrısını ve 6 niş etiketi (#yapayzeka #aiaraçları vb.) içersin.
+4. "ig_caption" alanı Instagram açıklaması içindir: Aracın 1 cümlelik özetini, hemen altında kopyalanabilir 3 hazır kullanım komutunu (1, 2, 3), takip + kaydetme çağrısını içersin.
 5. "first_comment" alanı Instagram gönderisine atılacak ilk yorumdur: Merak uyandıran, yoruma "AI" yazmaya ve Telegram kanalına yönlendiren kısa bir cümle olsun.
-6. "tg_text" alanı Telegram HTML etiketleri (<b>, <code>, <i>) içersin; aracın ne yaptığını, ücretsiz limitini ve kopyalanabilir 1 örnek komutu versin.
+6. "tg_text" alanı Telegram HTML etiketleri (<b>, <code>, <i>) içersin.
 7. Yanıt olarak SADECE geçerli bir JSON nesnesi döndür.
 
 JSON FORMATI:
@@ -581,7 +634,7 @@ JSON FORMATI:
         "Aracın adı Araç Adı. Ne işe yaradığını anlatan doğal bir cümle.",
         "Hazır komutları açıklamaya bıraktım. Kaydetmeyi unutma, yoruma AI yaz linki hemen göndereyim ve sonraki bölümü kaçırmamak için takip et."
       ],
-      "ig_caption": "Açıklama özeti...\\n\\n📌 3 Hazır Komut:\\n1) ...\\n2) ...\\n3) ...\\n\\n💾 Kaybetmemek için kaydet, link için yoruma AI yaz!\\n⚡ Yarınki yeni bölümü kaçırmamak için @aikisayol.ai profilini takip et.\\n#yapayzeka #aiaraçları #verimlilik #teknoloji #ücretsizai #aikisayol",
+      "ig_caption": "Açıklama özeti...\\n\\n📌 3 Hazır Komut:\\n1) ...\\n2) ...\\n3) ...\\n\\n💾 Kaybetmemek için kaydet, link için yoruma AI yaz!\\n⚡ Yarınki yeni bölümü kaçırmamak için @aikisayol.ai profilini takip et.",
       "first_comment": "🔗 Doğrudan site linki ve tüm ücretsiz araç arşivimiz profildeki Telegram kanalımızda (t.me/aikisayol) sabitlendi! Linki DM'den almak için yoruma AI yazabilirsin ⚡",
       "poll_q": "Bu aracı hangi işinde kullanırsın?",
       "poll_opts": ["İçerik & Sosyal Medya", "Okul & Araştırma", "İş & Sunum", "Merak ettim deneyeceğim"],
@@ -599,7 +652,7 @@ JSON FORMATI:
         "Konumuz Prompt Başlığı. Tek yapman gereken açıklamadaki komutu kopyalayıp yapıştırmak.",
         "Kaybetmemek için videoyu kaydet ve sonraki bölümü kaçırmamak için takip etmeyi unutma."
       ],
-      "ig_caption": "Açıklama özeti...\\n\\n📌 Kopyala-Yapıştır Komutlar:\\n1) ...\\n2) ...\\n\\n💾 Kaybetmemek için kaydet!\\n⚡ Yarınki yeni bölümü kaçırmamak için @aikisayol.ai profilini takip et.\\n#yapayzeka #chatgpt #prompt #verimlilik #teknoloji #aikisayol",
+      "ig_caption": "Açıklama özeti...\\n\\n📌 Kopyala-Yapıştır Komutlar:\\n1) ...\\n2) ...\\n\\n💾 Kaybetmemek için kaydet!\\n⚡ Yarınki yeni bölümü kaçırmamak için @aikisayol.ai profilini takip et.",
       "first_comment": "📋 Komutları tek tıkla kopyalamak için profildeki Telegram kanalımıza (t.me/aikisayol) göz atabilirsin! Devamı için yoruma AI yaz ⚡",
       "poll_q": "En çok hangi alanda hazır komut gelsin?",
       "poll_opts": ["İçerik Üretimi", "E-Ticaret & Satış", "Ders & Dil Öğrenme", "Kodlama & Otomasyon"],
@@ -617,7 +670,7 @@ JSON FORMATI:
         "Aracın adı Viral Araç Adı. Tek tıkla saniyeler içinde profesyonel sonuç üretiyor.",
         "Linki mesaj kutuna göndermem için yoruma AI yaz ve yarınki bölümü kaçırmamak için takip et."
       ],
-      "ig_caption": "Açıklama özeti...\\n\\n📌 3 Hazır Komut:\\n1) ...\\n2) ...\\n3) ...\\n\\n💾 Kaydetmeyi unutma, link için yoruma AI yaz!\\n⚡ Yarınki yeni bölümü kaçırmamak için @aikisayol.ai profilini takip et.\\n#yapayzeka #aitools #teknoloji #viral #ücretsizai #aikisayol",
+      "ig_caption": "Açıklama özeti...\\n\\n📌 3 Hazır Komut:\\n1) ...\\n2) ...\\n3) ...\\n\\n💾 Kaydetmeyi unutma, link için yoruma AI yaz!\\n⚡ Yarınki yeni bölümü kaçırmamak için @aikisayol.ai profilini takip et.",
       "first_comment": "🔥 Bu aracın doğrudan bağlantısı ve kopyalanabilir promptları profildeki Telegram kanalımızda (t.me/aikisayol) sabitlendi! DM için yoruma AI yaz 👇",
       "poll_q": "Bu tarz araçların devamı gelsin mi?",
       "poll_opts": ["Kesinlikle evet 🔥", "Video araçları ağırlıklı olsun", "Görsel/Tasarım ağırlıklı olsun", "Hepsi harika"],
@@ -638,7 +691,7 @@ JSON FORMATI:
 
     for model_name in model_candidates:
         api_url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent?key={GEMINI_API_KEY}"
-        gen_config = {"responseMimeType": "application/json", "temperature": 0.7}
+        gen_config = {"responseMimeType": "application/json", "temperature": 0.85}
         if "2.5" in model_name or "3" in model_name:
             gen_config["thinkingConfig"] = {"thinkingBudget": 0}
 
@@ -670,6 +723,7 @@ JSON FORMATI:
         raw_text = re.sub(r"^```json\s*|\s*```$", "", raw_text, flags=re.MULTILINE).strip()
         generated = json.loads(raw_text)
         past_set = {p.lower().strip() for p in load_history_list(HISTORY_FILE)}
+        past_domains = load_past_domains()
 
         added_counts = []
         for s in ["sabah", "ogle", "aksam"]:
@@ -677,8 +731,7 @@ JSON FORMATI:
             if isinstance(new_items, list) and new_items:
                 filtered = [
                     it for it in new_items
-                    if it.get("topic", "").lower().strip() not in past_set
-                    and "tome" not in it.get("topic", "").lower()
+                    if not is_item_already_used(it, past_set, past_domains)
                 ]
                 data.setdefault(s, []).extend(filtered)
                 added_counts.append(f"{s.upper()}: +{len(filtered)}")
@@ -711,7 +764,7 @@ def fetch_tall_scrolling_screenshot(target_url: str, target_w: int = 859):
     if not target_url or Image is None:
         return None
     shot_url = f"https://s0.wp.com/mshots/v1/{quote(target_url, safe='')}?w=1280&h=2400"
-    headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AIKisayolBot/21.0"}
+    headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AIKisayolBot/22.0"}
 
     for _ in range(2):
         try:
@@ -775,12 +828,12 @@ def peek_queue(slot_name: str) -> tuple:
         data = json.load(f)
 
     past_set = {p.lower().strip() for p in load_history_list(HISTORY_FILE)}
+    past_domains = load_past_domains()
     items = data.get(slot_name, [])
 
     cleaned_items = [
         it for it in items
-        if it.get("topic", "").lower().strip() not in past_set
-        and "tome" not in it.get("topic", "").lower()
+        if not is_item_already_used(it, past_set, past_domains)
     ]
     if len(cleaned_items) != len(items):
         data[slot_name] = cleaned_items
@@ -794,8 +847,7 @@ def peek_queue(slot_name: str) -> tuple:
             data = json.load(f)
         items = [
             it for it in data.get(slot_name, [])
-            if it.get("topic", "").lower().strip() not in past_set
-            and "tome" not in it.get("topic", "").lower()
+            if not is_item_already_used(it, past_set, past_domains)
         ]
 
     if not items:
@@ -852,7 +904,7 @@ def save_to_history(item: dict, tool_url: str = ""):
         "solution": item.get("solution", ""),
         "url": tool_url or extract_tool_url(item)
     })
-    records = records[-120:]
+    records = records[-180:]
     with open(HISTORY_DETAIL_FILE, "w", encoding="utf-8") as f:
         json.dump(records, f, ensure_ascii=False, indent=2)
 
@@ -1138,8 +1190,8 @@ def ensure_pinned_showcase_covers():
         )
 
 
-async def _synthesize_edge_tts_async(spoken_text: str, output_path: str, voice: str = "tr-TR-AhmetNeural", rate: str = "+14%"):
-    communicate = EDGE_TTS.Communicate(spoken_text, voice, rate=rate)
+async def _synthesize_edge_tts_async(spoken_text: str, output_path: str, voice: str = "tr-TR-AhmetNeural", rate: str = "+10%"):
+    communicate = EDGE_TTS.Communicate(spoken_text, voice, rate=rate, pitch="-2Hz")
     await communicate.save(output_path)
 
 
@@ -1149,9 +1201,19 @@ def generate_turkish_male_voiceover(spoken_text: str, output_mp3: str) -> float:
     clean_spoken = clean_text_for_turkish_tts(spoken_text)
     if not clean_spoken:
         return 0.0
+    raw_mp3 = "raw_" + os.path.basename(output_mp3)
     try:
-        asyncio.run(_synthesize_edge_tts_async(clean_spoken, output_mp3, voice="tr-TR-AhmetNeural", rate="+14%"))
-        if os.path.exists(output_mp3) and os.path.getsize(output_mp3) > 1500:
+        asyncio.run(_synthesize_edge_tts_async(clean_spoken, raw_mp3, voice="tr-TR-AhmetNeural", rate="+10%"))
+        if os.path.exists(raw_mp3) and os.path.getsize(raw_mp3) > 1500:
+            trim_cmd = [
+                "ffmpeg", "-y", "-i", raw_mp3,
+                "-af", "silenceremove=start_periods=1:start_duration=0.05:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_duration=0.08:start_threshold=-45dB,areverse",
+                "-ar", "48000", "-b:a", "128k",
+                output_mp3
+            ]
+            subprocess.run(trim_cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            if os.path.exists(raw_mp3):
+                os.remove(raw_mp3)
             clip = AudioFileClip(output_mp3)
             dur = float(clip.duration)
             clip.close()
@@ -1189,7 +1251,7 @@ def synthesize_transition_sfx(duration_sec: float, scene_transitions: list, sfx_
 def fetch_automatic_background_track(duration_sec: float, scene_transitions: list, volume_scale: float = 0.18):
     candidates = AUTO_MUSIC_URLS[:]
     random.shuffle(candidates)
-    headers = {"User-Agent": "AIKisayolBot/21.0 (https://t.me/aikisayol)"}
+    headers = {"User-Agent": "AIKisayolBot/22.0 (https://t.me/aikisayol)"}
 
     sfx_clip = synthesize_transition_sfx(duration_sec, scene_transitions)
 
@@ -1233,15 +1295,6 @@ def fetch_automatic_background_track(duration_sec: float, scene_transitions: lis
 
 
 def transcode_to_instagram_reels_spec(raw_mp4: str, final_mp4: str):
-    """
-    Instagram Graph API (rupload & Reels) için resmi yayın standardına dönüştürür:
-    - 1080x1920 9:16 dikey çözünürlük
-    - 30 FPS sabit kare hızı (CFR)
-    - H.264 High@L4.0, closed GOP (-g 60 -sc_threshold 0), yuv420p
-    - VBR ~6 Mbps (Instagram maksimum sıkıştırma eşiğinin altında kristal netlik)
-    - AAC 48 kHz stereo 128 kbps
-    - Ses ve görüntü uzunluğunu -shortest ile milimetrik eşitler, moov atomunu başa alır (+faststart)
-    """
     cmd = [
         "ffmpeg", "-y",
         "-i", raw_mp4,
@@ -1311,8 +1364,8 @@ def create_high_retention_loop_reels(item: dict, output_video: str, slot_name: s
         v_dur = generate_turkish_male_voiceover(sc["voice"], voice_file)
         if v_dur > 0.3:
             has_voiceover = True
-            sdur = max(2.8, v_dur + 0.35)
-            v_clip = AudioFileClip(voice_file).set_start(elapsed).volumex(1.18)
+            sdur = max(2.6, v_dur + 0.20)
+            v_clip = AudioFileClip(voice_file).set_start(elapsed).volumex(1.22)
             voice_audio_clips.append(v_clip)
         else:
             sdur = 3.2
@@ -1385,7 +1438,7 @@ def create_high_retention_loop_reels(item: dict, output_video: str, slot_name: s
     else:
         final_visual = foreground_concat.set_duration(total_duration)
 
-    bg_vol = 0.16 if has_voiceover else 0.75
+    bg_vol = 0.14 if has_voiceover else 0.75
     bg_audio = fetch_automatic_background_track(total_duration, transition_times, volume_scale=bg_vol)
 
     if has_voiceover and voice_audio_clips and CompositeAudioClip is not None:
@@ -1409,7 +1462,7 @@ def create_high_retention_loop_reels(item: dict, output_video: str, slot_name: s
     transcode_to_instagram_reels_spec(raw_temp_video, output_video)
 
     print(
-        f"Reels oluşturuldu (IG Master Spec) -> Süre: {total_duration:.1f}s | Erkek Ses: {'Evet' if has_voiceover else 'Hayır'} | "
+        f"Reels oluşturuldu (IG Master Spec) -> Süre: {total_duration:.1f}s | Erkek Ses (0ms trim): {'Evet' if has_voiceover else 'Hayır'} | "
         f"Canlı Scroll: {'Evet' if has_live_scroll else 'Hayır'} | Pexels B-Roll: {'Evet' if has_video_broll else 'Hayır'}"
     )
     return has_voiceover
@@ -1617,11 +1670,13 @@ def run_prepare_carousel():
     )
     slide_files.append(last_file)
 
+    tr_tags = ["#yapayzeka", "#aiaraçları", "#ücretsizai", "#verimlilik", "#teknoloji", "#aikisayol"]
+    en_tags = random.sample(["#ai", "#aitools", "#artificialintelligence", "#productivity", "#aitips", "#automation"], 4)
     caption_lines.append(
         "\n💾 Bu listeyi kaybetmemek için şimdi KAYDET!\n"
         "💬 Yorumlara 'AI' yaz, tıklanabilir linkleri DM kutuna göndereyim.\n"
-        "⚡ Her gün yeni ücretsiz AI araçları için @aikisayol.ai profilini takip et!\n"
-        "#yapayzeka #aiaraçları #verimlilik #teknoloji #ücretsizai #aikisayol"
+        "⚡ Her gün yeni ücretsiz AI araçları için @aikisayol.ai profilini takip et!\n\n"
+        + " ".join(tr_tags[:5] + en_tags)
     )
 
     with open(CAROUSEL_PENDING_FILE, "w", encoding="utf-8") as f:
@@ -2144,11 +2199,12 @@ def publish_instagram_story_direct(local_image_path: str) -> str:
 
 
 def build_ig_caption(item: dict, tool_url: str, episode_num: int) -> str:
+    topic = item.get("topic", "AI Kısayol")
+    sol = item.get("solution", item.get("reels_cap", ""))
+
     if item.get("ig_caption"):
-        cap = item["ig_caption"].strip()
+        cap = re.sub(r"\n#[^\n]+$", "", item["ig_caption"].strip()).strip()
     else:
-        topic = item.get("topic", "AI Kısayol")
-        sol = item.get("solution", item.get("reels_cap", ""))
         cap = (
             f"⚡ BÖLÜM #{episode_num} | {topic} — {sol}\n\n"
             f"📌 Kullanım Adımları:\n"
@@ -2156,12 +2212,16 @@ def build_ig_caption(item: dict, tool_url: str, episode_num: int) -> str:
             f"2) İstediğin çıktıyı Türkçe yaz\n"
             f"3) Saniyeler içinde sonucu indir\n\n"
             f"💾 Kaybetmemek için şimdi KAYDET, doğrudan link için yoruma 'AI' yaz!\n"
-            f"🚀 Bölüm #{episode_num + 1}'i kaçırmamak için @aikisayol.ai profilini takip et.\n"
-            f"#yapayzeka #aiaraçları #teknoloji #verimlilik #ücretsizai #aikisayol"
+            f"🚀 Bölüm #{episode_num + 1}'i kaçırmamak için @aikisayol.ai profilini takip et."
         )
+
     if tool_url and tool_url not in cap:
         cap += f"\n\n🔗 Site: {tool_url.replace('https://', '').replace('http://', '').rstrip('/')}"
-    return cap
+
+    tr_tags = ["#yapayzeka", "#aiaraçları", "#ücretsizai", "#verimlilik", "#teknoloji", "#otomasyon", "#aikisayol"]
+    en_tags = random.sample(["#ai", "#aitools", "#artificialintelligence", "#productivity", "#aitips", "#automation", "#chatgpt"], 4)
+    all_tags = " ".join(tr_tags[:5] + en_tags)
+    return f"{cap}\n\n{all_tags}"
 
 
 def build_ig_first_comment(item: dict) -> str:
@@ -2779,6 +2839,7 @@ def run_publish(slot_name: str):
         send_telegram_poll(poll_q, poll_opts)
 
     save_to_history(item, tool_url=raw_url)
+    save_episode_counter(ep_num)
     commit_queue_pop(slot_name, published_topic=topic)
 
     for tmp_f in [PENDING_FILE, reels_file, story_file, cover_file]:
@@ -2789,7 +2850,7 @@ def run_publish(slot_name: str):
                 pass
 
     top_hooks = analyze_ig_insights_for_ai_learning()
-    audio_label = "Erkek AI Ses + Efekt + Müzik" if has_voice else "Dinamik Müzik + Efekt"
+    audio_label = "Erkek AI Ses (0ms) + Efekt + Müzik" if has_voice else "Dinamik Müzik + Efekt"
     ig_stats = fetch_ig_account_stats()
     report = (
         f"✅ <b>Yayın Tamamlandı (Bölüm #{ep_num} • {html.escape(slot_name.upper())} • {html.escape(theme_name)})</b>\n"
