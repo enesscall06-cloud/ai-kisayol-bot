@@ -1,141 +1,168 @@
-name: AI Kisayol Otonom Yayin
+name: AI Kisayol Autopost
 
 on:
+  schedule:
+    # Türkiye Saati (UTC+3) göre zamanlamalar:
+    # 08:30 TR = 05:30 UTC (Sabah)
+    - cron: '30 5 * * *'
+    # 12:45 TR = 09:45 UTC (Öğle)
+    - cron: '45 9 * * *'
+    # 19:30 TR = 16:30 UTC (Akşam Prime Time + S4S Avcısı)
+    - cron: '30 16 * * *'
+    # Pazar 14:00 TR = 11:00 UTC (Haftalık 5 AI Aracı Carousel)
+    - cron: '0 11 * * 0'
+    # Her 3 saatte bir Instagram yorum & DM yanıtlayıcı
+    - cron: '15 */3 * * *'
+
   workflow_dispatch:
     inputs:
       slot:
-        description: "Calisma modunu secin"
-        required: true
-        default: "ogle"
+        description: 'Çalıştırılacak slot (sabah, ogle, aksam)'
+        required: false
+        default: ''
         type: choice
         options:
+          - ''
           - sabah
           - ogle
           - aksam
+      mode:
+        description: 'Çalıştırma modu'
+        required: false
+        default: 'all'
+        type: choice
+        options:
+          - all
+          - prepare
+          - publish
           - carousel
+          - reply-comments
           - s4s
-  schedule:
-    # Turkiye saati 08:30 (UTC 05:30) - Sabah Reels + Story + Telegram
-    - cron: "30 5 * * *"
-    # Turkiye saati 12:45 (UTC 09:45) - Ogle Reels + Story + Telegram
-    - cron: "45 9 * * *"
-    # Turkiye saati 15:30 Carsamba ve Pazar (UTC 12:30) - Haftalik En Iyi 5 AI Carousel
-    - cron: "30 12 * * 0,3"
-    # Turkiye saati 20:30 (UTC 17:30) - Aksam Prime Time Reels + Story + Telegram + S4S
-    - cron: "30 17 * * *"
+          - pinned-covers
 
 permissions:
   contents: write
 
+concurrency:
+  group: ai-kisayol-autopost
+  cancel-in-progress: false
+
 jobs:
-  autopost:
+  run_bot:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    env:
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID }}
+      ADMIN_CHAT_ID: ${{ secrets.ADMIN_CHAT_ID }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+      IG_USER_ID: ${{ secrets.IG_USER_ID }}
+      IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+      GITHUB_REPO: ${{ github.repository }}
+
     steps:
-      - name: Depoyu Cek
+      - name: Repoyu Çek
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          token: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Eski Kalinti Dosyalari Zorla Temizle
-        run: |
-          git config user.name "AI Kisayol Bot"
-          git config user.email "bot@aikisayol.ai"
-          git rm -f reels_output.mp4 story_output.jpg cover_output.jpg pending_post.json carousel_pending.json 2>/dev/null || true
-          if ! git diff --staged --quiet; then
-            git commit -m "chore: eski kalinti dosyalari zorla silindi"
-            git push origin HEAD:"${{ github.ref_name }}"
-          fi
-
-      - name: Zaman Dilimini Belirle
-        id: vars
-        run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            SLOT="${{ github.event.inputs.slot }}"
-          elif [ "${{ github.event.schedule }}" = "30 5 * * *" ]; then
-            SLOT="sabah"
-          elif [ "${{ github.event.schedule }}" = "45 9 * * *" ]; then
-            SLOT="ogle"
-          elif [ "${{ github.event.schedule }}" = "30 12 * * 0,3" ]; then
-            SLOT="carousel"
-          else
-            SLOT="aksam"
-          fi
-          echo "slot=$SLOT" >> $GITHUB_OUTPUT
-
-      - name: Python Kur
+      - name: Python 3.11 Kur
         uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
+          python-version: '3.11'
+          cache: 'pip'
 
-      - name: Sistem Fontlari ve FFmpeg Kur
-        if: steps.vars.outputs.slot != 's4s'
+      - name: Sistem Paketleri (FFmpeg ve Türkçe Fontlar) Kur
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg fonts-montserrat fonts-dejavu-core
+          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core fonts-montserrat
 
-      - name: Python Paketlerini Kur
+      - name: Python Kütüphanelerini Kur
         run: |
-          pip install -q requests urllib3 numpy Pillow moviepy==1.0.3 edge-tts
+          python -m pip install --upgrade pip -q
+          pip install -q requests numpy pillow moviepy==1.0.3 edge-tts
 
-      - name: Medya Hazirla (Reels veya Carousel)
-        if: steps.vars.outputs.slot != 's4s'
-        env:
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID }}
-          ADMIN_CHAT_ID: ${{ secrets.ADMIN_CHAT_ID }}
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
-          IG_USER_ID: ${{ secrets.IG_USER_ID }}
-          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
-          GITHUB_REPO: ${{ github.repository }}
-          GITHUB_REF_NAME: ${{ github.ref_name }}
+      - name: Botu Çalıştır
         run: |
-          if [ "${{ steps.vars.outputs.slot }}" = "carousel" ]; then
-            python bot.py aksam prepare-carousel
+          EVENT_NAME="${{ github.event_name }}"
+          CRON_EXPR="${{ github.event.schedule }}"
+          INPUT_SLOT="${{ github.event.inputs.slot }}"
+          INPUT_MODE="${{ github.event.inputs.mode }}"
+
+          if [ "$EVENT_NAME" = "schedule" ]; then
+            if [ "$CRON_EXPR" = "30 5 * * *" ]; then
+              echo ">>> SABAH SLOTU ÇALIŞIYOR"
+              python bot.py sabah prepare
+              python bot.py sabah publish
+            elif [ "$CRON_EXPR" = "45 9 * * *" ]; then
+              echo ">>> ÖĞLE SLOTU ÇALIŞIYOR"
+              python bot.py ogle prepare
+              python bot.py ogle publish
+            elif [ "$CRON_EXPR" = "30 16 * * *" ]; then
+              echo ">>> AKŞAM SLOTU ÇALIŞIYOR"
+              python bot.py aksam prepare
+              python bot.py aksam publish
+            elif [ "$CRON_EXPR" = "0 11 * * 0" ]; then
+              echo ">>> HAFTALIK CAROUSEL ÇALIŞIYOR"
+              python bot.py aksam prepare-carousel
+              python bot.py aksam publish-carousel
+            elif [ "$CRON_EXPR" = "15 */3 * * *" ]; then
+              echo ">>> INSTAGRAM YORUM & DM YANITLAYICI ÇALIŞIYOR"
+              python bot.py aksam reply-comments
+            else
+              echo ">>> VARSAYILAN SLOT ÇALIŞIYOR"
+              python bot.py "" prepare
+              python bot.py "" publish
+            fi
           else
-            python bot.py "${{ steps.vars.outputs.slot }}" prepare
+            if [ "$INPUT_MODE" = "carousel" ]; then
+              python bot.py "${INPUT_SLOT:-aksam}" prepare-carousel
+              python bot.py "${INPUT_SLOT:-aksam}" publish-carousel
+            elif [ "$INPUT_MODE" = "prepare" ]; then
+              python bot.py "$INPUT_SLOT" prepare
+            elif [ "$INPUT_MODE" = "publish" ]; then
+              python bot.py "$INPUT_SLOT" publish
+            elif [ "$INPUT_MODE" = "reply-comments" ]; then
+              python bot.py "$INPUT_SLOT" reply-comments
+            elif [ "$INPUT_MODE" = "s4s" ]; then
+              python bot.py "$INPUT_SLOT" s4s
+            elif [ "$INPUT_MODE" = "pinned-covers" ]; then
+              python bot.py "$INPUT_SLOT" pinned-covers
+            else
+              python bot.py "$INPUT_SLOT" prepare
+              python bot.py "$INPUT_SLOT" publish
+            fi
           fi
 
-      - name: Uretilen Medya ve Kapaklari GitHub'a Yukle
-        if: steps.vars.outputs.slot != 's4s'
-        run: |
-          git config user.name "AI Kisayol Bot"
-          git config user.email "bot@aikisayol.ai"
-          git add reels_ep_*.mp4 story_ep_*.jpg cover_ep_*.jpg carousel_slide_*.jpg pin_*.jpg pending_post.json carousel_pending.json affiliate_links.json insights_summary.json kuyruk.json 2>/dev/null || true
-          if ! git diff --staged --quiet; then
-            git commit -m "chore: benzersiz medya kapak ve carousel gorselleri hazirlandi"
-            git pull --rebase origin "${{ github.ref_name }}" || true
-            git push origin HEAD:"${{ github.ref_name }}"
-            sleep 6
-          fi
-
-      - name: Instagram ve Telegram Yayinini Tamamla
-        env:
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID }}
-          ADMIN_CHAT_ID: ${{ secrets.ADMIN_CHAT_ID }}
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
-          IG_USER_ID: ${{ secrets.IG_USER_ID }}
-          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
-          GITHUB_REPO: ${{ github.repository }}
-          GITHUB_REF_NAME: ${{ github.ref_name }}
-        run: |
-          if [ "${{ steps.vars.outputs.slot }}" = "s4s" ]; then
-            python bot.py aksam s4s
-          elif [ "${{ steps.vars.outputs.slot }}" = "carousel" ]; then
-            python bot.py aksam publish-carousel
-          else
-            python bot.py "${{ steps.vars.outputs.slot }}" publish
-          fi
-
-      - name: Yayin Sonrasi Kayitlari Guncelle
+      - name: Tüm Durum Dosyalarını GitHub'a Kaydet
         if: always()
         run: |
-          git config user.name "AI Kisayol Bot"
+          git config user.name "ai-kisayol-bot"
           git config user.email "bot@aikisayol.ai"
-          git rm -f pending_post.json carousel_pending.json reels_ep_*.mp4 story_ep_*.jpg cover_ep_*.jpg 2>/dev/null || true
-          git add kuyruk.json gecmis.txt gecmis_detay.json insights_summary.json ig_replied_comments.txt s4s_gecmis.txt s4s_raporlanan.txt 2>/dev/null || true
-          if ! git diff --staged --quiet; then
-            git commit -m "chore: yayin sonrasi kuyruk ve gecmis guncellendi"
+
+          for f in \
+            episode_counter.txt \
+            kuyruk.json \
+            gecmis.txt \
+            gecmis_detay.json \
+            insights_summary.json \
+            affiliate_links.json \
+            ig_replied_comments.txt \
+            s4s_gecmis.txt \
+            s4s_raporlanan.txt
+          do
+            if [ -f "$f" ]; then
+              git add "$f"
+            fi
+          done
+
+          if git diff --cached --quiet; then
+            echo "Kaydedilecek yeni değişiklik yok."
+          else
+            git commit -m "chore: update bot state & episode counter [skip ci]"
             git pull --rebase origin "${{ github.ref_name }}" || true
-            git push origin HEAD:"${{ github.ref_name }}"
+            git push origin "HEAD:${{ github.ref_name }}"
           fi
