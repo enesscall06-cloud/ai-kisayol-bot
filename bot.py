@@ -342,17 +342,56 @@ def is_item_already_used(item: dict, past_topics_lower: set, past_domains: set) 
     return False
 
 
+def fetch_ig_media_count() -> int:
+    if not IG_USER_ID or not IG_ACCESS_TOKEN:
+        return 0
+    try:
+        res = HTTP.get(
+            f"https://graph.facebook.com/v21.0/{IG_USER_ID}",
+            params={"fields": "media_count", "access_token": IG_ACCESS_TOKEN},
+            timeout=12
+        )
+        if res.ok:
+            return int(res.json().get("media_count", 0) or 0)
+    except Exception:
+        pass
+    return 0
+
+
 def get_next_episode_number() -> int:
+    candidates = [75]
+
+    # 1) episode_counter.txt
     if os.path.exists(EPISODE_COUNTER_FILE):
         try:
             with open(EPISODE_COUNTER_FILE, "r", encoding="utf-8") as f:
                 val = int(f.read().strip())
                 if val > 0:
-                    return val + 1
+                    candidates.append(val + 1)
         except Exception:
             pass
-    history = load_history_list(HISTORY_FILE)
-    return max(75, len(history) + 1)
+
+    # 2) gecmis_detay.json içindeki en yüksek episode numarası
+    if os.path.exists(HISTORY_DETAIL_FILE):
+        try:
+            with open(HISTORY_DETAIL_FILE, "r", encoding="utf-8") as f:
+                records = json.load(f)
+            if isinstance(records, list):
+                for rec in records:
+                    ep = rec.get("episode")
+                    if ep and str(ep).isdigit():
+                        candidates.append(int(ep) + 1)
+        except Exception:
+            pass
+
+    # 3) Instagram hesabındaki gerçek gönderi sayısı (dosya silinse bile +1 garantisi)
+    ig_count = fetch_ig_media_count()
+    if ig_count > 0:
+        candidates.append(ig_count + 1)
+
+    next_ep = max(candidates)
+    print(f"Hesaplanan Bölüm Numarası: #{next_ep} (Adaylar: {candidates})")
+    return next_ep
 
 
 def save_episode_counter(ep_num: int):
@@ -882,7 +921,7 @@ def commit_queue_pop(slot_name: str, published_topic: str = ""):
     auto_refill_queue_if_low(min_threshold=3)
 
 
-def save_to_history(item: dict, tool_url: str = ""):
+def save_to_history(item: dict, tool_url: str = "", ep_num: int = 0):
     topic = item.get("topic", "AI Kısayol").strip()
     existing_history = {p.lower().strip() for p in load_history_list(HISTORY_FILE)}
     if topic.lower() not in existing_history:
@@ -897,13 +936,17 @@ def save_to_history(item: dict, tool_url: str = ""):
         except Exception:
             records = []
 
-    records.append({
+    rec = {
         "date": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
         "topic": topic,
         "hook": item.get("hook", ""),
         "solution": item.get("solution", ""),
         "url": tool_url or extract_tool_url(item)
-    })
+    }
+    if ep_num > 0:
+        rec["episode"] = int(ep_num)
+
+    records.append(rec)
     records = records[-180:]
     with open(HISTORY_DETAIL_FILE, "w", encoding="utf-8") as f:
         json.dump(records, f, ensure_ascii=False, indent=2)
@@ -2198,22 +2241,50 @@ def publish_instagram_story_direct(local_image_path: str) -> str:
     return pub_res.json().get("id", "")
 
 
+def extract_prompts_from_tg_text(tg_text: str) -> list:
+    if not tg_text:
+        return []
+    codes = re.findall(r"<code>(.*?)</code>", tg_text, flags=re.DOTALL | re.IGNORECASE)
+    cleaned = []
+    for c in codes:
+        txt = re.sub(r"<[^>]+>", "", html.unescape(c)).strip()
+        if len(txt) >= 12:
+            cleaned.append(txt)
+    return cleaned
+
+
 def build_ig_caption(item: dict, tool_url: str, episode_num: int) -> str:
     topic = item.get("topic", "AI Kısayol")
     sol = item.get("solution", item.get("reels_cap", ""))
 
+    # 1) Ana açıklama gövdesini al
     if item.get("ig_caption"):
         cap = re.sub(r"\n#[^\n]+$", "", item["ig_caption"].strip()).strip()
     else:
         cap = (
             f"⚡ BÖLÜM #{episode_num} | {topic} — {sol}\n\n"
-            f"📌 Kullanım Adımları:\n"
-            f"1) Tarayıcıdan ücretsiz aç\n"
-            f"2) İstediğin çıktıyı Türkçe yaz\n"
-            f"3) Saniyeler içinde sonucu indir\n\n"
             f"💾 Kaybetmemek için şimdi KAYDET, doğrudan link için yoruma 'AI' yaz!\n"
             f"🚀 Bölüm #{episode_num + 1}'i kaçırmamak için @aikisayol.ai profilini takip et."
         )
+
+    # 2) Açıklamada gerçek prompt/komut var mı kontrol et; yoksa OTOMATİK ekle!
+    has_prompt_in_cap = bool(
+        re.search(r"1[\)\.]\s*[\"“']|kopyala[- ]yapıştır|hazır\s+(?:kullanım\s+)?komut|örnek\s+komut", cap, flags=re.IGNORECASE)
+    )
+    if not has_prompt_in_cap:
+        tg_prompts = extract_prompts_from_tg_text(str(item.get("tg_text", "")))
+        if tg_prompts:
+            prompt_block = "\n\n📌 Hazır Kopyala-Yapıştır Komut:\n" + "\n".join(
+                f'{i}) "{p}"' for i, p in enumerate(tg_prompts[:3], 1)
+            )
+        else:
+            prompt_block = (
+                f"\n\n📌 {topic} İçin 3 Hazır Kullanım Komutu:\n"
+                f'1) "{topic} ile bana başlangıç seviyesinde adım adım bir uygulama planı hazırla."\n'
+                f'2) "{topic} kullanarak içerik üretim süremi yarıya indirecek 5 pratik ipucu ver."\n'
+                f'3) "Bu çıktıyı sosyal medyada paylaşabileceğim kısa ve dikkat çekici bir özet haline getir."'
+            )
+        cap = f"{cap}{prompt_block}"
 
     if tool_url and tool_url not in cap:
         cap += f"\n\n🔗 Site: {tool_url.replace('https://', '').replace('http://', '').rstrip('/')}"
@@ -2838,7 +2909,7 @@ def run_publish(slot_name: str):
     if poll_q and isinstance(poll_opts, list) and len(poll_opts) >= 2:
         send_telegram_poll(poll_q, poll_opts)
 
-    save_to_history(item, tool_url=raw_url)
+    save_to_history(item, tool_url=raw_url, ep_num=ep_num)
     save_episode_counter(ep_num)
     commit_queue_pop(slot_name, published_topic=topic)
 
