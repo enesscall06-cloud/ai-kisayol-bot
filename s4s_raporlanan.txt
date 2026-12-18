@@ -48,3 +48,11 @@ reklam
 filmler_paylasim
 kurallarabak
 evrimagaci
+arayistrglobal
+yildizbuse
+onayliadmin
+uzmancoin
+naevisone
+emoji_hayat
+webtekno
+borsa

@@ -73,3 +73,4 @@ Veed.io
 Napkin AI
 Pareto 80/20 Hızlı Öğrenme Komutu
 Viral Sosyal Medya Kanca Üretici Komutu
+Sora (OpenAI)

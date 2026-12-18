@@ -14,5 +14,13 @@
     "solution": "Bu prompt ile videolarına ve gönderilerine yüksek tıklanma getiren 10 kanca başlık üret.",
     "url": "",
     "episode": 81
+  },
+  {
+    "date": "2026-12-18",
+    "topic": "Sora (OpenAI)",
+    "hook": "Sadece metin yazarak gerçekçi sinematik videolar üretin",
+    "solution": "En gelişmiş yapay zeka video üretim modeli ile hayallerinizi gerçeğe dönüştürür.",
+    "url": "https://sora.com",
+    "episode": 82
   }
 ]
