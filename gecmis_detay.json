@@ -6,5 +6,13 @@
     "solution": "80/20 öğrenme komutuyla yeni bir beceriyi saatlerce video izlemeden kavra.",
     "url": "",
     "episode": 80
+  },
+  {
+    "date": "2026-12-18",
+    "topic": "Viral Sosyal Medya Kanca Üretici Komutu",
+    "hook": "İzleyiciyi ilk 2 saniyede ekrana kilitleyen başlık yazma komutu",
+    "solution": "Bu prompt ile videolarına ve gönderilerine yüksek tıklanma getiren 10 kanca başlık üret.",
+    "url": "",
+    "episode": 81
   }
 ]

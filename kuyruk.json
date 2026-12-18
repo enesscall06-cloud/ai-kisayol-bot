@@ -171,27 +171,6 @@
   ],
   "ogle": [
     {
-      "topic": "Viral Sosyal Medya Kanca Üretici Komutu",
-      "url": "",
-      "hook": "İzleyiciyi ilk 2 saniyede ekrana kilitleyen başlık yazma komutu",
-      "solution": "Bu prompt ile videolarına ve gönderilerine yüksek tıklanma getiren 10 kanca başlık üret.",
-      "voice_scenes": [
-        "Videoların ilk iki saniyede geçiliyorsa sorun içerikte değil giriş cümlendedir.",
-        "Bu hazır yapay zeka komutuyla konuna özel merak uyandıran on farklı kanca başlığı saniyeler içinde üretebilirsin.",
-        "Komutu açıklamaya bıraktım. Kaydetmeyi unutma ve sonraki bölümü kaçırmamak için takip et."
-      ],
-      "ig_caption": "İzleyiciyi ilk 2 saniyede ekrana kilitleyen kanca başlık üretme komutu ⚡\n\n📌 Kopyala-Yapıştır Komut:\n\"Sen viral kısa video uzmanısın. [KONU] hakkında izleyiciyi ilk 2 saniyede durduracak 10 farklı kanca cümlesi yaz. Merak boşluğu, zaman tasarrufu ve somut sonuç psikolojisini kullan. Her cümle maksimum 8 kelime olsun.\"\n\n💾 Kaybetmemek için kaydet!\n⚡ Yarınki yeni bölümü kaçırmamak için @aikisayol.ai profilini takip et.\n#yapayzeka #içeriküretimi #prompt #sosyalmedya #reels #aikisayol",
-      "first_comment": "📋 Hazır komut arşivimiz profildeki Telegram kanalımızda (t.me/aikisayol) sabitlendi! Devamı için yoruma AI yaz ⚡",
-      "poll_q": "İçerik üretirken en çok nerede zorlanıyorsun?",
-      "poll_opts": [
-        "Kanca Başlık Bulma",
-        "Senaryo Yazma",
-        "Video Kurgu",
-        "Düzenli Paylaşım"
-      ],
-      "tg_text": "🧠 <b>ÖĞLE KISAYOLU: Viral Kanca Üretici Komut</b>\n\n📋 <b>Kopyala & Yapıştır Prompt:</b>\n<code>Sen viral kısa video uzmanısın. [KONU] hakkında izleyiciyi ilk 2 saniyede durduracak 10 farklı kanca cümlesi yaz. Merak boşluğu ve somut fayda psikolojisini kullan. Her cümle en fazla 8 kelime olsun.</code>"
-    },
-    {
       "topic": "Profesyonel E-Posta & Teklif Yazıcı Komut",
       "url": "",
       "hook": "Kaba taslak notlarını ikna edici iş teklifine çeviren AI komutu",
