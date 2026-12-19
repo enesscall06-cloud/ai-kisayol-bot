@@ -38,5 +38,13 @@
     "solution": "Dağınık notlarını saniyeler içinde kurumsal ve ikna edici bir müşteri teklifine dönüştür.",
     "url": "",
     "episode": 84
+  },
+  {
+    "date": "2026-12-19",
+    "topic": "Flux.1",
+    "hook": "Midjourney kalitesinde görselleri tamamen ücretsiz ve hızlıca üretin",
+    "solution": "En yeni ve en güçlü açık kaynaklı görsel üretim modelidir.",
+    "url": "https://fal.ai/models/fal-ai/flux/schnell",
+    "episode": 85
   }
 ]

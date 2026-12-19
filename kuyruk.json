@@ -215,27 +215,6 @@
   ],
   "aksam": [
     {
-      "topic": "Flux.1",
-      "url": "https://fal.ai/models/fal-ai/flux/schnell",
-      "hook": "Midjourney kalitesinde görselleri tamamen ücretsiz ve hızlıca üretin",
-      "solution": "En yeni ve en güçlü açık kaynaklı görsel üretim modelidir.",
-      "voice_scenes": [
-        "Görsel üretiminde Midjourney'i tahtından eden yeni bir kral var.",
-        "Flux.1 hem metinleri görsele kusursuz işliyor hem de tamamen ücretsiz kullanılabiliyor.",
-        "Linki hemen almak için yoruma AI yaz ve takip etmeyi unutma."
-      ],
-      "ig_caption": "Metin yazma yeteneği ve gerçekçiliği ile rakiplerini geride bırakan Flux.1'i mutlaka denemelisiniz.\n\n📌 3 Hazır Komut:\n1) Elinde 'AI KISAYOL' yazan bir tabela tutan robot.\n2) 90'lar retro tarzında bir bilgisayar kurulumu.\n3) Hiper-gerçekçi bir portre çekimi.\n\n💾 Kaybetmeyi unutma, link için yoruma AI yaz!\n⚡ Yarınki yeni bölümü kaçırmamak için @aikisayol.ai profilini takip et.",
-      "first_comment": "🔥 Bu aracın doğrudan bağlantısı ve kopyalanabilir promptları profildeki Telegram kanalımızda (t.me/aikisayol) sabitlendi! DM için yoruma AI yaz 👇",
-      "poll_q": "Görsel üretiminde hangisini tercih ediyorsun?",
-      "poll_opts": [
-        "Midjourney",
-        "DALL-E 3",
-        "Flux.1",
-        "Stable Diffusion"
-      ],
-      "tg_text": "🔥 <b>GÜNÜN VİRAL ARACI: Flux.1 (Schnell)</b>\n\nNe yapar: Metinden inanılmaz gerçekçi ve detaylı görseller üretir.\n\n📋 <b>Örnek Komut:</b>\n<code>Cinematic shot of a futuristic library where books are made of light, 8k resolution, highly detailed.</code>"
-    },
-    {
       "topic": "Kyber AI",
       "url": "https://kyber.ai",
       "hook": "Müzik videolarınızı ve kliplerinizi yapay zeka ile canlandırın",

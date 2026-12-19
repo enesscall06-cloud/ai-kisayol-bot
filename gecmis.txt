@@ -76,3 +76,4 @@ Viral Sosyal Medya Kanca Üretici Komutu
 Sora (OpenAI)
 Pinpoint Google
 Profesyonel E-Posta & Teklif Yazıcı Komut
+Flux.1
