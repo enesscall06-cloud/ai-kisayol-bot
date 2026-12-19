@@ -1,69 +1,6 @@
 {
   "sabah": [
     {
-      "topic": "Napkin AI",
-      "url": "https://www.napkin.ai",
-      "hook": "Yazdığın metni saniyeler içinde profesyonel infografiğe çeviren site",
-      "solution": "Napkin AI ile ders notlarını ve iş metinlerini tek tıkla akış şemasına dönüştür.",
-      "voice_scenes": [
-        "Uzun metinleri saniyeler içinde profesyonel infografiklere çeviren ücretsiz bir yapay zeka çıktı.",
-        "Aracın adı Napkin AI. Metnini yapıştırıyorsun ve sana onlarca hazır diyagram tasarımı sunuyor.",
-        "Hazır komutları açıklamaya bıraktım. Kaydetmeyi unutma, yoruma AI yaz linki göndereyim ve sonraki bölümü kaçırmamak için takip et."
-      ],
-      "ig_caption": "Uzun metinleri tek tıkla profesyonel infografiklere dönüştüren ücretsiz araç: Napkin AI ⚡\n\n📌 3 Hazır Kullanım Komutu:\n1) \"Bu 5 adımlı iş sürecini oklarla ilerleyen bir diyagrama çevir.\"\n2) \"Bu ders özetini karşılaştırmalı tablo ve ikonlarla görselleştir.\"\n3) \"Sunumum için bu verileri modern bir zaman çizelgesi haline getir.\"\n\n💾 Kaybetmemek için kaydet, link için yoruma AI yaz!\n⚡ Yarınki yeni bölümü kaçırmamak için @aikisayol.ai profilini takip et.\n#yapayzeka #aiaraçları #tasarım #verimlilik #ücretsizai #aikisayol",
-      "first_comment": "🔗 Doğrudan site linki ve ücretsiz arşivimiz profildeki Telegram kanalımızda (t.me/aikisayol) sabitlendi! Linki DM'den almak için yoruma AI yazabilirsin ⚡",
-      "poll_q": "Napkin AI'yi en çok hangi işinde kullanırsın?",
-      "poll_opts": [
-        "Sunum & İş Raporu",
-        "İçerik & Sosyal Medya",
-        "Ders Notu & Özet",
-        "Merak ettim deneyeceğim"
-      ],
-      "tg_text": "☀️ <b>ÜCRETSİZ AI ARACI: Napkin AI</b>\n\nNe yapar: Metinleri tek tıkla düzenlenebilir infografik ve diyagramlara çevirir.\nÜcretsiz plan: Haftalık ücretsiz tasarım kredisi.\n\n📋 <b>Örnek Metin:</b>\n<code>Bir müşterinin web sitesine girişinden satın alma aşamasına kadar geçen 4 adımlı satış hunisi.</code>"
-    },
-    {
-      "topic": "Pinpoint Google",
-      "url": "https://journaliststudio.google.com/pinpoint",
-      "hook": "Yüzlerce PDF ve ses kaydını saniyeler içinde tarayan ücretsiz Google aracı",
-      "solution": "Google Pinpoint ile binlerce sayfa belge ve ses kaydı içinden aradığın bilgiyi anında bul.",
-      "voice_scenes": [
-        "Yüzlerce PDF dosyasını ve ses kaydını saniyeler içinde tarayıp özetleyen gizli bir Google aracı var.",
-        "Aracın adı Google Pinpoint. Belgelerini yüklüyorsun, sesleri bile yazıya döküp içinden bilgi çekiyor.",
-        "Hazır komutları açıklamaya bıraktım. Kaydetmeyi unutma, yoruma AI yaz linki hemen göndereyim ve takip etmeyi unutma."
-      ],
-      "ig_caption": "Yüzlerce PDF, görsel ve ses kaydını saniyeler içinde analiz eden ücretsiz Google aracı: Pinpoint ⚡\n\n📌 3 Hazır Kullanım Alanı:\n1) \"Tüm ses kayıtlarını otomatik yazıya dök ve isimleri listele.\"\n2) \"Yüklediğim 50 PDF içindeki tüm tarih ve tutarları çıkar.\"\n3) \"Taranmış eski belgelerdeki el yazılarını aranabilir metne çevir.\"\n\n💾 Kaybetmemek için kaydet, link için yoruma AI yaz!\n⚡ Yarınki yeni bölümü kaçırmamak için @aikisayol.ai profilini takip et.\n#yapayzeka #googleai #aiaraçları #verimlilik #teknoloji #aikisayol",
-      "first_comment": "🔗 Google Pinpoint doğrudan linki profildeki Telegram kanalımızda (t.me/aikisayol) sabitlendi! DM için yoruma AI yaz ⚡",
-      "poll_q": "Bu aracı hangi alanda kullanırsın?",
-      "poll_opts": [
-        "Tez & Akademik Araştırma",
-        "Toplantı Ses Kayıtları",
-        "Fatura & Belge Arşivi",
-        "Hukuk & Sözleşme İnceleme"
-      ],
-      "tg_text": "☀️ <b>ÜCRETSİZ AI ARACI: Google Pinpoint</b>\n\nNe yapar: Yüzlerce PDF, görsel ve ses kaydını aynı anda tarar, sesleri yazıya döker.\nÜcretsiz plan: Google hesabıyla tamamen ücretsiz.\n\n📋 <b>Kullanım İpucu:</b>\n<code>Ses kayıtlarını ve PDF dosyalarını tek klasörde yükleyip anahtar kelime araması yap.</code>"
-    },
-    {
-      "topic": "Perplexity AI",
-      "url": "https://www.perplexity.ai",
-      "hook": "Kaynak göstererek canlı internetten araştırma yapan ücretsiz AI motoru",
-      "solution": "Perplexity AI ile uydurma bilgi olmadan gerçek kaynaklarla saniyeler içinde araştırma yap.",
-      "voice_scenes": [
-        "Google aramalarını tarihe gömen ve her cevabın altına gerçek kaynak ekleyen ücretsiz bir yapay zeka var.",
-        "Aracın adı Perplexity AI. Canlı interneti tarayıp sana doğrulanmış özet rapor hazırlıyor.",
-        "Hazır komutları açıklamaya bıraktım. Kaydetmeyi unutma, yoruma AI yaz linki göndereyim ve takip et."
-      ],
-      "ig_caption": "Canlı internetten kaynak göstererek araştırma yapan ücretsiz yapay zeka: Perplexity AI ⚡\n\n📌 3 Hazır Araştırma Komutu:\n1) \"2026 yılındaki en güncel e-ticaret trendlerini kaynaklarıyla özetle.\"\n2) \"Bu iki ürünün teknik özelliklerini ve kullanıcı yorumlarını tabloda karşılaştır.\"\n3) \"Bu akademik konudaki son 1 yılın bilimsel makalelerini listele.\"\n\n💾 Kaybetmemek için kaydet, link için yoruma AI yaz!\n⚡ Yarınki yeni bölümü kaçırmamak için @aikisayol.ai profilini takip et.\n#yapayzeka #perplexity #aiaraçları #araştırma #teknoloji #aikisayol",
-      "first_comment": "🔗 Doğrudan site linki profildeki Telegram kanalımızda (t.me/aikisayol) sabitlendi! Linki DM'den almak için yoruma AI yaz ⚡",
-      "poll_q": "Araştırma yaparken hangisini daha çok kullanıyorsun?",
-      "poll_opts": [
-        "Perplexity AI",
-        "ChatGPT",
-        "Gemini",
-        "Klasik Google"
-      ],
-      "tg_text": "☀️ <b>ÜCRETSİZ AI ARACI: Perplexity AI</b>\n\nNe yapar: Canlı interneti tarar ve her bilginin yanına tıklanabilir kaynak linki koyar.\nÜcretsiz plan: Sınırsız hızlı arama + günlük Pro arama hakkı.\n\n📋 <b>Örnek Komut:</b>\n<code>Son 30 günde çıkan en popüler ücretsiz yapay zeka video araçlarını kaynaklarıyla karşılaştır.</code>"
-    },
-    {
       "topic": "Heuristica",
       "url": "https://www.heuristica.ai",
       "hook": "Karmaşık konuları tek tıkla zihin haritasına dönüştürün",
