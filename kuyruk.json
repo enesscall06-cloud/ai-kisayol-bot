@@ -108,27 +108,6 @@
   ],
   "ogle": [
     {
-      "topic": "Profesyonel E-Posta & Teklif Yazıcı Komut",
-      "url": "",
-      "hook": "Kaba taslak notlarını ikna edici iş teklifine çeviren AI komutu",
-      "solution": "Dağınık notlarını saniyeler içinde kurumsal ve ikna edici bir müşteri teklifine dönüştür.",
-      "voice_scenes": [
-        "Müşteriye veya yöneticiye mesaj yazarken dakikalarca cümle kurmaya uğraşmana gerek yok.",
-        "Açıklamadaki bu komutu yapıştırıp aklındakileri dağınık yazsan bile yapay zeka onu kusursuz bir teklife çeviriyor.",
-        "Kaybetmemek için videoyu kaydet ve yarınki kısayol için takip etmeyi unutma."
-      ],
-      "ig_caption": "Dağınık notlarını ikna edici kurumsal teklife ve e-postaya çeviren AI komutu ⚡\n\n📌 Kopyala-Yapıştır Komut:\n\"Aşağıdaki dağınık notlarımı müşteriyi ikna edecek, net, güven veren ve harekete geçirici bir iş teklifi mesajına dönüştür. Gereksiz uzatmaları çıkar, madde işaretleri kullan ve net bir kapanış sorusu ekle: [NOTLARINI YAPIŞTIR]\"\n\n💾 Kaybetmemek için kaydet!\n⚡ Yarınki yeni bölümü kaçırmamak için @aikisayol.ai profilini takip et.\n#yapayzeka #işhayatı #prompt #verimlilik #chatgpt #aikisayol",
-      "first_comment": "📋 Komutları tek tıkla kopyalamak için Telegram kanalımıza (t.me/aikisayol) bekleriz! Devamı için yoruma AI yaz ⚡",
-      "poll_q": "İş hayatında yapay zekayı en çok ne için kullanıyorsun?",
-      "poll_opts": [
-        "E-Posta & Teklif Yazma",
-        "Excel & Veri Analizi",
-        "Sunum Hazırlama",
-        "Henüz Kullanmıyorum"
-      ],
-      "tg_text": "🧠 <b>ÖĞLE KISAYOLU: Kurumsal Teklif & E-Posta Komutu</b>\n\n📋 <b>Kopyala & Yapıştır Prompt:</b>\n<code>Aşağıdaki dağınık notlarımı müşteriyi ikna edecek, net, güven veren ve harekete geçirici bir iş teklifi mesajına dönüştür. Gereksiz uzatmaları çıkar ve net bir kapanış sorusu ekle: [NOTLAR]</code>"
-    },
-    {
       "topic": "Müşteri Mıknatısı Promptu",
       "url": "",
       "hook": "Soğuk satış mesajlarını %40 dönüşümlü tekliflere çevirin",
