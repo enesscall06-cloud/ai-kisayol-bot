@@ -87,27 +87,6 @@
   ],
   "ogle": [
     {
-      "topic": "Müşteri Mıknatısı Promptu",
-      "url": "",
-      "hook": "Soğuk satış mesajlarını %40 dönüşümlü tekliflere çevirin",
-      "solution": "Potansiyel müşterileri rahatsız etmeden merak uyandıran profesyonel mesajlar oluşturur.",
-      "voice_scenes": [
-        "İnsanlara mesaj atıyorsun ama kimse geri dönmüyor mu?",
-        "Bu 'Müşteri Mıknatısı' komutu ile reddedilmesi imkansız ve merak uyandıran teklifler hazırlayacaksın.",
-        "Komutun tamamı açıklamada, kopyalamayı ve takip etmeyi unutma."
-      ],
-      "ig_caption": "Satış yapmak için yalvarmayı bırakın. Bu komut, müşterinin sorununa odaklanarak çözüm sunan profesyonel bir dil oluşturur.\n\n📌 Kopyala-Yapıştır Komutlar:\n1) [Hizmetin] hakkında müşterinin [Sorunu] çözümüne odaklı mesaj yaz.\n2) Merak uyandıran bir 'Hanca' cümlesi ekle.\n\n💾 Kaybetmemek için kaydet!\n⚡ Yarınki yeni bölümü kaçırmamak için @aikisayol.ai profilini takip et.",
-      "first_comment": "📋 Komutları tek tıkla kopyalamak için profildeki Telegram kanalımıza (t.me/aikisayol) göz atabilirsin! Devamı için yoruma AI yaz ⚡",
-      "poll_q": "En çok hangi alanda hazır komut gelsin?",
-      "poll_opts": [
-        "İçerik Üretimi",
-        "E-Ticaret & Satış",
-        "Ders & Dil Öğrenme",
-        "Kodlama & Otomasyon"
-      ],
-      "tg_text": "🧠 <b>ÖĞLE KISAYOLU: Müşteri Mıknatısı</b>\n\n📋 <b>Kopyala & Yapıştır Prompt:</b>\n<code>Bir [Meslek] olarak, [Hedef Kitle] grubuna [Ürün/Hizmet] satmak istiyorum. Onları rahatsız etmeden, yaşadıkları [Problem] üzerine odaklanan ve çözümün bende olduğunu hissettiren, merak uyandırıcı 3 farklı kısa DM metni yaz. Dil samimi ama profesyonel olsun.</code>"
-    },
-    {
       "topic": "Süper-Hızlı Öğrenme Filtresi",
       "url": "",
       "hook": "Herhangi bir konunun en kritik %5'ini öğrenin",

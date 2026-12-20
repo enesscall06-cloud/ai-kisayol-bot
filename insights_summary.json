@@ -1,9 +1,27 @@
 {
-  "updated_at": "2026-12-20T06:02:49.259450+00:00",
+  "updated_at": "2026-12-20T10:16:07.306586+00:00",
   "top_performers": [
+    {
+      "id": "18116679413252201",
+      "hook_line": "Araştırma yaparken boğulmaya son! Heuristica, verileri görsel bir haritaya dökerek öğrenmeyi %300 hızlandırıyo",
+      "views": 0,
+      "saves": 0,
+      "shares": 0,
+      "likes": 0,
+      "score": 9.0
+    },
     {
       "id": "18158561755539248",
       "hook_line": "Metin yazma yeteneği ve gerçekçiliği ile rakiplerini geride bırakan Flux.1'i mutlaka denemelisiniz.",
+      "views": 0,
+      "saves": 0,
+      "shares": 0,
+      "likes": 1,
+      "score": 4.0
+    },
+    {
+      "id": "18108670370560972",
+      "hook_line": "Dağınık notlarını ikna edici kurumsal teklife ve e-postaya çeviren AI komutu ⚡",
       "views": 0,
       "saves": 0,
       "shares": 0,
@@ -27,24 +45,6 @@
       "shares": 0,
       "likes": 1,
       "score": 4.0
-    },
-    {
-      "id": "18116679413252201",
-      "hook_line": "Araştırma yaparken boğulmaya son! Heuristica, verileri görsel bir haritaya dökerek öğrenmeyi %300 hızlandırıyo",
-      "views": 0,
-      "saves": 0,
-      "shares": 0,
-      "likes": 0,
-      "score": 3.0
-    },
-    {
-      "id": "18108670370560972",
-      "hook_line": "Dağınık notlarını ikna edici kurumsal teklife ve e-postaya çeviren AI komutu ⚡",
-      "views": 0,
-      "saves": 0,
-      "shares": 0,
-      "likes": 0,
-      "score": 3.0
     }
   ]
 }
