@@ -1,27 +1,6 @@
 {
   "sabah": [
     {
-      "topic": "Heuristica",
-      "url": "https://www.heuristica.ai",
-      "hook": "Karmaşık konuları tek tıkla zihin haritasına dönüştürün",
-      "solution": "Araştırma ve öğrenme sürecinizi görselleştirerek saatler süren okumaları saniyelere indirir.",
-      "voice_scenes": [
-        "Yeni bir konuyu öğrenmek için saatlerce makale okuma devri resmen kapandı.",
-        "Heuristica ile herhangi bir konuyu saniyeler içinde devasa bir zihin haritasına dönüştürebiliyorsunuz.",
-        "Linki mesaj kutuna göndermem için yoruma AI yaz ve yeni bölümler için takipte kal."
-      ],
-      "ig_caption": "Araştırma yaparken boğulmaya son! Heuristica, verileri görsel bir haritaya dökerek öğrenmeyi %300 hızlandırıyor.\n\n📌 3 Hazır Kullanım:\n1) Bir YouTube linkini at ve ana fikirleri haritalandır.\n2) Karmaşık bir bilimsel makaleyi basitleştirmesini iste.\n3) Yeni bir dil öğrenme planı çıkarttır.\n\n💾 Kaybetmemek için kaydet, link için yoruma AI yaz!\n⚡ Yarınki yeni bölümü kaçırmamak için @aikisayol.ai profilini takip et.",
-      "first_comment": "🔗 Doğrudan site linki ve tüm ücretsiz araç arşivimiz profildeki Telegram kanalımızda (t.me/aikisayol) sabitlendi! Linki DM'den almak için yoruma AI yazabilirsin ⚡",
-      "poll_q": "Bu aracı hangi işinde kullanırsın?",
-      "poll_opts": [
-        "İçerik & Sosyal Medya",
-        "Okul & Araştırma",
-        "İş & Sunum",
-        "Merak ettim deneyeceğim"
-      ],
-      "tg_text": "☀️ <b>ÜCRETSİZ AI ARACI: Heuristica</b>\n\nNe yapar: Araştırma ve öğrenme süreçlerini görsel zihin haritalarına dönüştürür.\nÜcretsiz plan: Günlük limitli ücretsiz kullanım mevcut.\n\n📋 <b>Örnek Komut:</b>\n<code>[Konu Adı] hakkında en önemli 5 alt başlığı ve aralarındaki bağlantıları gösteren bir kavram haritası oluştur.</code>"
-    },
-    {
       "topic": "MagicStudio",
       "url": "https://magicstudio.com",
       "hook": "Ürün fotoğraflarını profesyonel stüdyo çekimine çeviren araç",

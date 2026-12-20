@@ -46,5 +46,13 @@
     "solution": "En yeni ve en güçlü açık kaynaklı görsel üretim modelidir.",
     "url": "https://fal.ai/models/fal-ai/flux/schnell",
     "episode": 85
+  },
+  {
+    "date": "2026-12-20",
+    "topic": "Heuristica",
+    "hook": "Karmaşık konuları tek tıkla zihin haritasına dönüştürün",
+    "solution": "Araştırma ve öğrenme sürecinizi görselleştirerek saatler süren okumaları saniyelere indirir.",
+    "url": "https://www.heuristica.ai",
+    "episode": 86
   }
 ]
