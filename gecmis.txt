@@ -79,3 +79,4 @@ Profesyonel E-Posta & Teklif Yazıcı Komut
 Flux.1
 Heuristica
 Müşteri Mıknatısı Promptu
+Kyber AI

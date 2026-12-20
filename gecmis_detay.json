@@ -62,5 +62,13 @@
     "solution": "Potansiyel müşterileri rahatsız etmeden merak uyandıran profesyonel mesajlar oluşturur.",
     "url": "",
     "episode": 87
+  },
+  {
+    "date": "2026-12-20",
+    "topic": "Kyber AI",
+    "hook": "Müzik videolarınızı ve kliplerinizi yapay zeka ile canlandırın",
+    "solution": "Müziğin ritmine göre değişen, sanatsal ve dinamik video efektleri oluşturur.",
+    "url": "https://kyber.ai",
+    "episode": 88
   }
 ]
