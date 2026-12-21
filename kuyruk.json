@@ -171,27 +171,6 @@
   ],
   "ogle": [
     {
-      "topic": "Süper-Hızlı Öğrenme Filtresi",
-      "url": "",
-      "hook": "Herhangi bir konunun en kritik %5'ini öğrenin",
-      "solution": "Bir konuyu en hızlı şekilde anlamak için gereken temel yapı taşlarını ayıklar.",
-      "voice_scenes": [
-        "Her şeyi öğrenmeye çalışmak vakit kaybıdır. Önemli olan en kritik noktaları bilmektir.",
-        "Bu özel komut, herhangi bir konunun 'ilk düğüm' noktalarını senin için saniyeler içinde buluyor.",
-        "Öğrenme hızını 10 katına çıkarmak için bu videoyu kaydet ve takip et."
-      ],
-      "ig_caption": "Bilgi bombardımanından kurtulun. Bu komut size sadece 'öğrenilmesi zorunlu' olan o küçük ama devasa kısmı verir.\n\n📌 Kopyala-Yapıştır Komutlar:\n1) [Konu] hakkında uzmanlaşmak için bilmem gereken en önemli 3 kavram nedir?\n2) Bu konudaki en yaygın 5 hatayı listele.\n\n💾 Kaybetmemek için kaydet!\n⚡ Yarınki yeni bölümü kaçırmamak için @aikisayol.ai profilini takip et.",
-      "first_comment": "📋 Komutları tek tıkla kopyalamak için profildeki Telegram kanalımıza (t.me/aikisayol) göz atabilirsin! Devamı için yoruma AI yaz ⚡",
-      "poll_q": "Hangi konuyu hızlıca öğrenmek istersin?",
-      "poll_opts": [
-        "Yapay Zeka",
-        "Finans/Borsa",
-        "Yazılım",
-        "Psikoloji"
-      ],
-      "tg_text": "🧠 <b>ÖĞLE KISAYOLU: Süper-Hızlı Öğrenme Filtresi</b>\n\n📋 <b>Kopyala & Yapıştır Prompt:</b>\n<code>Bana [Konu] hakkında bir uzman gibi davran. Bu konuyu sıfırdan öğrenen biri için 'Pareto İlkesi'ni uygula. Bana toplam bilginin %80'ini anlamamı sağlayacak en kritik %20'lik kısmı bir müfredat şeklinde çıkar. Karmaşık terimlerden kaçın ve her şeyi günlük hayattan örneklerle açıkla.</code>"
-    },
-    {
       "topic": "Viral Kanca Mimarı",
       "url": "",
       "hook": "Videonun ilk 3 saniyesinde izleyiciyi kilitleyin",
