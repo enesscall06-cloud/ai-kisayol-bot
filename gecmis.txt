@@ -82,3 +82,4 @@ Müşteri Mıknatısı Promptu
 Kyber AI
 MagicStudio
 Süper-Hızlı Öğrenme Filtresi
+Spline AI

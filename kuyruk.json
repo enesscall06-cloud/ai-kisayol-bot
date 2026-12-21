@@ -341,27 +341,6 @@
   ],
   "aksam": [
     {
-      "topic": "Spline AI",
-      "url": "https://spline.design",
-      "hook": "Kod yazmadan 3D tasarımlar ve dünyalar oluşturun",
-      "solution": "Tarayıcı üzerinden çalışan, yapay zeka destekli kolay bir 3D tasarım aracıdır.",
-      "voice_scenes": [
-        "3D tasarım yapmak için artık aylar süren eğitimlere ihtiyacınız yok.",
-        "Spline AI ile sadece ne istediğinizi yazıyorsunuz ve o sizin için 3D modelleri oluşturuyor.",
-        "Geleceğin tasarımcısı olmak için kaydet ve takip et."
-      ],
-      "ig_caption": "Web siteleriniz veya sunumlarınız için etkileyici 3D objeler oluşturmanın en kısa yolu.\n\n📌 3 Hazır Komut:\n1) Minimalist bir koltuk modeli üret.\n2) Parlayan bir kristal küre tasarla.\n3) Sevimli bir kedi karakteri oluştur.\n\n💾 Kaybetmeyi unutma, link için yoruma AI yaz!\n⚡ Yarınki yeni bölümü kaçırmamak için @aikisayol.ai profilini takip et.",
-      "first_comment": "🔥 Bu aracın doğrudan bağlantısı ve kopyalanabilir promptları profildeki Telegram kanalımızda (t.me/aikisayol) sabitlendi! DM için yoruma AI yaz 👇",
-      "poll_q": "3D tasarım ile ilgileniyor musun?",
-      "poll_opts": [
-        "Evet, profesyonelim",
-        "Başlamak istiyorum",
-        "Sadece izlemesi güzel",
-        "Hayır, ilgimi çekmiyor"
-      ],
-      "tg_text": "🔥 <b>GÜNÜN VİRAL ARACI: Spline AI</b>\n\nNe yapar: Metin komutlarıyla 3D modeller ve etkileşimli sahneler oluşturmanızı sağlar.\n\n📋 <b>Örnek Komut:</b>\n<code>Create a fluffy blue monster character with big eyes and a friendly smile.</code>"
-    },
-    {
       "topic": "Luma Genie",
       "url": "https://lumalabs.ai/genie",
       "hook": "Sadece metinden saniyeler içinde 3D objeler üretin",
