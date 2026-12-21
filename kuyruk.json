@@ -1,27 +1,6 @@
 {
   "sabah": [
     {
-      "topic": "MagicStudio",
-      "url": "https://magicstudio.com",
-      "hook": "Ürün fotoğraflarını profesyonel stüdyo çekimine çeviren araç",
-      "solution": "Evinizde çektiğiniz sıradan ürün fotoğraflarını yapay zeka ile profesyonel reklam görsellerine dönüştürür.",
-      "voice_scenes": [
-        "E-ticaret yapıyorsan fotoğrafçıya binlerce lira harcamana artık hiç gerek yok.",
-        "MagicStudio sıradan bir telefon çekimini saniyeler içinde profesyonel stüdyo karesine çeviriyor.",
-        "Hazır komutları açıklamaya bıraktım. Kaydetmeyi unutma ve takip et."
-      ],
-      "ig_caption": "Ürünlerini satmak için profesyonel görsellere ihtiyacın var. Bu araç arka planı siler ve ışığı otomatik ayarlar.\n\n📌 3 Hazır Kullanım:\n1) Arka planı lüks bir mermer masa yap.\n2) Ürünü tropikal bir plaja yerleştir.\n3) Minimalist bir stüdyo ışığı ekle.\n\n💾 Kaybetmemek için kaydet, link için yoruma AI yaz!\n⚡ Yarınki yeni bölümü kaçırmamak için @aikisayol.ai profilini takip et.",
-      "first_comment": "🔗 Doğrudan site linki ve tüm ücretsiz araç arşivimiz profildeki Telegram kanalımızda (t.me/aikisayol) sabitlendi! Linki DM'den almak için yoruma AI yazabilirsin ⚡",
-      "poll_q": "Hangi sektöre daha yakınsın?",
-      "poll_opts": [
-        "E-Ticaret",
-        "Grafik Tasarım",
-        "Kişisel Marka",
-        "Sadece meraklıyım"
-      ],
-      "tg_text": "☀️ <b>ÜCRETSİZ AI ARACI: MagicStudio</b>\n\nNe yapar: Yapay zeka ile ürün fotoğraflarını profesyonelleştirir.\nÜcretsiz plan: Ücretsiz deneme sürümü mevcuttur.\n\n📋 <b>Örnek Komut:</b>\n<code>Ürünü yumuşak bir sabah güneşi alan ahşap bir mutfak tezgahına yerleştir.</code>"
-    },
-    {
       "topic": "TinyWow",
       "url": "https://tinywow.com",
       "hook": "Tüm PDF ve görsel işlerini bitiren devasa paket",

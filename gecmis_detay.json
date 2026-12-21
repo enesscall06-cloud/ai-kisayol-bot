@@ -70,5 +70,13 @@
     "solution": "Müziğin ritmine göre değişen, sanatsal ve dinamik video efektleri oluşturur.",
     "url": "https://kyber.ai",
     "episode": 88
+  },
+  {
+    "date": "2026-12-21",
+    "topic": "MagicStudio",
+    "hook": "Ürün fotoğraflarını profesyonel stüdyo çekimine çeviren araç",
+    "solution": "Evinizde çektiğiniz sıradan ürün fotoğraflarını yapay zeka ile profesyonel reklam görsellerine dönüştürür.",
+    "url": "https://magicstudio.com",
+    "episode": 89
   }
 ]

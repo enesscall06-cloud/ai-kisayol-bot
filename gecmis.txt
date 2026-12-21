@@ -80,3 +80,4 @@ Flux.1
 Heuristica
 Müşteri Mıknatısı Promptu
 Kyber AI
+MagicStudio
