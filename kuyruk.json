@@ -1,27 +1,6 @@
 {
   "sabah": [
     {
-      "topic": "TinyWow",
-      "url": "https://tinywow.com",
-      "hook": "Tüm PDF ve görsel işlerini bitiren devasa paket",
-      "solution": "Dosya dönüştürme, arka plan silme ve yazım işleri için 200'den fazla ücretsiz araç sunar.",
-      "voice_scenes": [
-        "İnternette dosya dönüştürmek için site site gezip reklam izlemekten sıkılmadınız mı?",
-        "TinyWow içinde PDF düzenlemeden video sıkıştırmaya kadar her şeyi barındıran tamamen ücretsiz bir dev.",
-        "Bu videoyu mutlaka kaydet, bir gün mutlaka lazım olacak. Link için yoruma AI yaz."
-      ],
-      "ig_caption": "Başka hiçbir siteye ihtiyacınız kalmayacak. TinyWow tamamen ücretsiz ve kayıt gerektirmeyen 200+ araç sunuyor.\n\n📌 3 Hazır Kullanım:\n1) PDF'i Word'e hatasız çevir.\n2) Videodaki sesleri metne dök.\n3) Fotoğraftaki istenmeyen nesneleri sil.\n\n💾 Kaybetmemek için kaydet, link için yoruma AI yaz!\n⚡ Yarınki yeni bölümü kaçırmamak için @aikisayol.ai profilini takip et.",
-      "first_comment": "🔗 Doğrudan site linki ve tüm ücretsiz araç arşivimiz profildeki Telegram kanalımızda (t.me/aikisayol) sabitlendi! Linki DM'den almak için yoruma AI yazabilirsin ⚡",
-      "poll_q": "En çok hangi araca ihtiyacın oluyor?",
-      "poll_opts": [
-        "PDF Düzenleme",
-        "Video Araçları",
-        "Görsel Boyutlandırma",
-        "Hepsi lazım"
-      ],
-      "tg_text": "☀️ <b>ÜCRETSİZ AI ARACI: TinyWow</b>\n\nNe yapar: PDF, Video ve Görsel dosyaları üzerinde yüzlerce farklı işlem yapar.\nÜcretsiz plan: Tamamen ücretsiz.\n\n📋 <b>Örnek Kullanım:</b>\n<code>Görselden nesne silme veya PDF birleştirme gibi işlemleri saniyeler içinde yapın.</code>"
-    },
-    {
       "topic": "Mixkit AI",
       "url": "https://mixkit.co",
       "hook": "Telif derdi olmadan profesyonel stok videolar ve müzikler",
@@ -83,27 +62,6 @@
         "Merak ettim deneyeceğim"
       ],
       "tg_text": "☀️ <b>ÜCRETSİZ AI ARACI: Consensus</b>\n\nNe yapar: Milyonlarca akademik makaleyi tarayarak bilimsel cevaplar sunar.\nÜcretsiz plan: Günlük ücretsiz arama kredisi mevcuttur.\n\n📋 <b>Örnek Komut:</b>\n<code>[Konu] hakkında son 5 yılda yayınlanmış makaleleri analiz et.</code>"
-    },
-    {
-      "topic": "Magic Eraser",
-      "url": "https://magicstudio.com/magiceraser",
-      "hook": "Fotoğraflardaki istenmeyen nesneleri saniyeler içinde yok edin",
-      "solution": "Görsellerdeki kişileri veya nesneleri yapay zeka ile profesyonelce temizler.",
-      "voice_scenes": [
-        "Mükemmel bir fotoğraf çektiniz ama arka planda biri mi var? Sorun değil.",
-        "Magic Eraser ile silmek istediğiniz yeri işaretleyin, yapay zeka orayı hiç yokmuş gibi doldursun.",
-        "Pratik araçları paylaştığım seriyi kaçırmamak için takip et, link için yoruma AI yaz."
-      ],
-      "ig_caption": "Fotoğraflarınızı bozmadan istenmeyen her şeyi tek tıkla silin.\n\n📌 3 Hazır Komut:\n1) Arka plandaki yabancı insanları sil.\n2) Masanın üzerindeki kalabalığı temizle.\n3) Fotoğraftaki metin veya logoyu kaldır.\n\n💾 Kaybetmemek için kaydet, link için yoruma AI yaz!\n⚡ Yarınki yeni bölümü kaçırmamak için @aikisayol.ai profilini takip et.",
-      "first_comment": "🔗 Doğrudan site linki ve tüm ücretsiz araç arşivimiz profildeki Telegram kanalımızda (t.me/aikisayol) sabitlendi! Linki DM'den almak için yoruma AI yazabilirsin ⚡",
-      "poll_q": "Bu aracı hangi işinde kullanırsın?",
-      "poll_opts": [
-        "İçerik & Sosyal Medya",
-        "Okul & Araştırma",
-        "İş & Sunum",
-        "Merak ettim deneyeceğim"
-      ],
-      "tg_text": "☀️ <b>ÜCRETSİZ AI ARACI: Magic Eraser</b>\n\nNe yapar: Görsellerdeki istenmeyen her şeyi saniyeler içinde siler.\nÜcretsiz plan: Sınırsız düşük çözünürlüklü indirme ücretsizdir.\n\n📋 <b>Örnek Kullanım:</b>\n<code>Fırça ile silmek istediğin alanı işaretle ve 'Erase' butonuna bas.</code>"
     },
     {
       "topic": "Fliki",

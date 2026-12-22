@@ -94,5 +94,13 @@
     "solution": "Tarayıcı üzerinden çalışan, yapay zeka destekli kolay bir 3D tasarım aracıdır.",
     "url": "https://spline.design",
     "episode": 91
+  },
+  {
+    "date": "2026-12-22",
+    "topic": "TinyWow",
+    "hook": "Tüm PDF ve görsel işlerini bitiren devasa paket",
+    "solution": "Dosya dönüştürme, arka plan silme ve yazım işleri için 200'den fazla ücretsiz araç sunar.",
+    "url": "https://tinywow.com",
+    "episode": 92
   }
 ]

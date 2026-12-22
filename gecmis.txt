@@ -83,3 +83,4 @@ Kyber AI
 MagicStudio
 Süper-Hızlı Öğrenme Filtresi
 Spline AI
+TinyWow
