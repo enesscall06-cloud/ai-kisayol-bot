@@ -129,27 +129,6 @@
   ],
   "ogle": [
     {
-      "topic": "Viral Kanca Mimarı",
-      "url": "",
-      "hook": "Videonun ilk 3 saniyesinde izleyiciyi kilitleyin",
-      "solution": "Sosyal medya videoları için yüksek izlenme garantili giriş cümleleri üretir.",
-      "voice_scenes": [
-        "Videon harika olsa bile ilk 3 saniyede kimseyi tutamazsan izlenmezsin.",
-        "İşte psikolojik tetikleyicileri kullanarak izleyiciyi ekrana kilitleyen o gizli komut.",
-        "Viral olmak istiyorsan açıklamayı oku ve takipte kal."
-      ],
-      "ig_caption": "İzlenme sayılarınızı katlayacak psikolojik kancalar burada. Sadece konunu yaz ve gerisini AI'ya bırak.\n\n📌 Kopyala-Yapıştır Komutlar:\n1) [Video Konusu] için 5 adet merak uyandıran giriş cümlesi yaz.\n2) Olumsuzluk önyargısını kullanan bir kanca üret.\n\n💾 Kaybetmemek için kaydet!\n⚡ Yarınki yeni bölümü kaçırmamak için @aikisayol.ai profilini takip et.",
-      "first_comment": "📋 Komutları tek tıkla kopyalamak için profildeki Telegram kanalımıza (t.me/aikisayol) göz atabilirsin! Devamı için yoruma AI yaz ⚡",
-      "poll_q": "Videoların izleniyor mu?",
-      "poll_opts": [
-        "Evet, memnunum",
-        "Hayır, izlenmiyor",
-        "Kancada sorun var",
-        "Henüz başlamadım"
-      ],
-      "tg_text": "🧠 <b>ÖĞLE KISAYOLU: Viral Kanca Mimarı</b>\n\n📋 <b>Kopyala & Yapıştır Prompt:</b>\n<code>Benim için [Video Konusu] hakkında 5 farklı Reels kancası (hook) yaz. 1. Kanca: Korku/Kayıp duygusunu tetiklesin. 2. Kanca: Büyük bir vaat versin. 3. Kanca: Herkesin bildiği bir yanlışı düzeltsin. 4. Kanca: 'Nasıl yapılır' formatında olsun. 5. Kanca: Gizli bir bilgi paylaşıyormuş gibi hissettirsin. Maksimum 10 kelime olsunlar.</code>"
-    },
-    {
       "topic": "İtiraz Savar Promptu",
       "url": "",
       "hook": "Müşterinin 'Hayır' cevabını 'Nasıl alırım'a çevirin",
