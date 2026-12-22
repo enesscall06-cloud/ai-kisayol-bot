@@ -110,5 +110,13 @@
     "solution": "Sosyal medya videoları için yüksek izlenme garantili giriş cümleleri üretir.",
     "url": "",
     "episode": 93
+  },
+  {
+    "date": "2026-12-22",
+    "topic": "Luma Genie",
+    "hook": "Sadece metinden saniyeler içinde 3D objeler üretin",
+    "solution": "Yazılan metni anında oyunlarda veya projelerde kullanılabilecek 3D dosyalara dönüştürür.",
+    "url": "https://lumalabs.ai/genie",
+    "episode": 94
   }
 ]

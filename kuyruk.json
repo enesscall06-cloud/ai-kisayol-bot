@@ -278,27 +278,6 @@
   ],
   "aksam": [
     {
-      "topic": "Luma Genie",
-      "url": "https://lumalabs.ai/genie",
-      "hook": "Sadece metinden saniyeler içinde 3D objeler üretin",
-      "solution": "Yazılan metni anında oyunlarda veya projelerde kullanılabilecek 3D dosyalara dönüştürür.",
-      "voice_scenes": [
-        "Bu araç oyun geliştiricileri ve tasarımcılar için tam bir devrim.",
-        "Luma Genie'ye bir kelime yazıyorsunuz ve o size 4 farklı 3D model seçeneği sunuyor.",
-        "Ücretsiz denemek için link açıklamada, takip etmeyi unutma."
-      ],
-      "ig_caption": "Hayalinizdeki objeyi saniyeler içinde 3D olarak görün. İster indirin, ister paylaşın.\n\n📌 3 Hazır Komut:\n1) Altın bir ortaçağ kılıcı.\n2) Modern bir kahve makinesi.\n3) Egzotik bir kuş heykeli.\n\n💾 Kaybetmeyi unutma, link için yoruma AI yaz!\n⚡ Yarınki yeni bölümü kaçırmamak için @aikisayol.ai profilini takip et.",
-      "first_comment": "🔥 Bu aracın doğrudan bağlantısı ve kopyalanabilir promptları profildeki Telegram kanalımızda (t.me/aikisayol) sabitlendi! DM için yoruma AI yaz 👇",
-      "poll_q": "3D modelleri nerede kullanırsın?",
-      "poll_opts": [
-        "Oyun Geliştirme",
-        "Ürün Tasarımı",
-        "Mimari Görselleştirme",
-        "Hobi Amaçlı"
-      ],
-      "tg_text": "🔥 <b>GÜNÜN VİRAL ARACI: Luma Genie</b>\n\nNe yapar: Çok hızlı bir şekilde metinden 3D model (mesh) oluşturur.\n\n📋 <b>Örnek Komut:</b>\n<code>A detailed steampunk clock with rotating gears.</code>"
-    },
-    {
       "topic": "PixVerse",
       "url": "https://pixverse.ai",
       "hook": "Sadece metin yazarak sinematik videolar oluşturun",
@@ -339,27 +318,6 @@
         "Hepsi harika"
       ],
       "tg_text": "🔥 <b>GÜNÜN VİRAL ARACI: Vocal Remover</b>\n\nNe yapar: Müzik ve vokali AI ile birbirinden ayırır.\n\n📋 <b>Örnek Kullanım:</b>\n<code>Dosyayı yükle, 'Vocal' ve 'Music' kanallarını istediğin gibi ayarla ve indir.</code>"
-    },
-    {
-      "topic": "Spline",
-      "url": "https://spline.design",
-      "hook": "Kod yazmadan tarayıcıda etkileyici 3D tasarımlar yapın",
-      "solution": "Web siteleri ve uygulamalar için interaktif 3D dünyalar oluşturmanızı sağlar.",
-      "voice_scenes": [
-        "3D tasarım yapmak artık sadece profesyonellerin işi değil.",
-        "Spline ile sürükle bırak yaparak harika 3D objeler üretebilir ve bunları web sitenize ekleyebilirsiniz.",
-        "Geleceğin tasarım dünyasına girmek için kaydet ve takip et."
-      ],
-      "ig_caption": "Web sitenizi veya sunumlarınızı 3D ile bir üst seviyeye taşıyın.\n\n📌 3 Hazır Komut:\n1) İnteraktif, hareketli bir 3D buton tasarla.\n2) Mouse hareketine duyarlı bir karakter oluştur.\n3) Hazır 3D kütüphanesinden objeleri özelleştir.\n\n💾 Kaybetmeyi unutma, link için yoruma AI yaz!\n⚡ Yarınki yeni bölümü kaçırmamak için @aikisayol.ai profilini takip et.",
-      "first_comment": "🔥 Bu aracın doğrudan bağlantısı ve kopyalanabilir promptları profildeki Telegram kanalımızda (t.me/aikisayol) sabitlendi! DM için yoruma AI yaz 👇",
-      "poll_q": "Bu tarz araçların devamı gelsin mi?",
-      "poll_opts": [
-        "Kesinlikle evet 🔥",
-        "Video araçları ağırlıklı olsun",
-        "Görsel/Tasarım ağırlıklı olsun",
-        "Hepsi harika"
-      ],
-      "tg_text": "🔥 <b>GÜNÜN VİRAL ARACI: Spline</b>\n\nNe yapar: İnteraktif ve kolay 3D tasarım aracı.\n\n📋 <b>Örnek Kullanım:</b>\n<code>AI Text-to-3D özelliğini kullanarak hayalindeki objeyi oluştur.</code>"
     },
     {
       "topic": "Hugging Face (Llama 3)",
