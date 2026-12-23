@@ -1,27 +1,6 @@
 {
   "sabah": [
     {
-      "topic": "Mixkit AI",
-      "url": "https://mixkit.co",
-      "hook": "Telif derdi olmadan profesyonel stok videolar ve müzikler",
-      "solution": "İçerik üreticileri için yüksek kaliteli, ücretsiz ve telifsiz stok içerik kütüphanesidir.",
-      "voice_scenes": [
-        "Kaliteli içerik üretmek istiyorsun ama güzel stok video mu bulamıyorsun?",
-        "Mixkit ile sinematik videolardan ses efektlerine kadar her şeye tek kuruş ödemeden erişebilirsin.",
-        "Daha fazla gizli kaynak için takip etmeyi ve linki almak için AI yazmayı unutma."
-      ],
-      "ig_caption": "İçeriklerini bir üst seviyeye taşıyacak sinematik stok videolar ve ses efektleri burada.\n\n📌 İçerik Listesi:\n1) 4K Doğa ve Teknoloji videoları.\n2) Viral Reels müzikleri.\n3) Profesyonel Premiere Pro şablonları.\n\n💾 Kaybetmemek için kaydet, link için yoruma AI yaz!\n⚡ Yarınki yeni bölümü kaçırmamak için @aikisayol.ai profilini takip et.",
-      "first_comment": "🔗 Doğrudan site linki ve tüm ücretsiz araç arşivimiz profildeki Telegram kanalımızda (t.me/aikisayol) sabitlendi! Linki DM'den almak için yoruma AI yazabilirsin ⚡",
-      "poll_q": "İçeriklerinde en çok neyi bulmakta zorlanıyorsun?",
-      "poll_opts": [
-        "Stok Video",
-        "Müzik/Ses",
-        "Efektler",
-        "Hepsini buluyorum"
-      ],
-      "tg_text": "☀️ <b>ÜCRETSİZ AI ARACI: Mixkit</b>\n\nNe yapar: Ücretsiz stok video, müzik, ses efekti ve şablon sunar.\nÜcretsiz plan: Tamamen ücretsiz (Lisans gerektirmez).\n\n📋 <b>Örnek Kullanım:</b>\n<code>'Technology' veya 'Nature' araması yaparak yüksek kaliteli 4K videoları indirin.</code>"
-    },
-    {
       "topic": "ChatPDF",
       "url": "https://www.chatpdf.com",
       "hook": "Binlerce sayfalık PDF dosyalarıyla canlı sohbete başlayın",
