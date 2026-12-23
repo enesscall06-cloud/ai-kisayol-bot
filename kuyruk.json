@@ -108,27 +108,6 @@
   ],
   "ogle": [
     {
-      "topic": "İtiraz Savar Promptu",
-      "url": "",
-      "hook": "Müşterinin 'Hayır' cevabını 'Nasıl alırım'a çevirin",
-      "solution": "Satış görüşmelerindeki en zorlu itirazlara karşı ikna edici yanıtlar hazırlar.",
-      "voice_scenes": [
-        "Müşteri 'pahalı' dediğinde ne diyeceğini bilemiyor musun?",
-        "Bu komut, müşterinin her itirazını senin için bir satış fırsatına dönüştürüyor.",
-        "Satışlarını artırmak için bu videoyu kaydet ve takip et."
-      ],
-      "ig_caption": "Pazarlık masasında elinizi güçlendirin. İtirazlar aslında satın alma isteğinin bir işaretidir, doğru yönetmeyi öğrenin.\n\n📌 Kopyala-Yapıştır Komutlar:\n1) 'Daha sonra düşüneceğim' diyen müşteriye ne yazmalıyım?\n2) Rakiplerin daha ucuz olduğunu söyleyen birine yanıt ver.\n\n💾 Kaybetmemek için kaydet!\n⚡ Yarınki yeni bölümü kaçırmamak için @aikisayol.ai profilini takip et.",
-      "first_comment": "📋 Komutları tek tıkla kopyalamak için profildeki Telegram kanalımıza (t.me/aikisayol) göz atabilirsin! Devamı için yoruma AI yaz ⚡",
-      "poll_q": "En çok hangi itirazı alıyorsun?",
-      "poll_opts": [
-        "Çok pahalı",
-        "Düşünmem lazım",
-        "Eşimle/Ortağımla konuşayım",
-        "Güvenmiyorum"
-      ],
-      "tg_text": "🧠 <b>ÖĞLE KISAYOLU: İtiraz Savar</b>\n\n📋 <b>Kopyala & Yapıştır Prompt:</b>\n<code>Bir satış danışmanı olarak davran. Müşterim bana '[Müşteri İtirazı]' itirazında bulundu. Bu itirazı kırmadan, empati yaparak ve ürünün değerini tekrar vurgulayarak yanıtla. Amacım onu savunmaya geçirmek değil, çözümün neden gerekli olduğunu anlamasını sağlamak.</code>"
-    },
-    {
       "topic": "İçerik Fikir Makinesi",
       "url": "",
       "hook": "Tek bir konudan 30 günlük içerik planı",
