@@ -158,5 +158,13 @@
     "solution": "Yaratıcılık tıkanıklığını bitirerek bir ay boyunca ne paylaşacağınızı belirler.",
     "url": "",
     "episode": 99
+  },
+  {
+    "date": "2026-12-24",
+    "topic": "Vocal Remover",
+    "hook": "Herhangi bir şarkının vokalini saniyeler içinde ayırın",
+    "solution": "Müzik ve sesi birbirinden ayırarak karaoke veya sample oluşturmanızı sağlar.",
+    "url": "https://vocalremover.org",
+    "episode": 100
   }
 ]

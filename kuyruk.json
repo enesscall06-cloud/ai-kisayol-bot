@@ -383,27 +383,6 @@
   ],
   "aksam": [
     {
-      "topic": "Vocal Remover",
-      "url": "https://vocalremover.org",
-      "hook": "Herhangi bir şarkının vokalini saniyeler içinde ayırın",
-      "solution": "Müzik ve sesi birbirinden ayırarak karaoke veya sample oluşturmanızı sağlar.",
-      "voice_scenes": [
-        "Sevdiğiniz bir şarkının sadece müziği mi lazım? İşte çözümü.",
-        "Vocal Remover, şarkıyı yüklediğiniz anda sesi ve enstrümanları iki ayrı parça olarak size veriyor.",
-        "İçerik üreticileri için hayat kurtaran bu aracı kaydet ve takip et."
-      ],
-      "ig_caption": "Şarkılardan tertemiz vokal veya enstrümantal parçalar elde edin.\n\n📌 3 Hazır Komut:\n1) Bu şarkının vokalini kaldır, sadece fon müziği kalsın.\n2) Sadece vokal kısmını alarak podcastimde kullan.\n3) Müziğin hızını ve tonunu bozmadan sesi ayır.\n\n💾 Kaybetmeyi unutma, link için yoruma AI yaz!\n⚡ Yarınki yeni bölümü kaçırmamak için @aikisayol.ai profilini takip et.",
-      "first_comment": "🔥 Bu aracın doğrudan bağlantısı ve kopyalanabilir promptları profildeki Telegram kanalımızda (t.me/aikisayol) sabitlendi! DM için yoruma AI yaz 👇",
-      "poll_q": "Bu tarz araçların devamı gelsin mi?",
-      "poll_opts": [
-        "Kesinlikle evet 🔥",
-        "Video araçları ağırlıklı olsun",
-        "Görsel/Tasarım ağırlıklı olsun",
-        "Hepsi harika"
-      ],
-      "tg_text": "🔥 <b>GÜNÜN VİRAL ARACI: Vocal Remover</b>\n\nNe yapar: Müzik ve vokali AI ile birbirinden ayırır.\n\n📋 <b>Örnek Kullanım:</b>\n<code>Dosyayı yükle, 'Vocal' ve 'Music' kanallarını istediğin gibi ayarla ve indir.</code>"
-    },
-    {
       "topic": "Hugging Face (Llama 3)",
       "url": "https://huggingface.co/chat",
       "hook": "Ücret ödemeden en güçlü yapay zeka modellerini kullanın",

@@ -86,3 +86,11 @@ filmserialfarsi
 tr_haber
 enuygun
 betpuan
+eleman_arayanlar
+pdf_kitablar
+romatsymbaliuk
+voice_of_major
+brigada92_war
+corps7dshv
+oshp_225
+generalstaffzsu
