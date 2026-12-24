@@ -142,5 +142,13 @@
     "solution": "Hayal ettiğiniz sahneleri yüksek kaliteli ve gerçekçi videolara dönüştürür.",
     "url": "https://pixverse.ai",
     "episode": 97
+  },
+  {
+    "date": "2026-12-24",
+    "topic": "ChatPDF",
+    "hook": "Binlerce sayfalık PDF dosyalarıyla canlı sohbete başlayın",
+    "solution": "Uzun dökümanları analiz eder ve içindeki bilgileri size soru-cevap şeklinde sunar.",
+    "url": "https://www.chatpdf.com",
+    "episode": 98
   }
 ]

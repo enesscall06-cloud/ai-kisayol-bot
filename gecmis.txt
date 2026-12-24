@@ -89,3 +89,4 @@ Luma Genie
 Mixkit AI
 İtiraz Savar Promptu
 PixVerse
+ChatPDF

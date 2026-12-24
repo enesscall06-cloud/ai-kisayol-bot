@@ -1,27 +1,6 @@
 {
   "sabah": [
     {
-      "topic": "ChatPDF",
-      "url": "https://www.chatpdf.com",
-      "hook": "Binlerce sayfalık PDF dosyalarıyla canlı sohbete başlayın",
-      "solution": "Uzun dökümanları analiz eder ve içindeki bilgileri size soru-cevap şeklinde sunar.",
-      "voice_scenes": [
-        "Yarın sınavın mı var ya da 50 sayfalık bir raporu mu okuman gerekiyor?",
-        "ChatPDF'e dökümanı yükle ve ona 'Bana bunu 10 yaşında birine anlatır gibi özetle' de.",
-        "Bu hayat kurtaran aracı kaydetmeyi ve link için AI yazmayı unutma."
-      ],
-      "ig_caption": "Döküman okuma yükünden kurtulun. ChatPDF, her türlü PDF dosyasını sizin için saniyeler içinde analiz eder.\n\n📌 3 Hazır Kullanım:\n1) Bu raporun en riskli 3 maddesini bul.\n2) Metni 5 maddelik bir özete dönüştür.\n3) Bu dökümandaki verilerle bir tablo hazırla.\n\n💾 Kaybetmemek için kaydet, link için yoruma AI yaz!\n⚡ Yarınki yeni bölümü kaçırmamak için @aikisayol.ai profilini takip et.",
-      "first_comment": "🔗 Doğrudan site linki ve tüm ücretsiz araç arşivimiz profildeki Telegram kanalımızda (t.me/aikisayol) sabitlendi! Linki DM'den almak için yoruma AI yazabilirsin ⚡",
-      "poll_q": "En son ne zaman uzun bir PDF okudun?",
-      "poll_opts": [
-        "Bugün",
-        "Geçen hafta",
-        "Hatırlamıyorum",
-        "Asla okumam"
-      ],
-      "tg_text": "☀️ <b>ÜCRETSİZ AI ARACI: ChatPDF</b>\n\nNe yapar: PDF dosyalarıyla soru-cevap yapmanızı ve özet almanızı sağlar.\nÜcretsiz plan: Günlük dosya limiti ile ücretsiz.\n\n📋 <b>Örnek Komut:</b>\n<code>Bu dökümanda geçen ana argümanları ve destekleyici kanıtları listeleyebilir misin?</code>"
-    },
-    {
       "topic": "Consensus",
       "url": "https://consensus.app",
       "hook": "Bilimsel makaleleri saniyeler içinde analiz eden yapay zeka",
