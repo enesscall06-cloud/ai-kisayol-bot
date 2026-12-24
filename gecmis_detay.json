@@ -150,5 +150,13 @@
     "solution": "Uzun dökümanları analiz eder ve içindeki bilgileri size soru-cevap şeklinde sunar.",
     "url": "https://www.chatpdf.com",
     "episode": 98
+  },
+  {
+    "date": "2026-12-24",
+    "topic": "İçerik Fikir Makinesi",
+    "hook": "Tek bir konudan 30 günlük içerik planı",
+    "solution": "Yaratıcılık tıkanıklığını bitirerek bir ay boyunca ne paylaşacağınızı belirler.",
+    "url": "",
+    "episode": 99
   }
 ]

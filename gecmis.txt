@@ -90,3 +90,4 @@ Mixkit AI
 İtiraz Savar Promptu
 PixVerse
 ChatPDF
+İçerik Fikir Makinesi

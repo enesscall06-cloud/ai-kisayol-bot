@@ -171,27 +171,6 @@
   ],
   "ogle": [
     {
-      "topic": "İçerik Fikir Makinesi",
-      "url": "",
-      "hook": "Tek bir konudan 30 günlük içerik planı",
-      "solution": "Yaratıcılık tıkanıklığını bitirerek bir ay boyunca ne paylaşacağınızı belirler.",
-      "voice_scenes": [
-        "Bugün ne paylaşacağım diye düşünmekten yoruldun mu?",
-        "Sadece ana konunu yazarak 30 günlük stratejik içerik planını bu komutla alabilirsin.",
-        "Planın detayları açıklamada. Takip etmeyi unutma."
-      ],
-      "ig_caption": "İstikrar sosyal medyanın anahtarıdır. Bu komutla içerik üretmek artık bir yük olmaktan çıkacak.\n\n📌 Kopyala-Yapıştır Komutlar:\n1) [Niş Alanın] için 30 farklı video başlığı üret.\n2) Eğitim, Eğlence ve Satış içeriklerini %30-30-40 oranında dağıt.\n\n💾 Kaybetmemek için kaydet!\n⚡ Yarınki yeni bölümü kaçırmamak için @aikisayol.ai profilini takip et.",
-      "first_comment": "📋 Komutları tek tıkla kopyalamak için profildeki Telegram kanalımıza (t.me/aikisayol) göz atabilirsin! Devamı için yoruma AI yaz ⚡",
-      "poll_q": "Günde kaç saatini içerik düşünmeye harcıyorsun?",
-      "poll_opts": [
-        "1 saatten az",
-        "1-3 saat",
-        "Tüm günümü alıyor",
-        "Hiç düşünmüyorum"
-      ],
-      "tg_text": "🧠 <b>ÖĞLE KISAYOLU: İçerik Fikir Makinesi</b>\n\n📋 <b>Kopyala & Yapıştır Prompt:</b>\n<code>[Niş Alanınız] hakkında bir içerik stratejisti gibi davran. Hedef kitlem [Hedef Kitle]. Bana 30 günlük bir içerik takvimi oluştur. Her gün için bir başlık, bir kanca cümlesi ve içeriğin amacını (eğitici, güven verici, satış odaklı) belirt.</code>"
-    },
-    {
       "topic": "SWOT Analiz Uzmanı",
       "url": "",
       "hook": "İş fikirlerini 10 saniyede profesyonelce analiz eden komut",
