@@ -182,5 +182,13 @@
     "solution": "Herhangi bir projeyi güçlü, zayıf yanları ve riskleriyle analiz eder.",
     "url": "",
     "episode": 102
+  },
+  {
+    "date": "2026-12-25",
+    "topic": "Hugging Face (Llama 3)",
+    "hook": "Ücret ödemeden en güçlü yapay zeka modellerini kullanın",
+    "solution": "En güncel açık kaynaklı yapay zeka modellerine ücretsiz erişim sağlar.",
+    "url": "https://huggingface.co/chat",
+    "episode": 103
   }
 ]

@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-25T10:29:24.818549+00:00",
+  "updated_at": "2026-12-25T17:06:17.211158+00:00",
   "top_performers": [
     {
       "id": "17945682930395456",
@@ -9,6 +9,15 @@
       "shares": 0,
       "likes": 0,
       "score": 9.0
+    },
+    {
+      "id": "17994903222096884",
+      "hook_line": "En güçlü yapay zeka modellerini tek bir yerden ücretsiz deneyin.",
+      "views": 0,
+      "saves": 0,
+      "shares": 0,
+      "likes": 0,
+      "score": 3.0
     },
     {
       "id": "18385626067209681",
@@ -31,15 +40,6 @@
     {
       "id": "18134243455850414",
       "hook_line": "Şarkılardan tertemiz vokal veya enstrümantal parçalar elde edin.",
-      "views": 0,
-      "saves": 0,
-      "shares": 0,
-      "likes": 0,
-      "score": 3.0
-    },
-    {
-      "id": "18180728962454226",
-      "hook_line": "İstikrar sosyal medyanın anahtarıdır. Bu komutla içerik üretmek artık bir yük olmaktan çıkacak.",
       "views": 0,
       "saves": 0,
       "shares": 0,
