@@ -174,5 +174,13 @@
     "solution": "Milyarlarca bilimsel makaleyi tarayarak sorularınıza kanıta dayalı yanıtlar verir.",
     "url": "https://consensus.app",
     "episode": 101
+  },
+  {
+    "date": "2026-12-25",
+    "topic": "SWOT Analiz Uzmanı",
+    "hook": "İş fikirlerini 10 saniyede profesyonelce analiz eden komut",
+    "solution": "Herhangi bir projeyi güçlü, zayıf yanları ve riskleriyle analiz eder.",
+    "url": "",
+    "episode": 102
   }
 ]

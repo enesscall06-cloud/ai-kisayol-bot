@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-25T06:23:04.818009+00:00",
+  "updated_at": "2026-12-25T10:29:24.818549+00:00",
   "top_performers": [
     {
       "id": "17945682930395456",
@@ -9,6 +9,15 @@
       "shares": 0,
       "likes": 0,
       "score": 9.0
+    },
+    {
+      "id": "18385626067209681",
+      "hook_line": "Projelerinizin güçlü ve zayıf yönlerini saniyeler içinde öğrenin.",
+      "views": 0,
+      "saves": 0,
+      "shares": 0,
+      "likes": 0,
+      "score": 3.0
     },
     {
       "id": "17871695352679935",
@@ -31,15 +40,6 @@
     {
       "id": "18180728962454226",
       "hook_line": "İstikrar sosyal medyanın anahtarıdır. Bu komutla içerik üretmek artık bir yük olmaktan çıkacak.",
-      "views": 0,
-      "saves": 0,
-      "shares": 0,
-      "likes": 0,
-      "score": 3.0
-    },
-    {
-      "id": "18022521125983841",
-      "hook_line": "Döküman okuma yükünden kurtulun. ChatPDF, her türlü PDF dosyasını sizin için saniyeler içinde analiz eder.",
       "views": 0,
       "saves": 0,
       "shares": 0,

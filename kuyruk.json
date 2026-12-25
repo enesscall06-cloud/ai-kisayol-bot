@@ -150,27 +150,6 @@
   ],
   "ogle": [
     {
-      "topic": "SWOT Analiz Uzmanı",
-      "url": "",
-      "hook": "İş fikirlerini 10 saniyede profesyonelce analiz eden komut",
-      "solution": "Herhangi bir projeyi güçlü, zayıf yanları ve riskleriyle analiz eder.",
-      "voice_scenes": [
-        "Yeni bir işe mi başlayacaksınız? Önce bu yapay zeka komutunu kullanın.",
-        "Bu komut projenizin kör noktalarını buluyor ve size eksiksiz bir strateji çıkarıyor.",
-        "Komut açıklamada, kaydetmeyi ve daha fazlası için takip etmeyi unutma."
-      ],
-      "ig_caption": "Projelerinizin güçlü ve zayıf yönlerini saniyeler içinde öğrenin.\n\n📌 Kopyala-Yapıştır Komutlar:\n1) Bir iş stratejisti gibi davran. [Fikrim] için kapsamlı bir SWOT analizi yap ve riskleri belirt.\n2) Bu iş modelinin önündeki en büyük 3 engeli ve çözüm önerilerini sırala.\n\n💾 Kaybetmemek için kaydet!\n⚡ Yarınki yeni bölümü kaçırmamak için @aikisayol.ai profilini takip et.",
-      "first_comment": "📋 Komutları tek tıkla kopyalamak için profildeki Telegram kanalımıza (t.me/aikisayol) göz atabilirsin! Devamı için yoruma AI yaz ⚡",
-      "poll_q": "En çok hangi alanda hazır komut gelsin?",
-      "poll_opts": [
-        "İçerik Üretimi",
-        "E-Ticaret & Satış",
-        "Ders & Dil Öğrenme",
-        "Kodlama & Otomasyon"
-      ],
-      "tg_text": "🧠 <b>ÖĞLE KISAYOLU: SWOT Analiz Uzmanı</b>\n\n📋 <b>Kopyala & Yapıştır Prompt:</b>\n<code>Sen kıdemli bir iş analistisin. Sana vereceğim [PROJE/FİKİR] hakkında derinlemesine bir SWOT analizi yap. Güçlü yanlar, zayıf yanlar, fırsatlar ve tehditleri tablo halinde sun. Ardından başarı şansını artırmak için 3 kritik tavsiye ver. Konu: [Konuyu Buraya Yaz]</code>"
-    },
-    {
       "topic": "Mükemmel LinkedIn Gönderisi",
       "url": "",
       "hook": "LinkedIn'de etkileşim rekoru kırdıracak profesyonel yazı komutu",

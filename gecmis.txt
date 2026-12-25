@@ -93,3 +93,4 @@ ChatPDF
 İçerik Fikir Makinesi
 Vocal Remover
 Consensus
+SWOT Analiz Uzmanı
