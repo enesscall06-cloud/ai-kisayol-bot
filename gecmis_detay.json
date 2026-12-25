@@ -166,5 +166,13 @@
     "solution": "Müzik ve sesi birbirinden ayırarak karaoke veya sample oluşturmanızı sağlar.",
     "url": "https://vocalremover.org",
     "episode": 100
+  },
+  {
+    "date": "2026-12-25",
+    "topic": "Consensus",
+    "hook": "Bilimsel makaleleri saniyeler içinde analiz eden yapay zeka",
+    "solution": "Milyarlarca bilimsel makaleyi tarayarak sorularınıza kanıta dayalı yanıtlar verir.",
+    "url": "https://consensus.app",
+    "episode": 101
   }
 ]

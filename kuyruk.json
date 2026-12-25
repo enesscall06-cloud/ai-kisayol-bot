@@ -1,27 +1,6 @@
 {
   "sabah": [
     {
-      "topic": "Consensus",
-      "url": "https://consensus.app",
-      "hook": "Bilimsel makaleleri saniyeler içinde analiz eden yapay zeka",
-      "solution": "Milyarlarca bilimsel makaleyi tarayarak sorularınıza kanıta dayalı yanıtlar verir.",
-      "voice_scenes": [
-        "Google'da arama yaparak saatlerce vakit kaybetmeyi bugün bırakıyorsunuz.",
-        "Consensus, milyonlarca akademik makaleyi tarayıp sorunuza kanıta dayalı, net cevaplar veriyor.",
-        "Hazır kullanım yöntemlerini açıklamaya bıraktım, linki DM ile almak için yoruma AI yaz ve takip et."
-      ],
-      "ig_caption": "Akademik araştırmalarınızda veya merak ettiğiniz sorularda kanıta dayalı cevaplar alın.\n\n📌 3 Hazır Komut:\n1) Kreatin kullanımının kas gelişimi üzerindeki etkisi nedir?\n2) Uzaktan çalışmanın verimlilik üzerine bilimsel sonuçlarını özetle.\n3) 2024 yılındaki yapay zeka trendleri hakkında makaleleri bul.\n\n💾 Kaybetmemek için kaydet, link için yoruma AI yaz!\n⚡ Yarınki yeni bölümü kaçırmamak için @aikisayol.ai profilini takip et.",
-      "first_comment": "🔗 Doğrudan site linki ve tüm ücretsiz araç arşivimiz profildeki Telegram kanalımızda (t.me/aikisayol) sabitlendi! Linki DM'den almak için yoruma AI yazabilirsin ⚡",
-      "poll_q": "Bu aracı hangi işinde kullanırsın?",
-      "poll_opts": [
-        "İçerik & Sosyal Medya",
-        "Okul & Araştırma",
-        "İş & Sunum",
-        "Merak ettim deneyeceğim"
-      ],
-      "tg_text": "☀️ <b>ÜCRETSİZ AI ARACI: Consensus</b>\n\nNe yapar: Milyonlarca akademik makaleyi tarayarak bilimsel cevaplar sunar.\nÜcretsiz plan: Günlük ücretsiz arama kredisi mevcuttur.\n\n📋 <b>Örnek Komut:</b>\n<code>[Konu] hakkında son 5 yılda yayınlanmış makaleleri analiz et.</code>"
-    },
-    {
       "topic": "Fliki",
       "url": "https://fliki.ai",
       "hook": "Blog yazılarını tek tıkla viral videolara dönüştürün",
