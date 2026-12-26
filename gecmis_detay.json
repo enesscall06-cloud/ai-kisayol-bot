@@ -190,5 +190,13 @@
     "solution": "En güncel açık kaynaklı yapay zeka modellerine ücretsiz erişim sağlar.",
     "url": "https://huggingface.co/chat",
     "episode": 103
+  },
+  {
+    "date": "2026-12-26",
+    "topic": "Fliki",
+    "hook": "Blog yazılarını tek tıkla viral videolara dönüştürün",
+    "solution": "Metinlerinizi, stok videolar ve yapay zeka seslendirmesiyle tam videoya çevirir.",
+    "url": "https://fliki.ai",
+    "episode": 104
   }
 ]
