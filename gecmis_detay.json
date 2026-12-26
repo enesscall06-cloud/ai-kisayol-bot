@@ -198,5 +198,13 @@
     "solution": "Metinlerinizi, stok videolar ve yapay zeka seslendirmesiyle tam videoya çevirir.",
     "url": "https://fliki.ai",
     "episode": 104
+  },
+  {
+    "date": "2026-12-26",
+    "topic": "Mükemmel LinkedIn Gönderisi",
+    "hook": "LinkedIn'de etkileşim rekoru kırdıracak profesyonel yazı komutu",
+    "solution": "Sıradan bilgileri LinkedIn algoritmasına uygun viral içeriklere çevirir.",
+    "url": "",
+    "episode": 105
   }
 ]

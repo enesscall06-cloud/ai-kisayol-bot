@@ -192,27 +192,6 @@
   ],
   "ogle": [
     {
-      "topic": "Mükemmel LinkedIn Gönderisi",
-      "url": "",
-      "hook": "LinkedIn'de etkileşim rekoru kırdıracak profesyonel yazı komutu",
-      "solution": "Sıradan bilgileri LinkedIn algoritmasına uygun viral içeriklere çevirir.",
-      "voice_scenes": [
-        "LinkedIn'de ne paylaşacağınızı düşünmekten kurtulun.",
-        "Bu özel komut, kuru bilgiyi alıp profesyonel bir hikayeye ve etkileşim mıknatısına dönüştürüyor.",
-        "Açıklamadaki komutu kopyala ve farkı gör, takip etmeyi unutma."
-      ],
-      "ig_caption": "Profilinizi parlatacak ve profesyonel ağınızı büyütecek içerikler üretin.\n\n📌 Kopyala-Yapıştır Komutlar:\n1) [Konu] hakkında kancası güçlü, okuması kolay bir LinkedIn postu yaz.\n2) Bu içeriği profesyonel ama samimi bir tonda yeniden düzenle.\n\n💾 Kaybetmemek için kaydet!\n⚡ Yarınki yeni bölümü kaçırmamak için @aikisayol.ai profilini takip et.",
-      "first_comment": "📋 Komutları tek tıkla kopyalamak için profildeki Telegram kanalımıza (t.me/aikisayol) göz atabilirsin! Devamı için yoruma AI yaz ⚡",
-      "poll_q": "En çok hangi alanda hazır komut gelsin?",
-      "poll_opts": [
-        "İçerik Üretimi",
-        "E-Ticaret & Satış",
-        "Ders & Dil Öğrenme",
-        "Kodlama & Otomasyon"
-      ],
-      "tg_text": "🧠 <b>ÖĞLE KISAYOLU: Mükemmel LinkedIn Gönderisi</b>\n\n📋 <b>Kopyala & Yapıştır Prompt:</b>\n<code>Aşağıdaki konuyu profesyonel bir LinkedIn gönderisine dönüştür. İlk cümle merak uyandıran bir kanca olsun. Kısa paragraflar ve emojiler kullan. Sonunda bir tartışma başlatmak için soru sor. Konu: [Konuyu Buraya Yaz]</code>"
-    },
-    {
       "topic": "Süper-Hızlı Dil Pratiği",
       "url": "",
       "hook": "İngilizce konuşma korkusunu yendiren yapay zeka partneri",
