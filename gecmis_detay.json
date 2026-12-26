@@ -206,5 +206,13 @@
     "solution": "Sıradan bilgileri LinkedIn algoritmasına uygun viral içeriklere çevirir.",
     "url": "",
     "episode": 105
+  },
+  {
+    "date": "2026-12-26",
+    "topic": "Viggle AI",
+    "hook": "Herhangi bir fotoğrafa istediğiniz dansı yaptırın",
+    "solution": "Karakterlerin hareketlerini videolardan fotoğraflara aktaran devrimsel araç.",
+    "url": "https://viggle.ai",
+    "episode": 106
   }
 ]
