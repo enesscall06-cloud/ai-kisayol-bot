@@ -98,3 +98,4 @@ Hugging Face (Llama 3)
 Fliki
 Mükemmel LinkedIn Gönderisi
 Viggle AI
+Uizard

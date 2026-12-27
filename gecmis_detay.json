@@ -214,5 +214,13 @@
     "solution": "Karakterlerin hareketlerini videolardan fotoğraflara aktaran devrimsel araç.",
     "url": "https://viggle.ai",
     "episode": 106
+  },
+  {
+    "date": "2026-12-27",
+    "topic": "Uizard",
+    "hook": "El çizimlerini anında profesyonel uygulama tasarımına çevir",
+    "solution": "Kağıda çizdiğiniz taslakları yapay zeka ile düzenlenebilir dijital tasarımlara dönüştürür.",
+    "url": "https://uizard.io",
+    "episode": 107
   }
 ]
