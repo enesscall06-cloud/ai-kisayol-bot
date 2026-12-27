@@ -222,5 +222,13 @@
     "solution": "Kağıda çizdiğiniz taslakları yapay zeka ile düzenlenebilir dijital tasarımlara dönüştürür.",
     "url": "https://uizard.io",
     "episode": 107
+  },
+  {
+    "date": "2026-12-27",
+    "topic": "Süper-Hızlı Dil Pratiği",
+    "hook": "İngilizce konuşma korkusunu yendiren yapay zeka partneri",
+    "solution": "ChatGPT'yi bir dil koçuna çevirerek hatalarınızı anında düzeltmesini sağlar.",
+    "url": "",
+    "episode": 108
   }
 ]

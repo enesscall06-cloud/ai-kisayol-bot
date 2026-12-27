@@ -276,27 +276,6 @@
   ],
   "ogle": [
     {
-      "topic": "Süper-Hızlı Dil Pratiği",
-      "url": "",
-      "hook": "İngilizce konuşma korkusunu yendiren yapay zeka partneri",
-      "solution": "ChatGPT'yi bir dil koçuna çevirerek hatalarınızı anında düzeltmesini sağlar.",
-      "voice_scenes": [
-        "Dil kursuna gitmeden İngilizce pratiği yapmak ister misiniz?",
-        "Bu komutla yapay zeka sizinle seviyenize uygun konuşuyor ve yaptığınız her hatayı anında açıklıyor.",
-        "Kaydedip her gün 5 dakika dene, farkı gör. Takipte kal."
-      ],
-      "ig_caption": "Yapay zeka ile 7/24 ücretsiz dil pratiği yapın.\n\n📌 Kopyala-Yapıştır Komutlar:\n1) Benimle B1 seviyesinde İngilizce bir mülakat simülasyonu yap.\n2) Cümlelerimdeki hataları düzelt ve daha doğal alternatiflerini öner.\n\n💾 Kaybetmemek için kaydet!\n⚡ Yarınki yeni bölümü kaçırmamak için @aikisayol.ai profilini takip et.",
-      "first_comment": "📋 Komutları tek tıkla kopyalamak için profildeki Telegram kanalımıza (t.me/aikisayol) göz atabilirsin! Devamı için yoruma AI yaz ⚡",
-      "poll_q": "En çok hangi alanda hazır komut gelsin?",
-      "poll_opts": [
-        "İçerik Üretimi",
-        "E-Ticaret & Satış",
-        "Ders & Dil Öğrenme",
-        "Kodlama & Otomasyon"
-      ],
-      "tg_text": "🧠 <b>ÖĞLE KISAYOLU: Süper-Hızlı Dil Pratiği</b>\n\n📋 <b>Kopyala & Yapıştır Prompt:</b>\n<code>Seninle [DİL] dilinde pratik yapmak istiyorum. Ben başlangıç seviyesindeyim. Günlük konular hakkında konuşalım. Ben bir hata yaptığımda parantez içinde doğrusunu göster ve sohbeti devam ettirmek için bana bir soru sor. Başla.</code>"
-    },
-    {
       "topic": "İtiraz Savar Satışçı",
       "url": "",
       "hook": "Müşterinin 'Pahalı' dediği an satışı bitiren komut",
