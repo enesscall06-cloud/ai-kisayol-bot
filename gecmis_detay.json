@@ -230,5 +230,13 @@
     "solution": "ChatGPT'yi bir dil koçuna çevirerek hatalarınızı anında düzeltmesini sağlar.",
     "url": "",
     "episode": 108
+  },
+  {
+    "date": "2026-12-27",
+    "topic": "Sunpump",
+    "hook": "Kendi meme token görselinizi ve konseptinizi oluşturun",
+    "solution": "Kripto dünyası için hızlı görsel ve konsept üretim platformu.",
+    "url": "https://sunpump.meme",
+    "episode": 109
   }
 ]

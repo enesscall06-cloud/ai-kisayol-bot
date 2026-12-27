@@ -614,27 +614,6 @@
   ],
   "aksam": [
     {
-      "topic": "Sunpump",
-      "url": "https://sunpump.meme",
-      "hook": "Kendi meme token görselinizi ve konseptinizi oluşturun",
-      "solution": "Kripto dünyası için hızlı görsel ve konsept üretim platformu.",
-      "voice_scenes": [
-        "Kripto dünyasında viral olacak o görselleri nasıl yapıyorlar sanıyorsunuz?",
-        "Sunpump ile saniyeler içinde dikkat çekici meme görselleri hazırlayabilirsiniz.",
-        "Detaylar açıklamada, yoruma AI yaz linki atayım."
-      ],
-      "ig_caption": "Hızla değişen trendlere saniyeler içinde ayak uydurun.\n\n📌 3 Hazır Kullanım:\n1) Viral kripto görselleri tasarla.\n2) Sosyal medya için mizah içerikleri üret.\n3) Topluluk için maskot oluştur.\n\n💾 Kaydetmeyi unutma, link için yoruma AI yaz!\n⚡ Yarınki yeni bölümü kaçırmamak için @aikisayol.ai profilini takip et.",
-      "first_comment": "🔥 Bu aracın doğrudan bağlantısı ve kopyalanabilir promptları profildeki Telegram kanalımızda (t.me/aikisayol) sabitlendi! DM için yoruma AI yaz 👇",
-      "poll_q": "Kripto/Meme dünyasıyla ilgileniyor musun?",
-      "poll_opts": [
-        "Evet, aktifim",
-        "Sadece izliyorum",
-        "Yeni başlıyorum",
-        "Hayır"
-      ],
-      "tg_text": "🔥 <b>GÜNÜN VİRAL ARACI: Sunpump</b>\n\nNe yapar: Meme odaklı görsel ve içerik oluşturucu.\n\n📋 <b>İpucu:</b>\n<code>Trend olan kelimeleri kullanarak görsel üretimi yapın.</code>"
-    },
-    {
       "topic": "Stable Video Diffusion",
       "url": "https://replicate.com/stability-ai/stable-video-diffusion",
       "hook": "Hareketsiz fotoğrafları tek tıkla sinematik videolara dönüştürün",
