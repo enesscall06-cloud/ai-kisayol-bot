@@ -246,5 +246,13 @@
     "solution": "Uzun PDF dosyalarını analiz eder ve içerik hakkında sorduğunuz her şeyi cevaplar.",
     "url": "https://www.humata.ai",
     "episode": 110
+  },
+  {
+    "date": "2026-12-28",
+    "topic": "İtiraz Savar Satışçı",
+    "hook": "Müşterinin 'Pahalı' dediği an satışı bitiren komut",
+    "solution": "Satış sürecindeki en zorlu itirazlara ikna edici yanıtlar hazırlar.",
+    "url": "",
+    "episode": 111
   }
 ]

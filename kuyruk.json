@@ -255,27 +255,6 @@
   ],
   "ogle": [
     {
-      "topic": "İtiraz Savar Satışçı",
-      "url": "",
-      "hook": "Müşterinin 'Pahalı' dediği an satışı bitiren komut",
-      "solution": "Satış sürecindeki en zorlu itirazlara ikna edici yanıtlar hazırlar.",
-      "voice_scenes": [
-        "Satış yaparken 'düşünmem lazım' veya 'fiyat çok yüksek' yanıtlarından bıktınız mı?",
-        "Bu komut müşteriyi kırmadan ikna eden profesyonel satış argümanları üretiyor.",
-        "Satışlarını artırmak isteyen arkadaşına gönder ve takip et."
-      ],
-      "ig_caption": "İtirazları fırsata çeviren profesyonel satış yanıtları oluşturun.\n\n📌 Kopyala-Yapıştır Komutlar:\n1) Müşterinin 'Bütçemiz yetersiz' itirazına karşı değer odaklı bir yanıt yaz.\n2) Rakiplerimizle kıyaslandığında neden bizi seçmeleri gerektiğini anlatan 3 madde hazırla.\n\n💾 Kaybetmemek için kaydet!\n⚡ Yarınki yeni bölümü kaçırmamak için @aikisayol.ai profilini takip et.",
-      "first_comment": "📋 Komutları tek tıkla kopyalamak için profildeki Telegram kanalımıza (t.me/aikisayol) göz atabilirsin! Devamı için yoruma AI yaz ⚡",
-      "poll_q": "En çok hangi alanda hazır komut gelsin?",
-      "poll_opts": [
-        "İçerik Üretimi",
-        "E-Ticaret & Satış",
-        "Ders & Dil Öğrenme",
-        "Kodlama & Otomasyon"
-      ],
-      "tg_text": "🧠 <b>ÖĞLE KISAYOLU: İtiraz Savar Satışçı</b>\n\n📋 <b>Kopyala & Yapıştır Prompt:</b>\n<code>Sen uzman bir satış eğitimcisisin. Müşteriden gelen '[İTİRAZ]' cümlesine karşı kullanabileceğim, savunmacı olmayan, empati kuran ve ürünün değerini kanıtlayan 3 farklı yanıt senaryosu hazırla.</code>"
-    },
-    {
       "topic": "Haftalık Yemek & Beslenme Planı",
       "url": "",
       "hook": "Bütçene ve hedefine göre haftalık menü hazırlayan komut",
@@ -421,27 +400,6 @@
         "Kodlama & Otomasyon"
       ],
       "tg_text": "🧠 <b>ÖĞLE KISAYOLU: Meta-Analiz Promptu</b>\n\n📋 <b>Kopyala & Yapıştır Prompt:</b>\n<code>Seni dünyanın en iyi öğretmeni olarak hayal et. Bana [KONU] hakkında bilmem gereken en kritik %20'yi öğret ki bu konunun %80'ine hakim olayım.</code>"
-    },
-    {
-      "topic": "İtiraz Savar Satışçı",
-      "url": "",
-      "hook": "Müşterilerin her hayır cevabını evete çeviren komut",
-      "solution": "Satış süreçlerindeki itirazları profesyonelce karşılayan ikna edici yanıtlar üretir.",
-      "voice_scenes": [
-        "Müşteriniz 'çok pahalı' dediğinde ne diyeceğinizi artık biliyorsunuz.",
-        "Bu prompt, satış itirazlarını analiz eder ve size reddedilemez teklifler sunar.",
-        "Kaydet ve satışlarını artırmak için takipte kal."
-      ],
-      "ig_caption": "Satış kapatma oranınızı artıracak profesyonel itiraz yönetim komutu.\n\n📌 Kopyala-Yapıştır Komutlar:\n1) Müşterinin 'bütçemiz yok' itirazına karşı 3 farklı çözüm sun.\n2) Rakip fiyatı daha ucuz diyen birine markamızı nasıl savunurum?\n\n💾 Kaybetmemek için kaydet!\n⚡ Yarınki yeni bölümü kaçırmamak için @aikisayol.ai profilini takip et.",
-      "first_comment": "📋 Komutları tek tıkla kopyalamak için profildeki Telegram kanalımıza (t.me/aikisayol) göz atabilirsin! Devamı için yoruma AI yaz ⚡",
-      "poll_q": "En çok hangi alanda hazır komut gelsin?",
-      "poll_opts": [
-        "İçerik Üretimi",
-        "E-Ticaret & Satış",
-        "Ders & Dil Öğrenme",
-        "Kodlama & Otomasyon"
-      ],
-      "tg_text": "🧠 <b>ÖĞLE KISAYOLU: İtiraz Savar Satışçı</b>\n\n📋 <b>Kopyala & Yapıştır Prompt:</b>\n<code>Bir satış uzmanı gibi davran. Müşteri [İTİRAZ] dediğinde, onu kırmadan ama ikna ederek [ÜRÜN] satışını nasıl tamamlarım?</code>"
     },
     {
       "topic": "Sokratik Sorgulama Komutu",
