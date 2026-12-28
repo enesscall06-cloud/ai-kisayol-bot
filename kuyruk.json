@@ -1,27 +1,6 @@
 {
   "sabah": [
     {
-      "topic": "Humata AI",
-      "url": "https://www.humata.ai",
-      "hook": "Binlerce sayfalık dökümanlarla konuşun ve anında yanıt alın",
-      "solution": "Uzun PDF dosyalarını analiz eder ve içerik hakkında sorduğunuz her şeyi cevaplar.",
-      "voice_scenes": [
-        "Ödev veya iş raporları arasında boğulmaya artık son veriyoruz.",
-        "Humata'ya dosyanızı yükleyin, o sizin için okusun ve istediğiniz bilgiyi cımbızla çekip çıkarsın.",
-        "Zaman kazandıran bu aracı kaydet, link için yoruma AI yaz ve takip et."
-      ],
-      "ig_caption": "PDF dosyalarınızı analiz etmek hiç bu kadar kolay olmamıştı.\n\n📌 3 Hazır Komut:\n1) Bu raporun en önemli 3 çıkarımını maddeler halinde yaz.\n2) Sözleşmedeki riskli maddeleri benim için bul.\n3) Bu dökümanı 10 yaşındaki birine anlatır gibi özetle.\n\n💾 Kaybetmemek için kaydet, link için yoruma AI yaz!\n⚡ Yarınki yeni bölümü kaçırmamak için @aikisayol.ai profilini takip et.",
-      "first_comment": "🔗 Doğrudan site linki ve tüm ücretsiz araç arşivimiz profildeki Telegram kanalımızda (t.me/aikisayol) sabitlendi! Linki DM'den almak için yoruma AI yazabilirsin ⚡",
-      "poll_q": "Bu aracı hangi işinde kullanırsın?",
-      "poll_opts": [
-        "İçerik & Sosyal Medya",
-        "Okul & Araştırma",
-        "İş & Sunum",
-        "Merak ettim deneyeceğim"
-      ],
-      "tg_text": "☀️ <b>ÜCRETSİZ AI ARACI: Humata AI</b>\n\nNe yapar: PDF dökümanları için ChatGPT gibi çalışır.\nÜcretsiz plan: Belirli sayfa limitine kadar ücretsiz kullanım.\n\n📋 <b>Örnek Komut:</b>\n<code>Bu teknik dökümandaki kurulum adımlarını basitleştirerek anlat.</code>"
-    },
-    {
       "topic": "Scribe",
       "url": "https://scribehow.com",
       "hook": "Saniyeler içinde adım adım eğitim kılavuzu hazırlayın",
