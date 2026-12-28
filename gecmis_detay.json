@@ -254,5 +254,13 @@
     "solution": "Satış sürecindeki en zorlu itirazlara ikna edici yanıtlar hazırlar.",
     "url": "",
     "episode": 111
+  },
+  {
+    "date": "2026-12-28",
+    "topic": "Stable Video Diffusion",
+    "hook": "Hareketsiz fotoğrafları tek tıkla sinematik videolara dönüştürün",
+    "solution": "Yapay zeka kullanarak durağan resimleri profesyonel video kliplere çeviren ücretsiz bir araç.",
+    "url": "https://replicate.com/stability-ai/stable-video-diffusion",
+    "episode": 112
   }
 ]

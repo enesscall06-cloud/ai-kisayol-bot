@@ -103,3 +103,4 @@ Süper-Hızlı Dil Pratiği
 Sunpump
 Humata AI
 İtiraz Savar Satışçı
+Stable Video Diffusion

@@ -551,27 +551,6 @@
   ],
   "aksam": [
     {
-      "topic": "Stable Video Diffusion",
-      "url": "https://replicate.com/stability-ai/stable-video-diffusion",
-      "hook": "Hareketsiz fotoğrafları tek tıkla sinematik videolara dönüştürün",
-      "solution": "Yapay zeka kullanarak durağan resimleri profesyonel video kliplere çeviren ücretsiz bir araç.",
-      "voice_scenes": [
-        "Bu yapay zeka aracı fotoğraflarınıza can veriyor ve onları sinema filmine dönüştürüyor.",
-        "Stable Video Diffusion ile görsellerinizi sadece saniyeler içinde hareketlendirebilirsiniz.",
-        "Link ve detaylar açıklamada. Kaydetmeyi unutma, link için yoruma AI yaz ve takip et."
-      ],
-      "ig_caption": "Fotoğraflarınızı videoya dönüştürün. Sosyal medya içerikleriniz için büyüleyici hareketli görseller oluşturun.\n\n📌 3 Hazır Adım:\n1) Fotoğrafını yükle.\n2) Hareket miktarını seç.\n3) 'Generate' tuşuna bas ve videon hazır.\n\n💾 Kaybetmeyi unutma, link için yoruma AI yaz!\n⚡ Yarınki yeni bölümü kaçırmamak için @aikisayol.ai profilini takip et.",
-      "first_comment": "🔥 Bu aracın doğrudan bağlantısı ve kopyalanabilir promptları profildeki Telegram kanalımızda (t.me/aikisayol) sabitlendi! DM için yoruma AI yaz 👇",
-      "poll_q": "Bu tarz araçların devamı gelsin mi?",
-      "poll_opts": [
-        "Kesinlikle evet 🔥",
-        "Video araçları ağırlıklı olsun",
-        "Görsel/Tasarım ağırlıklı olsun",
-        "Hepsi harika"
-      ],
-      "tg_text": "🔥 <b>GÜNÜN VİRAL ARACI: Stable Video Diffusion</b>\n\nNe yapar: Fotoğrafları videoya dönüştürür.\n\n📋 <b>Örnek Komut:</b>\n<code>Kameranın yavaşça objeye yaklaştığı, sinematik bir alan derinliği ekle.</code>"
-    },
-    {
       "topic": "Skybox AI",
       "url": "https://skybox.blockadelabs.com",
       "hook": "Sadece yazarak 360 derece dünyalar ve mekanlar tasarlayın",
