@@ -1,27 +1,6 @@
 {
   "sabah": [
     {
-      "topic": "Scribe",
-      "url": "https://scribehow.com",
-      "hook": "Saniyeler içinde adım adım eğitim kılavuzu hazırlayın",
-      "solution": "Ekran kaydınızı otomatik olarak ekran görüntülü yazılı kılavuzlara dönüştürür.",
-      "voice_scenes": [
-        "Birine bir işi nasıl yapacağını anlatmaktan yoruldunuz mu?",
-        "Scribe ile sadece işinizi yapın, o sizin için ekran görüntülü rehber hazırlasın.",
-        "Link için yoruma AI yazın, yarınki bölümü kaçırmamak için takipte kalın."
-      ],
-      "ig_caption": "Scribe, yaptığınız her işlemi anında profesyonel bir PDF rehbere dönüştürüyor.\n\n📌 3 Hazır Kullanım:\n1) Yeni personellere panel eğitimi ver.\n2) Müşterilere teknik destek dökümanı hazırla.\n3) Yazılım kullanım kılavuzları oluştur.\n\n💾 Kaydetmeyi unutma, link için yoruma AI yaz!\n⚡ Yarınki yeni bölümü kaçırmamak için @aikisayol.ai profilini takip et.",
-      "first_comment": "🔗 Doğrudan site linki ve tüm ücretsiz araç arşivimiz profildeki Telegram kanalımızda (t.me/aikisayol) sabitlendi! Linki DM'den almak için yoruma AI yazabilirsin ⚡",
-      "poll_q": "Bu aracı hangi işinde kullanırsın?",
-      "poll_opts": [
-        "İş Eğitimi",
-        "Müşteri Desteği",
-        "Ders Notları",
-        "Kişisel Arşiv"
-      ],
-      "tg_text": "☀️ <b>ÜCRETSİZ AI ARACI: Scribe</b>\n\nNe yapar: Ekran kaydından otomatik kılavuz oluşturur.\nÜcretsiz plan: Mevcut.\n\n📋 <b>Kullanım:</b>\n<code>Tarayıcı eklentisini başlat ve işlemini yap, kılavuzun hazır!</code>"
-    },
-    {
       "topic": "Goblin Tools",
       "url": "https://goblin.tools",
       "hook": "Karmaşık görevleri küçük parçalara bölen yapay zeka",

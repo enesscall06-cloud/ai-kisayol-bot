@@ -262,5 +262,13 @@
     "solution": "Yapay zeka kullanarak durağan resimleri profesyonel video kliplere çeviren ücretsiz bir araç.",
     "url": "https://replicate.com/stability-ai/stable-video-diffusion",
     "episode": 112
+  },
+  {
+    "date": "2026-12-29",
+    "topic": "Scribe",
+    "hook": "Saniyeler içinde adım adım eğitim kılavuzu hazırlayın",
+    "solution": "Ekran kaydınızı otomatik olarak ekran görüntülü yazılı kılavuzlara dönüştürür.",
+    "url": "https://scribehow.com",
+    "episode": 113
   }
 ]
