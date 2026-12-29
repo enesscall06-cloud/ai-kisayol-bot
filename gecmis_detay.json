@@ -278,5 +278,13 @@
     "solution": "Elinizdeki malzemelere ve kalori hedefinize göre kişiselleştirilmiş plan çıkarır.",
     "url": "",
     "episode": 114
+  },
+  {
+    "date": "2026-12-29",
+    "topic": "Skybox AI",
+    "hook": "Sadece yazarak 360 derece dünyalar ve mekanlar tasarlayın",
+    "solution": "Yazılı komutları 360 derecelik panoramik dijital ortamlara dönüştüren devrimsel bir araç.",
+    "url": "https://skybox.blockadelabs.com",
+    "episode": 115
   }
 ]
