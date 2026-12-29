@@ -270,5 +270,13 @@
     "solution": "Ekran kaydınızı otomatik olarak ekran görüntülü yazılı kılavuzlara dönüştürür.",
     "url": "https://scribehow.com",
     "episode": 113
+  },
+  {
+    "date": "2026-12-29",
+    "topic": "Haftalık Yemek & Beslenme Planı",
+    "hook": "Bütçene ve hedefine göre haftalık menü hazırlayan komut",
+    "solution": "Elinizdeki malzemelere ve kalori hedefinize göre kişiselleştirilmiş plan çıkarır.",
+    "url": "",
+    "episode": 114
   }
 ]

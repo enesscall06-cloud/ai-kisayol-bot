@@ -234,27 +234,6 @@
   ],
   "ogle": [
     {
-      "topic": "Haftalık Yemek & Beslenme Planı",
-      "url": "",
-      "hook": "Bütçene ve hedefine göre haftalık menü hazırlayan komut",
-      "solution": "Elinizdeki malzemelere ve kalori hedefinize göre kişiselleştirilmiş plan çıkarır.",
-      "voice_scenes": [
-        "Bugün ne pişirsem derdine bu yapay zeka komutuyla son veriyoruz.",
-        "Sadece elindeki malzemeleri yaz, sana en sağlıklı ve ekonomik haftalık planı hazırlasın.",
-        "Hayatını kolaylaştırmak için kaydet ve bizi takip etmeyi unutma."
-      ],
-      "ig_caption": "Hem sağlıklı beslenin hem de mutfak masraflarınızı optimize edin.\n\n📌 Kopyala-Yapıştır Komutlar:\n1) Evdeki malzemelerle [Sayı] kişilik 3 günlük akşam yemeği planı yap.\n2) 2000 kalori odaklı, yüksek proteinli ve ekonomik bir beslenme listesi hazırla.\n\n💾 Kaybetmemek için kaydet!\n⚡ Yarınki yeni bölümü kaçırmamak için @aikisayol.ai profilini takip et.",
-      "first_comment": "📋 Komutları tek tıkla kopyalamak için profildeki Telegram kanalımıza (t.me/aikisayol) göz atabilirsin! Devamı için yoruma AI yaz ⚡",
-      "poll_q": "En çok hangi alanda hazır komut gelsin?",
-      "poll_opts": [
-        "İçerik Üretimi",
-        "E-Ticaret & Satış",
-        "Ders & Dil Öğrenme",
-        "Kodlama & Otomasyon"
-      ],
-      "tg_text": "🧠 <b>ÖĞLE KISAYOLU: Haftalık Yemek Planı</b>\n\n📋 <b>Kopyala & Yapıştır Prompt:</b>\n<code>Bana haftalık bir beslenme planı oluştur. Hedefim: [Kilo Verme/Kas Yapma]. Bütçem: [Düşük/Orta]. Sevmediğim yiyecekler: [Liste]. Bu kriterlere göre alışveriş listesiyle beraber planı hazırla.</code>"
-    },
-    {
       "topic": "Sokratik Sorgulama Komutu",
       "url": "",
       "hook": "Zekayı ve eleştirel düşünmeyi geliştiren özel komut",
