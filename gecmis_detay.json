@@ -302,5 +302,13 @@
     "solution": "Bir konuyu derinlemesine anlamanızı sağlayan sorgulama sistemini başlatır.",
     "url": "",
     "episode": 117
+  },
+  {
+    "date": "2026-12-30",
+    "topic": "Kaiber",
+    "hook": "Müzik videolarınızı yapay zekayla sanata dönüştürün",
+    "solution": "Müzik ve görselleri birleştirerek büyüleyici animasyonlar ve geçişler oluşturan video aracı.",
+    "url": "https://kaiber.ai",
+    "episode": 118
   }
 ]
