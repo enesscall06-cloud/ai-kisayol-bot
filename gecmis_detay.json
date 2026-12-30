@@ -286,5 +286,13 @@
     "solution": "Yazılı komutları 360 derecelik panoramik dijital ortamlara dönüştüren devrimsel bir araç.",
     "url": "https://skybox.blockadelabs.com",
     "episode": 115
+  },
+  {
+    "date": "2026-12-30",
+    "topic": "Goblin Tools",
+    "hook": "Karmaşık görevleri küçük parçalara bölen yapay zeka",
+    "solution": "Büyük projeleri yönetilebilir mikro adımlara bölerek odaklanmanızı sağlar.",
+    "url": "https://goblin.tools",
+    "episode": 116
   }
 ]

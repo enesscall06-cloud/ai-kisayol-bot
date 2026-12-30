@@ -107,3 +107,4 @@ Stable Video Diffusion
 Scribe
 Haftalık Yemek & Beslenme Planı
 Skybox AI
+Goblin Tools

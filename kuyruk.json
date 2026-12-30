@@ -1,27 +1,6 @@
 {
   "sabah": [
     {
-      "topic": "Goblin Tools",
-      "url": "https://goblin.tools",
-      "hook": "Karmaşık görevleri küçük parçalara bölen yapay zeka",
-      "solution": "Büyük projeleri yönetilebilir mikro adımlara bölerek odaklanmanızı sağlar.",
-      "voice_scenes": [
-        "Gözünüzde büyüyen o devasa işleri bitirmenin en kolay yolunu buldum.",
-        "Goblin Tools, 'Magic To-Do' özelliğiyle her görevi en ince ayrıntısına kadar planlıyor.",
-        "Ücretsiz linki açıklamada, daha fazlası için takip etmeyi unutma."
-      ],
-      "ig_caption": "Büyük projeleri bitirememenizin nedeni plansızlık. Bu araç sizin yerinize planlıyor.\n\n📌 3 Hazır Kullanım:\n1) 'Ev taşımayı planla' yaz ve adımları gör.\n2) 'Yeni bir web sitesi kur' yaz ve süreci yönet.\n3) 'Sınava hazırlan' yaz ve çalışma programı al.\n\n💾 Kaydetmeyi unutma, link için yoruma AI yaz!\n⚡ Yarınki yeni bölümü kaçırmamak için @aikisayol.ai profilini takip et.",
-      "first_comment": "🔗 Doğrudan site linki ve tüm ücretsiz araç arşivimiz profildeki Telegram kanalımızda (t.me/aikisayol) sabitlendi! Linki DM'den almak için yoruma AI yazabilirsin ⚡",
-      "poll_q": "En çok hangi konuda zorlanıyorsun?",
-      "poll_opts": [
-        "Başlamak",
-        "Odaklanmak",
-        "Planlamak",
-        "Bitirmek"
-      ],
-      "tg_text": "☀️ <b>ÜCRETSİZ AI ARACI: Goblin Tools</b>\n\nNe yapar: Görevleri mikro adımlara böler ve tonlama düzenler.\n\n📋 <b>Örnek:</b>\n<code>'Sunum hazırla' yazın ve sihirli değneğe basın.</code>"
-    },
-    {
       "topic": "Carrd",
       "url": "https://carrd.co",
       "hook": "10 dakikada profesyonel tek sayfa web sitesi",
@@ -314,6 +293,48 @@
         "Tanışma"
       ],
       "tg_text": "☀️ <b>ÜCRETSİZ AI ARACI: Drafting.io</b>\n\nNe yapar: Hızlı ve etkili e-posta taslakları oluşturur.\n\n📋 <b>Örnek Giriş:</b>\n<code>Müşteriye projenin gecikeceğini ama kaliteden ödün vermediğimizi anlatan nazik bir mail yaz.</code>"
+    },
+    {
+      "topic": "Monica.im",
+      "url": "https://monica.im",
+      "hook": "Tüm yapay zeka modellerini tek panelden ücretsiz kullanın",
+      "solution": "GPT-4, Claude 3 ve Gemini Pro gibi dev modelleri tek bir tarayıcı eklentisiyle ücretsiz kullanmanızı sağlar.",
+      "voice_scenes": [
+        "Artık her yapay zekaya ayrı ayrı abonelik ücreti ödemenize gerek kalmadı.",
+        "Monica ile GPT-4o, Claude ve Gemini modellerini tek bir ekranda ücretsiz kullanabiliyorsunuz.",
+        "Hazır komutları açıklamaya bıraktım, linki DM'den almak için yoruma AI yaz ve takip etmeyi unutma."
+      ],
+      "ig_caption": "Tüm dev modelleri tek çatı altında toplayan asistanınız...\n\n📌 3 Hazır Komut:\n1) Bu web sayfasını benim için 5 maddede özetle.\n2) Bu PDF dosyasındaki verileri tabloya dönüştür.\n3) Yazdığım bu e-postayı daha profesyonel bir dille yeniden kurgula.\n\n💾 Kaybetmemek için kaydet, link için yoruma AI yaz!\n⚡ Yarınki yeni bölümü kaçırmamak için @aikisayol.ai profilini takip et.",
+      "first_comment": "🔗 Doğrudan site linki ve tüm ücretsiz araç arşivimiz profildeki Telegram kanalımızda (t.me/aikisayol) sabitlendi! Linki DM'den almak için yoruma AI yazabilirsin ⚡",
+      "poll_q": "Hangi modeli daha sık kullanıyorsun?",
+      "poll_opts": [
+        "ChatGPT (GPT-4)",
+        "Claude 3",
+        "Google Gemini",
+        "Hepsini deneyeceğim"
+      ],
+      "tg_text": "☀️ <b>ÜCRETSİZ AI ARACI: Monica.im</b>\n\nNe yapar: GPT-4, Claude 3 ve Gemini gibi modelleri tek bir panelde birleştirir.\nÜcretsiz plan: Günlük belirli sayıda ücretsiz sorgu hakkı sunar.\n\n📋 <b>Örnek Komut:</b>\n<code>Ekteki makaleyi temel alarak bana 3 adet LinkedIn gönderisi oluştur.</code>"
+    },
+    {
+      "topic": "ClipDrop by Jasper",
+      "url": "https://clipdrop.co",
+      "hook": "Fotoğraflardan istenmeyen her şeyi tek tıkla silin",
+      "solution": "Görsellerden nesne çıkarma, ışıklandırma ve arka plan temizleme işlemlerini profesyonelce yapar.",
+      "voice_scenes": [
+        "Fotoğrafınızdaki o rahatsız edici nesneyi silmek için artık Photoshop bilmenize gerek yok.",
+        "ClipDrop ile sadece üzerini boyayarak objeleri saniyeler içinde yok edebilirsiniz.",
+        "Kullanım ipuçları açıklamada, link için yoruma AI yaz ve bizi takip et."
+      ],
+      "ig_caption": "Görsel düzenlemede devrim yaratan, Photoshop kalitesinde ücretsiz araç...\n\n📌 3 Hazır Komut:\n1) Cleanup: Fotoğraftaki yabancı kişileri sil.\n2) Relight: Karanlık çıkan yüzüme doğal ışık ekle.\n3) Upscale: Düşük çözünürlüklü logoyu 4K yap.\n\n💾 Kaybetmemek için kaydet, link için yoruma AI yaz!\n⚡ Yarınki yeni bölümü kaçırmamak için @aikisayol.ai profilini takip et.",
+      "first_comment": "🔗 Doğrudan site linki ve tüm ücretsiz araç arşivimiz profildeki Telegram kanalımızda (t.me/aikisayol) sabitlendi! Linki DM'den almak için yoruma AI yazabilirsin ⚡",
+      "poll_q": "En çok hangi özelliği kullanırsın?",
+      "poll_opts": [
+        "Nesne Silme",
+        "Işıklandırma",
+        "Çözünürlük Artırma",
+        "Arka Plan Silme"
+      ],
+      "tg_text": "☀️ <b>ÜCRETSİZ AI ARACI: ClipDrop</b>\n\nNe yapar: Görsel düzenleme, nesne silme ve kalite artırma.\nÜcretsiz plan: Günlük ücretsiz kullanım kotası mevcuttur.\n\n📋 <b>Örnek İşlem:</b>\n<code>Cleanup aracını seç ve fotoğraftaki kalabalığı tek tıkla temizle.</code>"
     }
   ],
   "ogle": [
@@ -694,6 +715,111 @@
         "Hepsi Karışık"
       ],
       "tg_text": "🧠 <b>ÖĞLE KISAYOLU: Zaman Mimarı</b>\n\n📋 <b>Kopyala & Yapıştır Prompt:</b>\n<code>Aşağıdaki iş listemi al ve 'Derin Çalışma' (Deep Work) blokları ekleyerek en verimli günlük programı oluştur: [İŞ LİSTESİ]</code>"
+    },
+    {
+      "topic": "Süper-Hızlı Kitap Özetleyici",
+      "url": "",
+      "hook": "Bir kitabı 5 dakikada tüm detaylarıyla öğrenin",
+      "solution": "Okumak istediğiniz ama vaktinizin olmadığı kitapların özünü çıkaran derin öğrenme komutu.",
+      "voice_scenes": [
+        "Kütüphanenizde bekleyen o kalın kitapları bitirmenin en hızlı yolu bu videoda.",
+        "Bu özel komut sayesinde yapay zeka kitabı bir uzman gibi analiz edip size özetliyor.",
+        "Komut açıklamada, kaydetmeyi unutma ve daha fazlası için takip et."
+      ],
+      "ig_caption": "Kitapların ana fikirlerini ve uygulanabilir adımlarını anında öğrenin...\n\n📌 Kopyala-Yapıştır Komutlar:\n1) [Kitap Adı] kitabındaki en önemli 5 ana fikri ve bunları günlük hayata nasıl uygulayacağımı listeleyerek açıkla.\n2) Bu kitaptaki yazarın savunduğu temel argümanları ve karşıt görüşleri analiz et.\n\n💾 Kaybetmemek için kaydet!\n⚡ Yarınki yeni bölümü kaçırmamak için @aikisayol.ai profilini takip et.",
+      "first_comment": "📋 Komutları tek tıkla kopyalamak için profildeki Telegram kanalımıza (t.me/aikisayol) göz atabilirsin! Devamı için yoruma AI yaz ⚡",
+      "poll_q": "Hangi tür kitapların özeti gelsin?",
+      "poll_opts": [
+        "Kişisel Gelişim",
+        "İş & Girişimcilik",
+        "Psikoloji",
+        "Biyografi"
+      ],
+      "tg_text": "🧠 <b>ÖĞLE KISAYOLU: Süper-Hızlı Kitap Özetleyici</b>\n\n📋 <b>Kopyala & Yapıştır Prompt:</b>\n<code>Sana bir kitap adı vereceğim. Bu kitabın ana temasını, 5 temel dersini, yazarın en çarpıcı örneklerini ve bu bilgileri hemen uygulamak için 3 pratik adımı içeren profesyonel bir özet hazırla. Kitap: [İsim Yazın]</code>"
+    },
+    {
+      "topic": "İtiraz Savar Satış Asistanı",
+      "url": "",
+      "hook": "Müşterinin 'Çok pahalı' demesine profesyonel cevaplar hazırlayın",
+      "solution": "Satış görüşmelerindeki en zorlu itirazları satışa çeviren psikolojik ikna komutu.",
+      "voice_scenes": [
+        "Müşteriniz hayır dediğinde ne diyeceğinizi bilemiyorsanız bu prompt tam size göre.",
+        "Yapay zekayı dünyanın en iyi satışçısı olarak kurgulayıp itirazları nasıl yöneteceğinizi öğreneceğiz.",
+        "Promptu açıklamaya bıraktım, kaydetmeyi ve takip etmeyi unutma."
+      ],
+      "ig_caption": "Satışlarınızı kapatmanıza yardımcı olacak psikolojik cevap stratejileri...\n\n📌 Kopyala-Yapıştır Komutlar:\n1) Müşterim 'fiyatınız çok yüksek' diyor. Bu itirazı ürünün değerine odaklayarak nasıl cevaplayabilirim?\n2) Rakip firmayı tercih eden bir müşteriyi ikna etmek için 3 farklı yaklaşım sun.\n\n💾 Kaybetmemek için kaydet!\n⚡ Yarınki yeni bölümü kaçırmamak için @aikisayol.ai profilini takip et.",
+      "first_comment": "📋 Komutları tek tıkla kopyalamak için profildeki Telegram kanalımıza (t.me/aikisayol) göz atabilirsin! Devamı için yoruma AI yaz ⚡",
+      "poll_q": "Satışta en çok hangi itirazı duyuyorsun?",
+      "poll_opts": [
+        "Çok pahalı",
+        "Düşünmem lazım",
+        "Rakipler daha ucuz",
+        "Eşime/Ortağıma sormalıyım"
+      ],
+      "tg_text": "🧠 <b>ÖĞLE KISAYOLU: İtiraz Savar Satış Asistanı</b>\n\n📋 <b>Kopyala & Yapıştır Prompt:</b>\n<code>Sen 20 yıllık deneyimli bir satış koçusun. Potansiyel bir müşterinin sunduğu '[İtirazı Yazın]' itirazına karşı, müşteriyi kırmadan ama ürünün değerini kanıtlayarak ikna edecek 3 farklı profesyonel cevap senaryosu yaz.</code>"
+    },
+    {
+      "topic": "Haftalık Yemek ve Makro Planlayıcı",
+      "url": "",
+      "hook": "Bütçenize ve hedefinize uygun haftalık yemek listesi",
+      "solution": "Mutfak masraflarınızı minimize ederken sağlık hedeflerinize ulaştıran beslenme komutu.",
+      "voice_scenes": [
+        "Bugün ne pişirsem derdine son veriyoruz hem de bütçenizi koruyarak.",
+        "Bu komutla yapay zeka size market alışveriş listesi dahil tüm haftalık planı çıkarıyor.",
+        "Detaylar açıklamada, kaydetmeyi ve takip etmeyi unutma."
+      ],
+      "ig_caption": "Hem cebinizi hem sağlığınızı koruyan yapay zeka beslenme planı...\n\n📌 Kopyala-Yapıştır Komutlar:\n1) Günlük 2000 kalori ve 150g protein odaklı, öğrenci bütçesine uygun haftalık yemek planı ve alışveriş listesi hazırla.\n2) Evdeki malzemelerle (domates, yumurta, peynir) yapabileceğim 5 farklı pratik tarif ver.\n\n💾 Kaybetmemek için kaydet!\n⚡ Yarınki yeni bölümü kaçırmamak için @aikisayol.ai profilini takip et.",
+      "first_comment": "📋 Komutları tek tıkla kopyalamak için profildeki Telegram kanalımıza (t.me/aikisayol) göz atabilirsin! Devamı için yoruma AI yaz ⚡",
+      "poll_q": "Beslenmede en büyük zorluğun ne?",
+      "poll_opts": [
+        "Zaman bulamamak",
+        "Bütçe kısıtlılığı",
+        "Protein hesabı",
+        "Tarif bulamamak"
+      ],
+      "tg_text": "🧠 <b>ÖĞLE KISAYOLU: Yemek & Bütçe Planlayıcı</b>\n\n📋 <b>Kopyala & Yapıştır Prompt:</b>\n<code>Elimdeki bütçe [Miktar] TL. Hedefim [Kilo Vermek/Kas Yapmak]. Bana bu bütçeyi aşmayacak, hazırlaması 20 dakikayı geçmeyen, yüksek proteinli 7 günlük bir beslenme tablosu ve market listesi oluştur.</code>"
+    },
+    {
+      "topic": "Öğretmen Modu (Feynman Tekniği)",
+      "url": "",
+      "hook": "Anlamadığınız en zor konuları 5 yaşındaki çocuğa anlatır gibi öğrenin",
+      "solution": "Karmaşık konuları basitleştirerek kalıcı öğrenme sağlayan meta-öğrenme komutu.",
+      "voice_scenes": [
+        "Kuantum fiziği veya borsa grafikleri fark etmez, her şeyi saniyeler içinde anlayabilirsiniz.",
+        "Bu komut yapay zekayı dünyanın en iyi öğretmenine dönüştürüyor.",
+        "Komutu açıklamadan al, kaydet ve bizi takip et."
+      ],
+      "ig_caption": "Öğrenme hızınızı 5 katına çıkaracak Feynman Tekniği promptu...\n\n📌 Kopyala-Yapıştır Komutlar:\n1) [Konu Adı] konusunu bana 10 yaşındaki bir çocuğun anlayabileceği şekilde, örnekler ve analojiler kullanarak anlat.\n2) Bu konuyu öğrendiğimi test etmek için bana 3 tane düşündürücü soru sor.\n\n💾 Kaybetmemek için kaydet!\n⚡ Yarınki yeni bölümü kaçırmamak için @aikisayol.ai profilini takip et.",
+      "first_comment": "📋 Komutları tek tıkla kopyalamak için profildeki Telegram kanalımıza (t.me/aikisayol) göz atabilirsin! Devamı için yoruma AI yaz ⚡",
+      "poll_q": "Şu an en çok neyi öğrenmek istiyorsun?",
+      "poll_opts": [
+        "Yazılım / Kodlama",
+        "Yabancı Dil",
+        "Finans / Yatırım",
+        "Yapay Zeka"
+      ],
+      "tg_text": "🧠 <b>ÖĞLE KISAYOLU: Öğretmen Modu</b>\n\n📋 <b>Kopyala & Yapıştır Prompt:</b>\n<code>Sen mükemmel bir öğretmensin. [Konu] konusunu hiç bilmeyen birine en basit haliyle, günlük hayattan benzetmeler yaparak anlat. Anlatımın sonunda konuyu anlayıp anlamadığımı ölçecek bir soru sor.</code>"
+    },
+    {
+      "topic": "Viral LinkedIn Gönderi Yazıcı",
+      "url": "",
+      "hook": "Profesyonel ağınızı büyütecek yüksek etkileşimli içerikler üretin",
+      "solution": "LinkedIn algoritmasına uygun, otorite kuran ve etkileşim getiren içerik üretim komutu.",
+      "voice_scenes": [
+        "LinkedIn'de ne paylaşacağınızı düşünmekle vakit kaybetmeyin.",
+        "Bu prompt ile profesyonel profilinizi bir içerik makinesine dönüştüreceğiz.",
+        "Hazır komutlar açıklamada, kaydet ve bizi takip et."
+      ],
+      "ig_caption": "LinkedIn'de 'Otorite' olmanızı sağlayacak içerik stratejisi...\n\n📌 Kopyala-Yapıştır Komutlar:\n1) [Sektör] hakkında tartışma yaratacak, 'hook'u güçlü bir LinkedIn gönderisi yaz.\n2) Sektörümdeki bir başarı hikayesini 'Storytelling' teknikleriyle etkileyici bir metne dönüştür.\n\n💾 Kaybetmemek için kaydet!\n⚡ Yarınki yeni bölümü kaçırmamak için @aikisayol.ai profilini takip et.",
+      "first_comment": "📋 Komutları tek tıkla kopyalamak için profildeki Telegram kanalımıza (t.me/aikisayol) göz atabilirsin! Devamı için yoruma AI yaz ⚡",
+      "poll_q": "Hangi platforma daha çok odaklanıyorsun?",
+      "poll_opts": [
+        "LinkedIn",
+        "Instagram",
+        "X (Twitter)",
+        "YouTube"
+      ],
+      "tg_text": "🧠 <b>ÖĞLE KISAYOLU: LinkedIn Viral Yazıcı</b>\n\n📋 <b>Kopyala & Yapıştır Prompt:</b>\n<code>[Konu] üzerine LinkedIn için bir gönderi hazırla. İlk cümle dikkat çekici olsun, metin kısa paragraflardan oluşsun, 3 adet liste maddesi içersin ve sonunda okuyucuyu yorum yapmaya davet eden bir soruyla bitsin. Ton: Profesyonel ve yardımsever.</code>"
     }
   ],
   "aksam": [
@@ -738,6 +864,27 @@
         "Motivasyon"
       ],
       "tg_text": "🔥 <b>GÜNÜN VİRAL ARACI: InVideo AI</b>\n\nNe yapar: Prompttan komple video üretir.\n\n📋 <b>Örnek Komut:</b>\n<code>Create a 30-second video about the benefits of meditation for office workers, use a calm male voice.</code>"
+    },
+    {
+      "topic": "Runway Gen-3 Alpha",
+      "url": "https://runwayml.com",
+      "hook": "Sadece metin yazarak sinematik videolar oluşturun",
+      "solution": "Dünyanın en gelişmiş yapay zeka video üretim araçlarından biridir, hayallerinizi görsele döker.",
+      "voice_scenes": [
+        "Hollywood kalitesinde videolar üretmek için artık kameraya ihtiyacınız yok.",
+        "Runway'in yeni modeliyle sadece hayalinizdeki sahneyi yazmanız yeterli.",
+        "Linki ve örnekleri açıklamaya bıraktım, yoruma AI yaz linki atayım."
+      ],
+      "ig_caption": "Video üretiminde sınırları zorlayan yapay zeka teknolojisi...\n\n📌 3 Hazır Komut:\n1) Drone shot of a futuristic city in rain, neon lights, 4k.\n2) Cinematic close up of a cybernetic eye reflecting a digital world.\n3) Slow motion of a majestic eagle flying through a canyon.\n\n💾 Kaybetmemek için kaydet, link için yoruma AI yaz!\n⚡ Yarınki yeni bölümü kaçırmamak için @aikisayol.ai profilini takip et.",
+      "first_comment": "🔥 Bu aracın doğrudan bağlantısı ve kopyalanabilir promptları profildeki Telegram kanalımızda (t.me/aikisayol) sabitlendi! DM için yoruma AI yaz 👇",
+      "poll_q": "AI videoları gerçekçi mi?",
+      "poll_opts": [
+        "İnanılmaz gerçekçi",
+        "Hala geliştirilmeli",
+        "Gelecek burada",
+        "Ayırt edemiyorum"
+      ],
+      "tg_text": "🔥 <b>GÜNÜN VİRAL ARACI: Runway Gen-3</b>\n\nNe yapar: Metinden veya görselden yüksek kaliteli sinematik video üretir.\n\n📋 <b>Örnek Komut:</b>\n<code>Cinematic underwater shot of a glowing jellyfish, 8k resolution.</code>"
     }
   ]
 }
