@@ -294,5 +294,13 @@
     "solution": "Büyük projeleri yönetilebilir mikro adımlara bölerek odaklanmanızı sağlar.",
     "url": "https://goblin.tools",
     "episode": 116
+  },
+  {
+    "date": "2026-12-30",
+    "topic": "Sokratik Sorgulama Komutu",
+    "hook": "Zekayı ve eleştirel düşünmeyi geliştiren özel komut",
+    "solution": "Bir konuyu derinlemesine anlamanızı sağlayan sorgulama sistemini başlatır.",
+    "url": "",
+    "episode": 117
   }
 ]

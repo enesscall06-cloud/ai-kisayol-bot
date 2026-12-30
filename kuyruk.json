@@ -339,27 +339,6 @@
   ],
   "ogle": [
     {
-      "topic": "Sokratik Sorgulama Komutu",
-      "url": "",
-      "hook": "Zekayı ve eleştirel düşünmeyi geliştiren özel komut",
-      "solution": "Bir konuyu derinlemesine anlamanızı sağlayan sorgulama sistemini başlatır.",
-      "voice_scenes": [
-        "Bu komut ChatGPT'yi dünyanın en iyi öğretmenine dönüştürüyor.",
-        "Sokratik sorgulama yöntemiyle size sorular sorarak konuyu size öğretiyor.",
-        "Komut açıklamada, kaydetmeyi ve takip etmeyi unutma."
-      ],
-      "ig_caption": "Bir şeyi ezberlemek yerine gerçekten öğrenmek istiyorsanız bu komutu kullanın.\n\n📌 Kopyala-Yapıştır Komutlar:\n1) 'Bana [Konu] hakkında doğrudan cevap verme, anlamamı sağlayacak sorular sor.'\n2) 'Hatalarımı düzeltmek yerine mantık yürütmemi sağla.'\n\n💾 Kaybetmemek için kaydet!\n⚡ Yarınki yeni bölümü kaçırmamak için @aikisayol.ai profilini takip et.",
-      "first_comment": "📋 Komutları tek tıkla kopyalamak için profildeki Telegram kanalımıza (t.me/aikisayol) göz atabilirsin! Devamı için yoruma AI yaz ⚡",
-      "poll_q": "En çok hangi alanda hazır komut gelsin?",
-      "poll_opts": [
-        "İçerik Üretimi",
-        "E-Ticaret & Satış",
-        "Ders & Dil Öğrenme",
-        "Kodlama & Otomasyon"
-      ],
-      "tg_text": "🧠 <b>ÖĞLE KISAYOLU: Sokratik Sorgulama</b>\n\n📋 <b>Kopyala & Yapıştır Prompt:</b>\n<code>Sen Sokratik bir eğitmensin. [Konu] hakkında öğrenmeme yardım etmeni istiyorum. Bana doğrudan cevap vermek yerine, kavramları anlamamı sağlayacak düşündürücü sorular sor. Her seferinde sadece tek bir soru sor.</code>"
-    },
-    {
       "topic": "Viral Video Senaryosu Komutu",
       "url": "",
       "hook": "İzlenme rekorları kıracak video senaryosu yazdıran prompt",
@@ -463,27 +442,6 @@
         "Kodlama & Otomasyon"
       ],
       "tg_text": "🧠 <b>ÖĞLE KISAYOLU: Meta-Analiz Promptu</b>\n\n📋 <b>Kopyala & Yapıştır Prompt:</b>\n<code>Seni dünyanın en iyi öğretmeni olarak hayal et. Bana [KONU] hakkında bilmem gereken en kritik %20'yi öğret ki bu konunun %80'ine hakim olayım.</code>"
-    },
-    {
-      "topic": "Sokratik Sorgulama Komutu",
-      "url": "",
-      "hook": "Fikirlerindeki hataları bulan acımasız yapay zeka komutu",
-      "solution": "Projelerinizi ve fikirlerinizi test ederek zayıf yönlerini ortaya çıkaran bir analiz aracıdır.",
-      "voice_scenes": [
-        "Yeni bir işe başlamadan önce mutlaka bu komutu kullanın.",
-        "Yapay zeka fikrinize en zor soruları sorarak sizi büyük hatalardan kurtaracak.",
-        "Kaydet ve işini sağlama al."
-      ],
-      "ig_caption": "Kör noktalarınızı keşfedin ve projelerinizi mükemmelleştirin.\n\n📌 Kopyala-Yapıştır Komutlar:\n1) [FİKİR] projemdeki mantık hatalarını ve riskleri sorgula.\n2) Bu stratejinin neden başarısız olabileceğine dair 3 senaryo üret.\n\n💾 Kaybetmemek için kaydet!\n⚡ Yarınki yeni bölümü kaçırmamak için @aikisayol.ai profilini takip et.",
-      "first_comment": "📋 Komutları tek tıkla kopyalamak için profildeki Telegram kanalımıza (t.me/aikisayol) göz atabilirsin! Devamı için yoruma AI yaz ⚡",
-      "poll_q": "En çok hangi alanda hazır komut gelsin?",
-      "poll_opts": [
-        "İçerik Üretimi",
-        "E-Ticaret & Satış",
-        "Ders & Dil Öğrenme",
-        "Kodlama & Otomasyon"
-      ],
-      "tg_text": "🧠 <b>ÖĞLE KISAYOLU: Sokratik Sorgulama</b>\n\n📋 <b>Kopyala & Yapıştır Prompt:</b>\n<code>Sana bir fikrimi anlatacağım. Sen Sokratik bir filozof gibi davranıp, fikrimin zayıf yönlerini bulmam için bana en zor soruları sor.</code>"
     },
     {
       "topic": "İçerik Planlama Robotu",

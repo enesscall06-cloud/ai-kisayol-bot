@@ -108,3 +108,4 @@ Scribe
 Haftalık Yemek & Beslenme Planı
 Skybox AI
 Goblin Tools
+Sokratik Sorgulama Komutu
