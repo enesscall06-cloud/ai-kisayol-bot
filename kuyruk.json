@@ -360,27 +360,6 @@
   ],
   "ogle": [
     {
-      "topic": "Viral Video Senaryosu Komutu",
-      "url": "",
-      "hook": "İzlenme rekorları kıracak video senaryosu yazdıran prompt",
-      "solution": "Psikolojik tetikleyicileri kullanarak viral potansiyeli yüksek scriptler üretir.",
-      "voice_scenes": [
-        "Videonuzun ilk 3 saniyesinde insanları kilitleyecek o formülü açıklıyorum.",
-        "Bu prompt ile ChatGPT size merak uyandıran viral senaryolar yazacak.",
-        "Hemen kaydet ve denemek için açıklamaya bak."
-      ],
-      "ig_caption": "Algoritmayı tetikleyen kanca ve yapı ile senaryonuz hazır.\n\n📌 Kopyala-Yapıştır Komutlar:\n1) 'Bana [Konu] hakkında merak uyandıran 5 farklı kanca yaz.'\n2) 'Bu konuyu 15 saniyelik bir Reels senaryosuna dönüştür.'\n\n💾 Kaybetmemek için kaydet!\n⚡ Yarınki yeni bölümü kaçırmamak için @aikisayol.ai profilini takip et.",
-      "first_comment": "📋 Komutları tek tıkla kopyalamak için profildeki Telegram kanalımıza (t.me/aikisayol) göz atabilirsin! Devamı için yoruma AI yaz ⚡",
-      "poll_q": "En çok ne videosu çekiyorsun?",
-      "poll_opts": [
-        "Eğitim",
-        "Eğlence",
-        "Ürün Tanıtımı",
-        "Vlog"
-      ],
-      "tg_text": "🧠 <b>ÖĞLE KISAYOLU: Viral Script Mimarı</b>\n\n📋 <b>Kopyala & Yapıştır Prompt:</b>\n<code>[Konu] hakkında bir Reels senaryosu yaz. Yapı şu olsun: 1. Saniyede büyük bir vaat veya merak uyandıran kanca. 2-10. saniye arası hızlı değer aktarımı. Son 2 saniye net bir CTA (takip et/kaydet). Dil doğal ve enerjik olsun.</code>"
-    },
-    {
       "topic": "Kusursuz Çeviri ve Lokalizasyon",
       "url": "",
       "hook": "Google Translate'den 10 kat daha doğal çeviri",

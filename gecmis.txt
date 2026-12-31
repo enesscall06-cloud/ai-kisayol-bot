@@ -111,3 +111,4 @@ Goblin Tools
 Sokratik Sorgulama Komutu
 Kaiber
 Carrd
+Viral Video Senaryosu Komutu
