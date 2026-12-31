@@ -1,27 +1,6 @@
 {
   "sabah": [
     {
-      "topic": "Carrd",
-      "url": "https://carrd.co",
-      "hook": "10 dakikada profesyonel tek sayfa web sitesi",
-      "solution": "Portfolyo veya basit landing page oluşturmak için en hızlı ücretsiz araçtır.",
-      "voice_scenes": [
-        "Web sitesi kurmak için binlerce lira harcamanıza gerek kalmadı.",
-        "Carrd ile sadece sürükleyip bırakarak harika görünen siteler yapabilirsiniz.",
-        "Detaylar ve link için yoruma AI yaz, profilimizi takip et."
-      ],
-      "ig_caption": "Kendi markanızı veya portfolyonuzu oluşturmak için en şık ve ücretsiz yol.\n\n📌 3 Hazır Kullanım:\n1) Kişisel CV/Portfolyo sayfası yap.\n2) Ürün satış sayfası oluştur.\n3) Sosyal medya link ağacı yap.\n\n💾 Kaydetmeyi unutma, link için yoruma AI yaz!\n⚡ Yarınki yeni bölümü kaçırmamak için @aikisayol.ai profilini takip et.",
-      "first_comment": "🔗 Doğrudan site linki ve tüm ücretsiz araç arşivimiz profildeki Telegram kanalımızda (t.me/aikisayol) sabitlendi! Linki DM'den almak için yoruma AI yazabilirsin ⚡",
-      "poll_q": "Hangi siteye ihtiyacın var?",
-      "poll_opts": [
-        "Portfolyo",
-        "Satış Sayfası",
-        "Blog",
-        "Link Sayfası"
-      ],
-      "tg_text": "☀️ <b>ÜCRETSİZ AI ARACI: Carrd</b>\n\nNe yapar: Hızlı ve duyarlı tek sayfa siteler oluşturur.\n\n📋 <b>İpucu:</b>\n<code>Ücretsiz şablonları kullanarak 10 dakikada yayına alabilirsiniz.</code>"
-    },
-    {
       "topic": "Eightify",
       "url": "https://eightify.app",
       "hook": "Uzun videoları izlemeden 10 saniyede özetini öğrenin",
@@ -377,27 +356,6 @@
         "Sadece deniyorum"
       ],
       "tg_text": "☀️ <b>ÜCRETSİZ AI ARACI: Namelix</b>\n\nNe yapar: İşletmeniz için AI tabanlı marka ismi oluşturucu.\nÜcretsiz plan: Sınırsız.\n\n📋 <b>Örnek Komut:</b>\n<code>Modern, minimalist, tech, software</code>"
-    },
-    {
-      "topic": "Carrd",
-      "url": "https://carrd.co",
-      "hook": "Kod yazmadan tek sayfalı profesyonel siteni kur",
-      "solution": "Kişisel portfolyo veya ürün satış sayfası oluşturmak için en hızlı ve ücretsiz araç.",
-      "voice_scenes": [
-        "Kendine ait profesyonel bir web sitesi kurmak hiç bu kadar kolay olmamıştı.",
-        "Carrd ile sadece sürükle bırak yaparak dakikalar içinde harika görünen siteni yayına alabilirsin.",
-        "Ücretsiz şablonlar için yoruma AI yaz, linki atayım. Daha fazlası için takipte kal."
-      ],
-      "ig_caption": "Kişisel markanız için saniyeler içinde landing page veya portfolyo oluşturun.\n\n📌 3 Hazır Kullanım:\n1) Sosyal medya link ağacı yap\n2) Kişisel CV sayfası oluştur\n3) Yeni ürünün için satış sayfası kur\n\n💾 Kaybetmemek için kaydet, link için yoruma AI yaz!\n⚡ Yarınki yeni bölümü kaçırmamak için @aikisayol.ai profilini takip et.",
-      "first_comment": "🔗 Doğrudan site linki ve tüm ücretsiz araç arşivimiz profildeki Telegram kanalımızda (t.me/aikisayol) sabitlendi! Linki DM'den almak için yoruma AI yazabilirsin ⚡",
-      "poll_q": "Bir web siten var mı?",
-      "poll_opts": [
-        "Evet var",
-        "Kurmayı düşünüyorum",
-        "Sosyal medya yetiyor",
-        "Yeni bir tane lazım"
-      ],
-      "tg_text": "☀️ <b>ÜCRETSİZ AI ARACI: Carrd</b>\n\nNe yapar: Tek sayfalık web sitesi oluşturucu.\nÜcretsiz plan: 3 siteye kadar ücretsiz.\n\n📋 <b>Özellik:</b>\nResponsive tasarım ve hazır şablonlar."
     }
   ],
   "ogle": [
