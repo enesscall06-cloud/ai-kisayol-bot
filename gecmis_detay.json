@@ -326,5 +326,13 @@
     "solution": "Psikolojik tetikleyicileri kullanarak viral potansiyeli yüksek scriptler üretir.",
     "url": "",
     "episode": 120
+  },
+  {
+    "date": "2026-12-31",
+    "topic": "InVideo AI",
+    "hook": "Tek cümleyle tam kurgulu YouTube videoları hazırlayın",
+    "solution": "Yazılı bir fikri stok videolar, seslendirme ve altyazı içeren eksiksiz bir videoya dönüştüren araç.",
+    "url": "https://invideo.io",
+    "episode": 121
   }
 ]

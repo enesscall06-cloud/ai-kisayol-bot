@@ -887,27 +887,6 @@
   ],
   "aksam": [
     {
-      "topic": "InVideo AI",
-      "url": "https://invideo.io",
-      "hook": "Tek cümleyle tam kurgulu YouTube videoları hazırlayın",
-      "solution": "Yazılı bir fikri stok videolar, seslendirme ve altyazı içeren eksiksiz bir videoya dönüştüren araç.",
-      "voice_scenes": [
-        "Video kurgusu yapmayı bilmiyor musunuz? Hiç sorun değil.",
-        "InVideo AI'ya sadece konuyu söyleyin, o sizin için stok videoları bulsun, seslendirsin ve kurgulasın.",
-        "Detaylar açıklamada. Kaydetmeyi unutma, link için yoruma AI yaz ve takipte kal."
-      ],
-      "ig_caption": "İçerik üretimini otomatikleştirin. Senaryo yazmaktan kurguya kadar her şeyi yapay zekaya bırakın.\n\n📌 3 Hazır Komut:\n1) Roma İmparatorluğu hakkında 1 dakikalık eğitici bir video yap.\n2) Sağlıklı yaşam için 5 ipucu içeren bir Reels videosu hazırla.\n3) İstanbul'un en iyi yemek yerlerini anlatan bir gezi videosu oluştur.\n\n💾 Kaybetmeyi unutma, link için yoruma AI yaz!\n⚡ Yarınki yeni bölümü kaçırmamak için @aikisayol.ai profilini takip et.",
-      "first_comment": "🔥 Bu aracın doğrudan bağlantısı ve kopyalanabilir promptları profildeki Telegram kanalımızda (t.me/aikisayol) sabitlendi! DM için yoruma AI yaz 👇",
-      "poll_q": "Hangi tür videolar çekersin?",
-      "poll_opts": [
-        "Eğitici / Bilgi",
-        "Eğlence / Vlog",
-        "Haber / Güncel",
-        "Motivasyon"
-      ],
-      "tg_text": "🔥 <b>GÜNÜN VİRAL ARACI: InVideo AI</b>\n\nNe yapar: Prompttan komple video üretir.\n\n📋 <b>Örnek Komut:</b>\n<code>Create a 30-second video about the benefits of meditation for office workers, use a calm male voice.</code>"
-    },
-    {
       "topic": "Runway Gen-3 Alpha",
       "url": "https://runwayml.com",
       "hook": "Sadece metin yazarak sinematik videolar oluşturun",
