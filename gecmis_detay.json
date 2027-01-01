@@ -342,5 +342,13 @@
     "solution": "YouTube videolarını yapay zeka ile analiz edip ana noktaları çıkarır.",
     "url": "https://eightify.app",
     "episode": 122
+  },
+  {
+    "date": "2027-01-01",
+    "topic": "Kusursuz Çeviri ve Lokalizasyon",
+    "hook": "Google Translate'den 10 kat daha doğal çeviri",
+    "solution": "Metinleri sadece çevirmez, hedef dilin kültürel yapısına göre uyarlar.",
+    "url": "",
+    "episode": 123
   }
 ]

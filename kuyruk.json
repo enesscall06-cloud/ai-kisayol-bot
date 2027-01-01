@@ -339,27 +339,6 @@
   ],
   "ogle": [
     {
-      "topic": "Kusursuz Çeviri ve Lokalizasyon",
-      "url": "",
-      "hook": "Google Translate'den 10 kat daha doğal çeviri",
-      "solution": "Metinleri sadece çevirmez, hedef dilin kültürel yapısına göre uyarlar.",
-      "voice_scenes": [
-        "Yabancı dilde e-posta yazarken veya çeviri yaparken yapay gibi görünmeyin.",
-        "Bu komut metninizi ana dili o dil olan biri gibi düzenliyor.",
-        "Komut aşağıda, kaydetmeyi ve takip etmeyi unutma."
-      ],
-      "ig_caption": "Robotik çevirilere son, doğal ve akıcı iletişim zamanı.\n\n📌 Kopyala-Yapıştır Komutlar:\n1) 'Bu metni bir profesyonel gibi [Dil]'e çevir.'\n2) 'Deyimleri ve tonlamayı o dile uygun hale getir.'\n\n💾 Kaybetmemek için kaydet!\n⚡ Yarınki yeni bölümü kaçırmamak için @aikisayol.ai profilini takip et.",
-      "first_comment": "📋 Komutları tek tıkla kopyalamak için profildeki Telegram kanalımıza (t.me/aikisayol) göz atabilirsin! Devamı için yoruma AI yaz ⚡",
-      "poll_q": "Hangi dili öğrenmek/çevirmek istiyorsun?",
-      "poll_opts": [
-        "İngilizce",
-        "Almanca",
-        "İspanyolca",
-        "Diğer"
-      ],
-      "tg_text": "🧠 <b>ÖĞLE KISAYOLU: Profesyonel Lokalizasyon</b>\n\n📋 <b>Kopyala & Yapıştır Prompt:</b>\n<code>Aşağıdaki metni [Hedef Dil]'e çevir ama sadece kelime çevirisi yapma. Metni o dili ana dili olarak konuşan, profesyonel birinin tonunda yeniden yaz. Deyimleri ve kültürel bağlamı koru. Metin: [Metninizi Buraya Yapıştırın]</code>"
-    },
-    {
       "topic": "Zorlu Müşteri İtiraz Savar",
       "url": "",
       "hook": "Satış yaparken gelen 'hayır'ları 'evet'e çevirin",
