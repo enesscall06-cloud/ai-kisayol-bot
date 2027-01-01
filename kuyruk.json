@@ -845,27 +845,6 @@
   ],
   "aksam": [
     {
-      "topic": "Runway Gen-3 Alpha",
-      "url": "https://runwayml.com",
-      "hook": "Sadece metin yazarak sinematik videolar oluşturun",
-      "solution": "Dünyanın en gelişmiş yapay zeka video üretim araçlarından biridir, hayallerinizi görsele döker.",
-      "voice_scenes": [
-        "Hollywood kalitesinde videolar üretmek için artık kameraya ihtiyacınız yok.",
-        "Runway'in yeni modeliyle sadece hayalinizdeki sahneyi yazmanız yeterli.",
-        "Linki ve örnekleri açıklamaya bıraktım, yoruma AI yaz linki atayım."
-      ],
-      "ig_caption": "Video üretiminde sınırları zorlayan yapay zeka teknolojisi...\n\n📌 3 Hazır Komut:\n1) Drone shot of a futuristic city in rain, neon lights, 4k.\n2) Cinematic close up of a cybernetic eye reflecting a digital world.\n3) Slow motion of a majestic eagle flying through a canyon.\n\n💾 Kaybetmemek için kaydet, link için yoruma AI yaz!\n⚡ Yarınki yeni bölümü kaçırmamak için @aikisayol.ai profilini takip et.",
-      "first_comment": "🔥 Bu aracın doğrudan bağlantısı ve kopyalanabilir promptları profildeki Telegram kanalımızda (t.me/aikisayol) sabitlendi! DM için yoruma AI yaz 👇",
-      "poll_q": "AI videoları gerçekçi mi?",
-      "poll_opts": [
-        "İnanılmaz gerçekçi",
-        "Hala geliştirilmeli",
-        "Gelecek burada",
-        "Ayırt edemiyorum"
-      ],
-      "tg_text": "🔥 <b>GÜNÜN VİRAL ARACI: Runway Gen-3</b>\n\nNe yapar: Metinden veya görselden yüksek kaliteli sinematik video üretir.\n\n📋 <b>Örnek Komut:</b>\n<code>Cinematic underwater shot of a glowing jellyfish, 8k resolution.</code>"
-    },
-    {
       "topic": "Gen-2 by Runway",
       "url": "https://runwayml.com",
       "hook": "Sadece yazarak hayalindeki sinematik videoyu saniyelerle oluştur",

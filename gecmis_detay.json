@@ -350,5 +350,13 @@
     "solution": "Metinleri sadece çevirmez, hedef dilin kültürel yapısına göre uyarlar.",
     "url": "",
     "episode": 123
+  },
+  {
+    "date": "2027-01-01",
+    "topic": "Runway Gen-3 Alpha",
+    "hook": "Sadece metin yazarak sinematik videolar oluşturun",
+    "solution": "Dünyanın en gelişmiş yapay zeka video üretim araçlarından biridir, hayallerinizi görsele döker.",
+    "url": "https://runwayml.com",
+    "episode": 124
   }
 ]
