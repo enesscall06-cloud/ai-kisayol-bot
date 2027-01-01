@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-31T22:02:40.930968+00:00",
+  "updated_at": "2027-01-01T13:55:53.587878+00:00",
   "top_performers": [
     {
       "id": "18123339506278182",
@@ -9,6 +9,15 @@
       "shares": 0,
       "likes": 0,
       "score": 9.0
+    },
+    {
+      "id": "18202961164402596",
+      "hook_line": "Algoritmayı tetikleyen kanca ve yapı ile senaryonuz hazır.",
+      "views": 0,
+      "saves": 0,
+      "shares": 0,
+      "likes": 2,
+      "score": 5.0
     },
     {
       "id": "17964715101297830",
@@ -29,17 +38,8 @@
       "score": 4.0
     },
     {
-      "id": "18100262711153306",
-      "hook_line": "Tasarım bilmeden hayalinizdeki uygulamayı veya web sitesini tasarlayın.",
-      "views": 0,
-      "saves": 0,
-      "shares": 0,
-      "likes": 1,
-      "score": 4.0
-    },
-    {
-      "id": "17984370900148045",
-      "hook_line": "İçerik üretimini otomatikleştirin. Senaryo yazmaktan kurguya kadar her şeyi yapay zekaya bırakın.",
+      "id": "17921837454553368",
+      "hook_line": "YouTube'daki bilgi okyanusunda boğulmadan sadece özü alın.",
       "views": 0,
       "saves": 0,
       "shares": 0,

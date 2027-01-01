@@ -334,5 +334,13 @@
     "solution": "Yazılı bir fikri stok videolar, seslendirme ve altyazı içeren eksiksiz bir videoya dönüştüren araç.",
     "url": "https://invideo.io",
     "episode": 121
+  },
+  {
+    "date": "2027-01-01",
+    "topic": "Eightify",
+    "hook": "Uzun videoları izlemeden 10 saniyede özetini öğrenin",
+    "solution": "YouTube videolarını yapay zeka ile analiz edip ana noktaları çıkarır.",
+    "url": "https://eightify.app",
+    "episode": 122
   }
 ]
