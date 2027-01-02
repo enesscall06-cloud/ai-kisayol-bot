@@ -1,27 +1,6 @@
 {
   "sabah": [
     {
-      "topic": "Lexica.art",
-      "url": "https://lexica.art",
-      "hook": "Hayalindeki her görseli saniyeler içinde ücretsiz oluştur",
-      "solution": "Arama motoru mantığıyla çalışan, en kaliteli yapay zeka görsellerini bulmanızı ve üretmenizi sağlar.",
-      "voice_scenes": [
-        "Milyonlarca profesyonel yapay zeka görseline tek bir yerden ücretsiz ulaşın.",
-        "Lexica ile hem hazır görselleri arayabilir hem de kendi hayal gücünüzü gerçeğe dönüştürebilirsiniz.",
-        "Kullanım ipuçları açıklamada. Kaydetmeyi ve sonraki bölümü kaçırmamak için takip etmeyi unutma."
-      ],
-      "ig_caption": "Tasarımcıların gizli silahı Lexica ile stok fotoğraf derdine son verin.\n\n📌 3 Hazır Komut:\n1) Cyberpunk tarzında neon ışıklı bir İstanbul manzarası.\n2) Minimalist logolar için modern geometrik ikon tasarımları.\n3) Gerçekçi 8k çözünürlükte fütüristik bir ofis iç mekanı.\n\n💾 Kaybetmemek için kaydet, link için yoruma AI yaz!\n⚡ Yarınki yeni bölümü kaçırmamak için @aikisayol.ai profilini takip et.",
-      "first_comment": "🔗 Doğrudan site linki ve tüm ücretsiz araç arşivimiz profildeki Telegram kanalımızda (t.me/aikisayol) sabitlendi! Linki DM'den almak için yoruma AI yazabilirsin ⚡",
-      "poll_q": "Bu aracı hangi işinde kullanırsın?",
-      "poll_opts": [
-        "İçerik & Sosyal Medya",
-        "Okul & Araştırma",
-        "İş & Sunum",
-        "Merak ettim deneyeceğim"
-      ],
-      "tg_text": "☀️ <b>ÜCRETSİZ AI ARACI: Lexica</b>\n\nNe yapar: Stable Diffusion tabanlı görsel arama ve üretim motoru.\nÜcretsiz plan: Günlük ücretsiz üretim limiti mevcut.\n\n📋 <b>Örnek Komut:</b>\n<code>Cinematic portrait of a futuristic warrior, high detail, 8k</code>"
-    },
-    {
       "topic": "Remove.bg",
       "url": "https://remove.bg",
       "hook": "Fotoğrafların arka planını tek tıkla kusursuz temizle",

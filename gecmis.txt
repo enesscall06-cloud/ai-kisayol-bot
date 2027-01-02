@@ -116,3 +116,4 @@ InVideo AI
 Eightify
 Kusursuz Çeviri ve Lokalizasyon
 Runway Gen-3 Alpha
+Lexica.art
